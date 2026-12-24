@@ -37,3 +37,6 @@
 
 - `music_sync.py`: rights-gated local onset estimates, optional conservative
   visual timing suggestions, and FFmpeg sidechain mix (see MUSIC_SYNC.md).
+- oneclick.py: explicit build requirements, no-charge configuration checks, rights gating and render timeline checks. studio.generate_video orchestrates source retrieval, existing crew/render, local review ZIP and status; /production/check is configuration-only. tests/run_oneclick_smoke.py covers actual local HTTP, technical silence and ZIP.
+- gateway.detect_local: fixed four known loopback /models probes, no credential transmission or chat completion. index.html lists reachable/key-required endpoints and real discovered model selections, with exact-ID fallback.
+- speech_setup.py: optional launcher-managed speech readiness and model/voice catalogue; exact base URL scoping for per-session private speech key. /speech/status exposes no credential or private launcher path.

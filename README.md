@@ -121,3 +121,10 @@ panel can estimate observed energy onsets, show review-only visual timing
 suggestions, and duck the bed under narration. Neither voice nor subtitles are
 retimed. See [the music-sync guide](docs/MUSIC_SYNC.md). This is local editing,
 not original soundtrack generation.
+
+### One-click production and local publishing review
+In Story, enter a topic, choose format and duration, connect your local AI gateway (the four known loopback endpoints are checked without credentials or completions), choose an actual discovered model, and use **Create video + review package**. Automatic research requires a configured local search service or you may paste verified source notes; disable the research requirement for fictional work. The default requires narration, with either a configured local speech endpoint or launcher-managed Kokoro when available. Use **Check production setup** for configuration diagnostics, not a live model test. The gateway key remains transient and is never sent to speech or research services.
+
+Choose narration only or explicitly add a properly authorized existing music track under Production. Audio rights must be confirmed, including source/license notes, before mixing. The original soundtrack option is unavailable without the Sound capability and fails clearly rather than silently dropping requested audio. Voice/caption timeline, existing background mixing and the review package are checked after rendering. The auto package contains the real rendered video, captions, local title/description/keyword suggestions, a thumbnail, rights/source notes and verification checklist; it is private-proposed, not approved, not uploaded. Edit and inspect it before any manual publication.
+
+Run `python -m tests.run_oneclick_smoke` for a complete local authenticated mock gateway, mock source retrieval, technical silent speech fixture, permitted silent background mix, subtitle and ZIP verification. This is not an audible narration quality test, live YouTube connection, or live personal gateway test.

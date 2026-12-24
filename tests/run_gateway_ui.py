@@ -25,6 +25,7 @@ def main():
                     browser=pw.chromium.launch(**launch)
                     page=browser.new_page(viewport={"width":1280,"height":800},accept_downloads=True)
                     page.goto(base)
+                    expect(page.locator("#detectGateway")).to_be_enabled(timeout=15000)
                     expect(page.locator("#gatewayKey")).to_have_attribute("type","password")
                     expect(page.locator("#gatewayKey")).to_have_value("")
                     page.locator("#gateway").fill(url+"/chat/completions")
@@ -37,7 +38,7 @@ def main():
                     expect(page.locator("#gatewayStatus")).to_contain_text("2 model IDs available")
                     assert fixture.requests==[]
                     expect(page.locator("#model")).to_have_value("")
-                    page.locator("#model").fill("fixture-json")
+                    page.locator("#model").select_option("fixture-json")
                     page.locator("#checkModel").click()
                     expect(page.locator("#gatewayStatus")).to_contain_text("returned valid JSON")
                     page.locator("#topic").fill("How do binary place values work?")

@@ -129,3 +129,27 @@ def model_ids(answer):
             model=row["id"].strip()
             if 0<len(model)<=256 and not any(ord(c)<32 or ord(c)==127 for c in model):ids.append(model)
     return sorted(set(ids),key=str.casefold)
+
+# Fixed compatible local gateways only. No broad port scan and no credentials
+# sent during discovery (even if an environment key is configured).
+KNOWN_LOCAL_GATEWAYS=(
+    ("Unified API","http://127.0.0.1:31415/v1"),
+    ("Local gateway","http://127.0.0.1:4000/v1"),
+    ("LM Studio","http://127.0.0.1:1234/v1"),
+    ("Ollama","http://127.0.0.1:11434/v1"),
+)
+def detect_local(call,candidates=KNOWN_LOCAL_GATEWAYS):
+    from concurrent.futures import ThreadPoolExecutor
+    def probe(entry):
+        name,url=entry
+        result={"name":name,"url":url,"state":"unavailable"}
+        try:
+            models=model_ids(request(call,normalize_url(url,"/models"),token=None,timeout=2))
+            result.update(state="reachable",model_count=len(models))
+        except GatewayError as ex:
+            reason=str(ex)
+            if "authorization" in reason:result["state"]="needs-key"
+            elif "not provide a compatible" in reason or "model list is not compatible" in reason or "not found" in reason:result["state"]="incompatible"
+        return result
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return list(pool.map(probe,candidates))
