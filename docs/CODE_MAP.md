@@ -24,3 +24,5 @@
 - Directed world asset "image" uses the existing scene attachment locally. examples/build_pixel_media_demo.py builds an original pixel-grid PNG and storyboard; tests/run_media_smoke.py exercises real save/reopen/render using an existing silent WAV.
 
 - captioning.py: balanced phrase estimates, ordered manual cue validation and scene-relative timing; studio.py /caption-preview and /listen-saved-voice support authorized loaded/saved narration. tests/run_caption_smoke.py verifies project, rights, timing and real MP4 export. examples/build_percentage_demo.py authors a timed arithmetic lesson.
+
+- publishing.py: offline draft metadata, source references, uncropped selected-frame thumbnail and ZIP integrity manifest. studio.py /publishing/preview and /publishing/package accept only completed local job IDs, never an external URL/account. tests/run_publishing_smoke.py verifies HTTP render and downloaded package. examples/build_triangle_demo.py creates an original right-triangle area example.

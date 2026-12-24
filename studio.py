@@ -12,6 +12,7 @@ import trends
 import world
 import audio_edit
 import media_store
+import publishing
 from captioning import estimated_spans, validate_manual, scene_spans
 import tempfile
 
@@ -532,13 +533,20 @@ class Handler(BaseHTTPRequestHandler):
         if path=="/":
             raw=(ROOT/"index.html").read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if path=="/projects": self.reply(list_projects());return
-        if path in ("/examples/gps-directed-world-complete","/examples/flight-routes","/examples/flight-routes-portrait","/examples/binary-demo","/examples/percentage-demo"):
+        if path in ("/examples/gps-directed-world-complete","/examples/flight-routes","/examples/flight-routes-portrait","/examples/binary-demo","/examples/percentage-demo","/examples/triangle-demo"):
             self.reply(json.loads((ROOT/"examples"/(path.rsplit("/",1)[-1]+".json")).read_text(encoding="utf-8")));return
         if path.startswith("/project/"):
             try: self.reply(load_project(path.split("/")[-1]))
             except (ValueError,OSError) as ex: self.reply({"error":"Project not found"},404)
             return
         if path.startswith("/job/"): self.reply(JOBS.get(path.split("/")[-1],{"status":"unknown"}));return
+        package=re.fullmatch(r"/output/([a-f0-9]{32})/(review-[a-f0-9]{32}\.zip)",path)
+        if package:
+            item=WORK/package[1]/package[2]
+            if item.is_file() and not item.is_symlink() and not item.parent.is_symlink():
+                self.send_response(200);self.send_header("Content-Type","application/zip");self.send_header("Content-Disposition",'attachment; filename="publishing-review.zip"');self.send_header("Content-Length",str(item.stat().st_size));self.end_headers()
+                with item.open("rb") as f:shutil.copyfileobj(f,self.wfile)
+                return
         match=re.fullmatch(r"/output/([a-f0-9]{32})/(video\.mp4|captions\.srt|storyboard\.json|audio-rights\.json|media-manifest\.json)",path)
         if match:
             item=WORK/match[1]/match[2]
@@ -554,6 +562,17 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get("Content-Length","0"))
             if n<=0 or n>MAX_BODY: return self.reply({"error":"Request too large or empty"},413)
             obj=json.loads(self.rfile.read(n))
+            if self.path in ("/publishing/preview","/publishing/package"):
+                job=obj.get("job")
+                if not isinstance(job,str) or JOBS.get(job,{}).get("status")!="complete":raise ValueError("Select a completed render")
+                folder=publishing.completed_folder(WORK,job)
+                edits=obj.get("edits") or {}
+                if not isinstance(edits,dict):raise ValueError("Invalid draft metadata")
+                if self.path=="/publishing/package":
+                    path,draft,jpg=publishing.make_package(folder,edits)
+                    return self.reply({"draft":draft,"thumbnail":"data:image/jpeg;base64,"+base64.b64encode(jpg).decode(),"download":f"/output/{job}/{path.name}"})
+                draft,jpg=publishing.preview(folder,edits)
+                return self.reply({"draft":draft,"thumbnail":"data:image/jpeg;base64,"+base64.b64encode(jpg).decode()})
             if self.path=="/rhythm":
                 if not obj.get("audio"):raise ValueError("Select a background track")
                 audio_edit.require_permission([],obj["audio"],obj.get("authorized"),obj.get("notes"))

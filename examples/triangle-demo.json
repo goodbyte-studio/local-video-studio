@@ -1,0 +1,525 @@
+{
+  "title": "Why a right triangle has half the area of a rectangle",
+  "description": "Original visual geometry proof for a right triangle: an 8 × 4 rectangle has 32 square units; its diagonal makes two congruent right triangles, each with 16 square units. The area is half the base times the perpendicular height. No external footage.",
+  "tags": [
+    "right triangle area",
+    "geometry",
+    "rectangle area",
+    "area formula"
+  ],
+  "format": "wide",
+  "bookends": true,
+  "artwork": {
+    "board": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "rect",
+          "x": 0.275,
+          "y": 0.255,
+          "w": 0.45,
+          "h": 0.4,
+          "fill": "#32606a",
+          "stroke": "#9bc6bd",
+          "stroke_width": 0.005
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.275,
+              0.69
+            ],
+            [
+              0.725,
+              0.69
+            ]
+          ],
+          "stroke": "#9fb6be",
+          "stroke_width": 0.005,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.755,
+              0.255
+            ],
+            [
+              0.755,
+              0.655
+            ]
+          ],
+          "stroke": "#9fb6be",
+          "stroke_width": 0.005,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.699,
+              0.655
+            ],
+            [
+              0.699,
+              0.61
+            ],
+            [
+              0.725,
+              0.61
+            ]
+          ],
+          "stroke": "#9fb6be",
+          "stroke_width": 0.003,
+          "fill": "none"
+        }
+      ]
+    },
+    "diagonal": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "path",
+          "points": [
+            [
+              0.01,
+              0.745
+            ],
+            [
+              0.99,
+              0.255
+            ]
+          ],
+          "stroke": "#edf0e6",
+          "stroke_width": 0.007,
+          "fill": "none"
+        }
+      ]
+    },
+    "upper": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0,
+              0.25
+            ],
+            [
+              1,
+              0.25
+            ],
+            [
+              0,
+              0.75
+            ]
+          ],
+          "fill": "#9bd7c3",
+          "stroke": "none"
+        }
+      ]
+    },
+    "lower": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0,
+              0.75
+            ],
+            [
+              1,
+              0.25
+            ],
+            [
+              1,
+              0.75
+            ]
+          ],
+          "fill": "#f2ca78",
+          "stroke": "none"
+        }
+      ]
+    },
+    "base-label": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "8 units",
+          "font_size": 0.105,
+          "fill": "#edf0e6"
+        }
+      ]
+    },
+    "height-label": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "4 units",
+          "font_size": 0.105,
+          "fill": "#edf0e6"
+        }
+      ]
+    },
+    "rect-area": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "8 × 4 = 32 square units",
+          "font_size": 0.05,
+          "fill": "#f2ca78"
+        }
+      ]
+    },
+    "two-triangles": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "Two identical right triangles",
+          "font_size": 0.05,
+          "fill": "#f2ca78"
+        }
+      ]
+    },
+    "answer-formula": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "1/2 × 8 × 4 = 16 square units",
+          "font_size": 0.05,
+          "fill": "#f2ca78"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "headline": "Why half the rectangle?",
+      "narration": "Why does a right triangle take half the area? Start with an eight by four rectangle.",
+      "duration": 6,
+      "arc_role": "hook",
+      "layout": "world",
+      "shot_type": "b-roll",
+      "presenter": false,
+      "captions": [
+        {
+          "start": 0.15,
+          "end": 2.2,
+          "text": "Why half the rectangle?"
+        },
+        {
+          "start": 2.4,
+          "end": 5.4,
+          "text": "Start with eight by four."
+        }
+      ],
+      "world": {
+        "background": "#152c3b",
+        "frame_format": "wide",
+        "items": [
+          {
+            "ref": "board"
+          },
+          {
+            "ref": "base-label",
+            "x": 0.5,
+            "y": 0.745,
+            "size": 0.52
+          },
+          {
+            "ref": "height-label",
+            "x": 0.84,
+            "y": 0.455,
+            "size": 0.52
+          },
+          {
+            "ref": "rect-area",
+            "x": 0.5,
+            "y": 0.18,
+            "size": 1.2
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep the 8 by 4 rectangle fixed. Trace the diagonal and reveal equal complementary right triangles."
+      }
+    },
+    {
+      "headline": "Divide along the diagonal",
+      "narration": "Draw a diagonal between opposite corners. It makes two identical right triangles.",
+      "duration": 7,
+      "arc_role": "build",
+      "layout": "world",
+      "shot_type": "b-roll",
+      "presenter": false,
+      "captions": [
+        {
+          "start": 0.2,
+          "end": 3,
+          "text": "Draw a diagonal."
+        },
+        {
+          "start": 3.1,
+          "end": 6.5,
+          "text": "Two identical right triangles."
+        }
+      ],
+      "world": {
+        "background": "#152c3b",
+        "frame_format": "wide",
+        "items": [
+          {
+            "ref": "board"
+          },
+          {
+            "ref": "base-label",
+            "x": 0.5,
+            "y": 0.745,
+            "size": 0.52
+          },
+          {
+            "ref": "height-label",
+            "x": 0.84,
+            "y": 0.455,
+            "size": 0.52
+          },
+          {
+            "ref": "diagonal",
+            "x": 0.5,
+            "y": 0.455,
+            "size": 0.8,
+            "reveal": 0,
+            "keyframes": [
+              {
+                "t": 0.7,
+                "reveal": 0
+              },
+              {
+                "t": 3.0,
+                "reveal": 1
+              }
+            ]
+          },
+          {
+            "ref": "upper",
+            "x": 0.5,
+            "y": 0.455,
+            "size": 0.8,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 3,
+                "opacity": 0
+              },
+              {
+                "t": 4.5,
+                "opacity": 1
+              }
+            ]
+          },
+          {
+            "ref": "lower",
+            "x": 0.5,
+            "y": 0.455,
+            "size": 0.8,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 3,
+                "opacity": 0
+              },
+              {
+                "t": 4.5,
+                "opacity": 1
+              }
+            ]
+          },
+          {
+            "ref": "two-triangles",
+            "x": 0.5,
+            "y": 0.18,
+            "size": 1.35,
+            "start": 3.1
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep the 8 by 4 rectangle fixed. Trace the diagonal and reveal equal complementary right triangles."
+      }
+    },
+    {
+      "headline": "One triangle is half",
+      "narration": "The rectangle is thirty-two square units. One of its two identical triangles is sixteen.",
+      "duration": 7,
+      "arc_role": "payoff",
+      "layout": "world",
+      "shot_type": "b-roll",
+      "presenter": false,
+      "captions": [
+        {
+          "start": 0.15,
+          "end": 2.6,
+          "text": "The rectangle is 32 square units."
+        },
+        {
+          "start": 2.8,
+          "end": 6.4,
+          "text": "One triangle is 16 square units."
+        }
+      ],
+      "world": {
+        "background": "#152c3b",
+        "frame_format": "wide",
+        "items": [
+          {
+            "ref": "board"
+          },
+          {
+            "ref": "base-label",
+            "x": 0.5,
+            "y": 0.745,
+            "size": 0.52
+          },
+          {
+            "ref": "height-label",
+            "x": 0.84,
+            "y": 0.455,
+            "size": 0.52
+          },
+          {
+            "ref": "upper",
+            "x": 0.5,
+            "y": 0.455,
+            "size": 0.8,
+            "keyframes": [
+              {
+                "t": 1,
+                "opacity": 1
+              },
+              {
+                "t": 3,
+                "opacity": 0
+              }
+            ]
+          },
+          {
+            "ref": "lower",
+            "x": 0.5,
+            "y": 0.455,
+            "size": 0.8
+          },
+          {
+            "ref": "rect-area",
+            "x": 0.5,
+            "y": 0.18,
+            "size": 1.2,
+            "end": 2.8
+          },
+          {
+            "ref": "answer-formula",
+            "x": 0.5,
+            "y": 0.18,
+            "size": 1.35,
+            "start": 2.8
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep the 8 by 4 rectangle fixed. Trace the diagonal and reveal equal complementary right triangles."
+      }
+    },
+    {
+      "headline": "Half × base × height",
+      "narration": "For this right triangle, the area is half times base times height. That is why we divide by two.",
+      "duration": 6,
+      "arc_role": "closing",
+      "layout": "world",
+      "shot_type": "b-roll",
+      "presenter": false,
+      "captions": [
+        {
+          "start": 0.15,
+          "end": 3,
+          "text": "Half times base times height."
+        },
+        {
+          "start": 3.1,
+          "end": 5.6,
+          "text": "That is why we divide by two."
+        }
+      ],
+      "world": {
+        "background": "#152c3b",
+        "frame_format": "wide",
+        "items": [
+          {
+            "ref": "board"
+          },
+          {
+            "ref": "base-label",
+            "x": 0.5,
+            "y": 0.745,
+            "size": 0.52
+          },
+          {
+            "ref": "height-label",
+            "x": 0.84,
+            "y": 0.455,
+            "size": 0.52
+          },
+          {
+            "ref": "lower",
+            "x": 0.5,
+            "y": 0.455,
+            "size": 0.8
+          },
+          {
+            "ref": "answer-formula",
+            "x": 0.5,
+            "y": 0.18,
+            "size": 1.35
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep the 8 by 4 rectangle fixed. Trace the diagonal and reveal equal complementary right triangles."
+      }
+    }
+  ]
+}

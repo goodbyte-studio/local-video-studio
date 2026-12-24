@@ -27,3 +27,6 @@ When available and authorized, read creator analytics to learn what genuinely wo
 ## General edition specifics
 Allow creator to select accurate audience designation and applicable disclosure of synthetic media. Comments support is optional and approval-gated. No upload or channel connection is requested now; implement in later milestone.
 
+
+## Implemented offline milestone
+A completed local render now exposes a draft review form with editable title, description, storyboard-derived keyword suggestions, actual frame thumbnail, audience and required review warnings. The ZIP includes video/captions/thumbnail, review metadata, rights records and SHA-256 hashes; each revision is a new unapproved draft. No claim of actual SEO research, upload, public availability, compliance or monetization. Real gateway and speech service verification, clean Windows testing, connector authorization and explicit approval of the exact package remain prerequisites.

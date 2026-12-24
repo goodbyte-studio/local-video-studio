@@ -15,3 +15,5 @@ Pass 5: gateway discovery, model probe, bounded structured response repair and s
 Pass 6: project media persistence and real local PNG/JPEG/WebP world layer are implemented, with local HTTP reopen/render and integrity tests. Private media stays under ignored workspace; final manifests record fingerprints. Full portable project bundle import/export and real Windows testing remain outstanding.
 
 Pass 7: manual subtitle timing, saved narration preview/duration and project persistence are verified with existing authorized silent media. Actual natural speech, automatic word alignment, audio quality and Windows launch are not verified.
+
+Pass 8: offline publication review metadata, actual selected-frame thumbnail and self-contained local ZIP are tested; nothing uploads, no OAuth or analytics integration. Still a development preview pending clean Windows launch, actual LLM gateway and natural voice, real research backend, media/license and creative QA.
