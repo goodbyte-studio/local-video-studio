@@ -7,3 +7,6 @@
 - research/, plot/, storyboarding/, final-production/, trials/, references/, assets/: templates and documentation; do not commit real private or unlicensed assets.
 - illustration.py: code-native 2D presenter and prop art, per-frame compositing and palettes; studio.render_illustrated streams frames to FFmpeg.
 - prompts/storyboard.md: in-app production prompt, loaded by studio.plan; studio.generate_video orchestrates optional research, planning, project save and rendering.
+- motion.py: validated temporal cues, easing, compositing, fades, roll, wipe and camera moves.
+- trends.py: opt-in recent video data search and Last30Days adapter; no browsing-cookie reads or publishing.
+- prompts/director.md, cinematographer.md, editor.md: separate production roles; studio.crew_plan orchestrates, preserves established narration and stores review notes.

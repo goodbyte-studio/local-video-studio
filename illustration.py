@@ -1,5 +1,6 @@
 """Original vector-style props and a simple animated presenter, rendered with Pillow."""
 import math
+import motion
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 PROPS=("auto","pyramid","computer","phone","book","chart","globe","custom","none")
@@ -97,7 +98,7 @@ def place(layer,art,center,scale):
     art=art.resize(size,Image.Resampling.BICUBIC)
     layer.alpha_composite(art,(round(center[0]-size[0]/2),round(center[1]-size[1]/2)))
 
-def frame(scene,t,seconds,size,prop,photo,index,total,talking=False):
+def frame(scene,t,seconds,size,prop,photo,index,total,talking=False,objects=None):
     w,h=size
     paper,accent,circle,soft= {"editorial":(PAPER,GREEN,"#e5dac1","#d2c8b6"),"technical":("#edf2f4","#235a77","#dbe8eb","#c5d6df"),"playful":("#fff2de","#a64c53","#f2dbaf","#e9c3a5")}.get(scene.get("visual_style"),(PAPER,GREEN,"#e5dac1","#d2c8b6"))
     im=Image.new("RGBA",size,paper);d=ImageDraw.Draw(im)
@@ -107,13 +108,29 @@ def frame(scene,t,seconds,size,prop,photo,index,total,talking=False):
     wide=w>h
     center=(w*.68,h*.45) if wide else (w*.56,h*.40)
     zone=int(unit*.31);d.ellipse((center[0]-zone,center[1]-zone,center[0]+zone,center[1]+zone),fill=circle)
-    reveal=min(1,max(0,(t-.18)/.68));ease=1-(1-reveal)**3
-    prop_scale=(unit*.69/480 if wide else w*.72/480)*(.38+.62*ease)
-    if prop is not None:place(im,prop,(center[0]+(1-ease)*w*.16,center[1]),prop_scale*min(1,reveal*2.4))
+    unit=min(w,h)
+    prop_scale=(unit*.69/480 if wide else w*.72/480)
+    if scene.get("shot_type") in ("b-roll","detail"):
+        center=(w*.5,h*.49)
+        prop_scale*=1.22 if scene["shot_type"]=="detail" else 1.10
+    if objects:
+        positions={
+          "primary":center,"secondary":(w*.77,h*.62 if wide else h*.51),
+          "left":(w*.36,h*.43),"right":(w*.73,h*.43),"center":(w*.5,h*.43)
+        }
+        for cue,art in objects:
+            anchor=positions[cue["position"]]
+            factor=.63 if cue["position"]=="secondary" else 1
+            motion.composite(im,art,anchor,prop_scale*factor,motion.layer_at(cue,t,unit))
+    elif prop is not None:
+        cue={"start":0,"end":seconds,"enter":"scale","exit":"cut","position":"primary","ease":"snappy","transition":.7,"scale":1}
+        motion.composite(im,prop,center,prop_scale,motion.layer_at(cue,t,unit))
     if scene.get("presenter",True):
         host_center=(w*.25,h*.45) if wide else (w*.22,h*.63)
         host_scale=(unit*.59/480 if wide else w*.50/480)
-        place(im,presenter(t,talking),(host_center[0],host_center[1]+math.sin(t*2.1)*3),host_scale)
+        host_cue={"start":0,"end":seconds,"enter":scene.get("host_enter","rise"),"exit":scene.get("host_exit","cut"),"ease":"smooth","transition":.55,"scale":1}
+        motion.composite(im,presenter(t,talking),(host_center[0],host_center[1]+math.sin(t*2.1)*3),host_scale,motion.layer_at(host_cue,t,unit))
+    im=motion.camera_frame(im,t,seconds,scene.get("motion","static"))
     d=ImageDraw.Draw(im); bottom=h-(95 if wide else round(h*.12))
     # Keep the lower safe zone open for captions.
     title=scene.get("headline","").strip()

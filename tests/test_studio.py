@@ -51,6 +51,31 @@ class StudioTests(unittest.TestCase):
             self.assertTrue(renderer.called)
             self.assertTrue(studio.JOBS["test"]["project_id"])
             studio.JOBS.pop("test",None)
+    def test_effect_timing(self):
+        import motion,illustration
+        cue=motion.validate_cue({"prop":"computer","start":1,"end":3,"enter":"fade","exit":"roll","transition":.5},4,illustration.PROPS)
+        self.assertIsNone(motion.layer_at(cue,.9,720))
+        self.assertIsNone(motion.layer_at(cue,3,720))
+        start=motion.layer_at(cue,1,720);mid=motion.layer_at(cue,2,720)
+        self.assertEqual(start[3],0);self.assertAlmostEqual(mid[3],1)
+        self.assertLess(motion.layer_at(cue,2.9,720)[3],1)
+        self.assertIsNone(motion.validate_cue({"prop":"book","start":3,"end":2},4,illustration.PROPS))
+    def test_production_crew(self):
+        from unittest.mock import patch
+        results=[{"angle":"original angle"},{"title":"Story","scenes":[{"headline":"Hook","narration":"Same narration","duration":4}]},{"shots":[{"index":0,"shot_type":"b-roll","motion":"pan-right","narration":"Unauthorized change"}]},{"pacing_notes":["review"]}]
+        with patch.object(studio,"llm_json",side_effect=results):
+            output=studio.crew_plan({"topic":"Test","format":"short"})
+        self.assertEqual(output["scenes"][0]["narration"],"Same narration")
+        self.assertEqual(output["scenes"][0]["shot_type"],"b-roll")
+        self.assertFalse(output["scenes"][0]["presenter"])
+        self.assertEqual(output["production"]["editor_review"]["pacing_notes"],["review"])
+    def test_recent_video_stats(self):
+        import trends,datetime
+        now=datetime.datetime(2026,12,24,tzinfo=datetime.timezone.utc)
+        with patch.object(trends,"youtube_get",side_effect=[{"items":[{"id":{"videoId":"abc"}}]},{"items":[{"id":"abc","snippet":{"title":"Example","publishedAt":"2026-12-22T00:00:00Z"},"statistics":{"viewCount":"5000"}}]}]):
+            result=trends.youtube_recent("animation",now=now)
+        self.assertEqual(result[0]["average_views_per_day"],2500)
+        self.assertEqual(result[0]["url"],"https://www.youtube.com/watch?v=abc")
     def test_timestamp(self):
         self.assertEqual(studio.srt_time(61.234),"00:01:01,234")
 if __name__=="__main__": unittest.main()

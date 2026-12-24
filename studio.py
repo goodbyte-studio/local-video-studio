@@ -6,6 +6,8 @@ from urllib.parse import urlsplit, urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import illustration
+import motion
+import trends
 
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / "workspace"
@@ -72,6 +74,7 @@ def save_project(data):
     atomic_json(folder/"research"/"notes.json",{"query":str(data.get("query",""))[:300],"notes":notes})
     atomic_json(folder/"plot"/"script.json",{"premise":premise,"title":title,"narration":[x["narration"] for x in story["scenes"]]})
     atomic_json(folder/"storyboarding"/"storyboard.json",story)
+    if story.get("production"):atomic_json(folder/"plot"/"production-notes.json",story["production"])
     atomic_json(folder/"references"/"sources.json",{"urls":list(dict.fromkeys(s["citation"] for s in story["scenes"] if s["citation"].startswith(("http://","https://"))))})
     atomic_json(folder/"project.json",{"id":pid,"title":title,"updated":time.time()})
     return {"id":pid,"title":title}
@@ -91,6 +94,36 @@ def list_projects():
         except (ValueError,OSError): continue
     return sorted(out,key=lambda x:x.get("updated",0),reverse=True)
 
+def llm_json(data,role,context):
+    instructions=(ROOT/"prompts"/(role+".md")).read_text(encoding="utf-8")
+    payload={"model":str(data.get("model","")).strip(),"messages":[{"role":"system","content":instructions},{"role":"user","content":json.dumps(context,ensure_ascii=False)}],"temperature":0.6}
+    if not payload["model"]:raise ValueError("Enter an available gateway model ID")
+    root=local_url(data.get("gateway","http://127.0.0.1:4000/v1"),"/chat/completions")
+    answer=json_request(root,payload,os.environ.get("VIDEO_LLM_KEY"))
+    content=answer["choices"][0]["message"]["content"].strip()
+    if content.startswith("~~~") or content.startswith(chr(96)*3):
+        content=re.sub(r"^(?:~~~|```)(?:json)?\s*|\s*(?:~~~|```)$","",content).strip()
+    obj=json.loads(content)
+    if not isinstance(obj,dict):raise ValueError("Production stage returned invalid JSON")
+    return obj
+
+def crew_plan(data,update=lambda status:None):
+    update("Director: planning the story")
+    brief=llm_json(data,"director",{"topic":str(data.get("topic",""))[:30000],"format":data.get("format"),"duration":data.get("duration"),"evidence":str(data.get("sources",""))[:18000]})
+    update("Writer: drafting the storyboard")
+    story=plan(dict(data,director_brief=brief))
+    update("Cinematographer: designing A-roll and B-roll")
+    shots=llm_json(data,"cinematographer",{"storyboard":story})
+    allowed={"shot_type","presenter","motion","host_enter","host_exit","visual_style","objects","layout","prop"}
+    for item in shots.get("shots",[]):
+        if isinstance(item,dict) and isinstance(item.get("index"),int) and 0<=item["index"]<len(story["scenes"]):
+            story["scenes"][item["index"]].update({k:v for k,v in item.items() if k in allowed})
+    story=validate(story)
+    update("Editor: reviewing pacing and evidence")
+    review=llm_json(data,"editor",{"storyboard":story,"evidence":str(data.get("sources",""))[:18000]})
+    story["production"]={"director":brief,"cinematography":shots,"editor_review":review}
+    return story
+
 def plan(data):
     topic = str(data.get("topic","")).strip()[:30000]
     if not topic: raise ValueError("Enter a topic")
@@ -98,14 +131,7 @@ def plan(data):
     target = min(600,max(10,int(data.get("duration",45))))
     if fmt not in FORMATS: raise ValueError("Invalid format")
     sources = str(data.get("sources",""))[:18000]
-    instructions = (ROOT/"prompts"/"storyboard.md").read_text(encoding="utf-8")
-    payload={"model":str(data.get("model","")).strip(),"messages":[{"role":"system","content":instructions},{"role":"user","content":json.dumps({"topic":topic,"format":fmt,"target_seconds":target,"evidence":sources,"preferred_visual_style":data.get("visual_style","editorial")})}],"temperature":0.6}
-    if not payload["model"]: raise ValueError("Enter an available gateway model ID")
-    root = local_url(data.get("gateway","http://127.0.0.1:4000/v1"),"/chat/completions")
-    answer = json_request(root,payload,os.environ.get("VIDEO_LLM_KEY"))
-    content=answer["choices"][0]["message"]["content"].strip()
-    if content.startswith("```"): content=re.sub(r"^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$","",content).strip()
-    obj=json.loads(content)
+    obj=llm_json(data,"storyboard",{"topic":topic,"format":fmt,"target_seconds":target,"evidence":sources,"preferred_visual_style":data.get("visual_style","editorial"),"director_brief":data.get("director_brief",{})})
     obj["format"]=fmt
     for scene in obj.get("scenes",[]):
         if isinstance(scene,dict):scene.setdefault("visual_style",data.get("visual_style","editorial"))
@@ -119,11 +145,17 @@ def validate(obj):
     for scene in obj["scenes"]:
         if not isinstance(scene,dict): raise ValueError("Invalid scene")
         scene["duration"]=min(60,max(2,float(scene.get("duration",5))))
-        scene["motion"]=scene.get("motion") if scene.get("motion") in ("push","pull","pan","static") else "push"
+        scene["motion"]=scene.get("motion") if scene.get("motion") in motion.CAMERAS else "push"
         scene["layout"]=scene.get("layout") if scene.get("layout") in ("illustrated","card") else "illustrated"
         scene["prop"]=scene.get("prop") if scene.get("prop") in illustration.PROPS else "auto"
         scene["presenter"]=scene.get("presenter") is not False
+        scene["shot_type"]=scene.get("shot_type") if scene.get("shot_type") in ("a-roll","b-roll","detail","mixed") else "mixed"
+        if scene["shot_type"] in ("b-roll","detail"):scene["presenter"]=False
         scene["visual_style"]=scene.get("visual_style") if scene.get("visual_style") in ("editorial","technical","playful") else "editorial"
+        raw_cues=scene.get("objects",[])
+        scene["objects"]=[c for c in (motion.validate_cue(x,scene["duration"],illustration.PROPS) for x in raw_cues[:8]) if c] if isinstance(raw_cues,list) else []
+        scene["host_enter"]=scene.get("host_enter") if scene.get("host_enter") in motion.ENTRANCES else "rise"
+        scene["host_exit"]=scene.get("host_exit") if scene.get("host_exit") in motion.EXITS else "cut"
         for key in ("headline","narration","visual_prompt","citation"):
             scene[key]=str(scene.get(key,""))[:2000]
     return obj
@@ -210,7 +242,13 @@ def request_narration(config, text, destination):
 
 def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment):
     prop=illustration.prop_art(illustration.infer_prop(scene),image)
-    fps=15
+    fps=24
+    objects=[]
+    for cue in scene.get("objects",[]):
+        c=dict(cue)
+        if cue["end"]==scene["duration"]:c["end"]=seconds
+        kind=illustration.infer_prop(scene) if c["prop"]=="auto" else c["prop"]
+        objects.append((c,illustration.prop_art(kind,image if kind=="custom" else None)))
     args=["ffmpeg","-y","-v","error","-f","rawvideo","-pixel_format","rgb24","-video_size",f"{w}x{h}","-framerate",str(fps),"-i","pipe:0"]
     if voice: args+=["-i",str(voice)]
     else: args+=["-f","lavfi","-i","anullsrc=r=48000:cl=stereo"]
@@ -219,7 +257,7 @@ def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment):
         proc=subprocess.Popen(args,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=log)
         try:
             for n in range(max(1,round(seconds*fps))):
-                frame=illustration.frame(scene,n/fps,seconds,(w,h),prop,image,index,total,talking=voice is not None)
+                frame=illustration.frame(scene,n/fps,seconds,(w,h),prop,image,index,total,talking=voice is not None,objects=objects)
                 proc.stdin.write(frame.tobytes())
             proc.stdin.close()
             if proc.wait(timeout=900): raise subprocess.CalledProcessError(proc.returncode,args)
@@ -248,14 +286,14 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None):
                 render_illustrated(scene,i,len(obj["scenes"]),w,h,seconds,image,voice,segment)
             else:
                 poster=folder/f"card{i}.png"; card(scene,i,len(obj["scenes"]),fmt,image,poster)
-                motion=scene.get("motion","push")
+                camera_motion=scene.get("motion","push")
                 moves={
                     "push":("min(zoom+0.0004,1.055)","iw/2-iw/zoom/2","ih/2-ih/zoom/2"),
                     "pull":("if(eq(on,1),1.055,max(1,zoom-0.0004))","iw/2-iw/zoom/2","ih/2-ih/zoom/2"),
                     "pan":("1.06","min(iw-iw/zoom,on*0.65)","ih/2-ih/zoom/2"),
                     "static":("1","0","0")
                 }
-                z,x,y=moves[motion]
+                z,x,y=moves.get(camera_motion,moves["pan"])
                 args=["ffmpeg","-y","-v","error","-loop","1","-i",str(poster)]
                 if voice: args+=["-i",str(voice)]
                 else: args+=["-f","lavfi","-i","anullsrc=r=48000:cl=stereo"]
@@ -303,7 +341,7 @@ def generate_video(job,data):
             evidence=research({"query":query,"search_url":data.get("search_url")})
             sources+="\n"+json.dumps(evidence,ensure_ascii=False)
         JOBS[job]["status"]="Writing storyboard"
-        story=plan(dict(data,sources=sources))
+        story=crew_plan(dict(data,sources=sources),lambda status:JOBS[job].update(status=status)) if data.get("production_team") else plan(dict(data,sources=sources))
         project=save_project({"story":story,"sources":sources,"topic":data.get("topic",""),"query":data.get("query","")})
         JOBS[job]["project_id"]=project["id"]
         render(job,story,[],None,data.get("speech"),bool(data.get("burn")),project["id"])
@@ -345,7 +383,9 @@ class Handler(BaseHTTPRequestHandler):
             obj=json.loads(self.rfile.read(n))
             if self.path=="/project/save": return self.reply(save_project(obj))
             if self.path=="/research": return self.reply(research(obj))
-            if self.path=="/plan": return self.reply(plan(obj))
+            if self.path=="/plan": return self.reply(crew_plan(obj) if obj.get("production_team") else plan(obj))
+            if self.path=="/trends": return self.reply(trends.youtube_recent(obj.get("query",""),obj.get("region","US")))
+            if self.path=="/last30days": return self.reply(trends.last30days(obj.get("query",""),bool(obj.get("discover"))))
             if self.path=="/generate":
                 if not shutil.which("ffmpeg") or not shutil.which("ffprobe"): raise ValueError("Install FFmpeg and FFprobe")
                 if any(x["status"] not in ("complete","error") for x in JOBS.values()): raise ValueError("A render is already running")
