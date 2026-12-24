@@ -61,3 +61,53 @@ def scene_spans(scene,seconds,voice_seconds=None,max_chars=38):
         return [(c["start"],c["end"],c["text"]) for c in manual],"manual"
     spoken=voice_seconds if voice_seconds is not None else seconds
     return estimated_spans(scene.get("narration",""),min(seconds,spoken),max_chars),"estimated narration duration" if voice_seconds is not None else "estimated scene duration"
+
+def ass_time(seconds):
+    centis=max(0,round(seconds*100))
+    return f"{centis//360000}:{centis//6000%60:02d}:{centis//100%60:02d}.{centis%100:02d}"
+
+def ass_literal(text):
+    # ASS interprets braces and backslashes as override syntax. Never permit imported text to inject tags.
+    return text.replace("\\","＼").replace("{","｛").replace("}","｝").replace("\n"," ").replace("\r"," ")
+
+def kinetic_events(spans):
+    """Word emphasis within phrase spans; all word boundaries are estimates, even for manual phrase cues."""
+    output=[]
+    for start,end,phrase in spans:
+        words=phrase.split()
+        if not words or end-start<.01:continue
+        # Keep readable groups of at most five words. Allocate each group proportionally.
+        chunks=caption_chunks(words,max_words=5,max_chars=28)
+        weights=[1+min(.6,len(w)*.055)+(.35 if w.endswith((".","!","?")) else 0) for w in words]
+        total=sum(weights);elapsed=0;i=0
+        for group in chunks:
+            for j,_ in enumerate(group):
+                a=start+(end-start)*elapsed/total;elapsed+=weights[i];i+=1
+                b=start+(end-start)*elapsed/total
+                if round(a*100)>=round(b*100):continue
+                tokens=[]
+                for k,word in enumerate(group):
+                    literal=ass_literal(word)
+                    tokens.append(r"{\c&H66BDF7&}"+literal+r"{\r}" if k==j else literal)
+                output.append((a,b," ".join(tokens)))
+    return output
+
+def kinetic_ass(spans,width,height):
+    """Generate an ASS subtitle track. No external model or speech recognition."""
+    short=height>width
+    size=round(min(width,height)*(.068 if short else .056))
+    margin=round(height*(.115 if short else .075))
+    outline=max(2,round(size*.08))
+    header=f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {width}
+PlayResY: {height}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,{size},&H00FFF5E9,&H0066BDF7,&H00151C29,&H00000000,-1,0,0,0,100,100,0,0,1,{outline},1,2,{round(width*.075)},{round(width*.075)},{margin},1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    return header+"\n".join(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Default,,0,0,0,,{text}" for a,b,text in kinetic_events(spans))+"\n"

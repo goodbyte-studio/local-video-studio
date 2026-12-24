@@ -137,7 +137,7 @@ def place(layer,art,center,scale):
 
 def frame(scene,t,seconds,size,prop,photo,index,total,talking=False,objects=None):
     w,h=size
-    paper,accent,circle,soft= {"editorial":(PAPER,GREEN,"#e5dac1","#d2c8b6"),"technical":("#edf2f4","#235a77","#dbe8eb","#c5d6df"),"playful":("#fff2de","#a64c53","#f2dbaf","#e9c3a5")}.get(scene.get("visual_style"),(PAPER,GREEN,"#e5dac1","#d2c8b6"))
+    paper,accent,circle,soft= {"editorial":(PAPER,GREEN,"#e5dac1","#d2c8b6"),"cinematic":("#172837","#f5bd6d","#354f60","#395061"),"technical":("#edf2f4","#235a77","#dbe8eb","#c5d6df"),"playful":("#fff2de","#a64c53","#f2dbaf","#e9c3a5")}.get(scene.get("visual_style"),(PAPER,GREEN,"#e5dac1","#d2c8b6"))
     im=Image.new("RGBA",size,paper);d=ImageDraw.Draw(im)
     pad=round(w*.065);unit=min(w,h)
     wide=w>h
@@ -179,7 +179,7 @@ def frame(scene,t,seconds,size,prop,photo,index,total,talking=False,objects=None
         else:line=trial
     if line:lines.append(line)
     lines=lines[:2]; top=pad+60
-    for line in lines:d.text((pad,top),line,font=f,fill=INK);top+=int(f.size*1.1)
+    for line in lines:d.text((pad,top),line,font=f,fill="#fff1df" if scene.get("visual_style")=="cinematic" else INK);top+=int(f.size*1.1)
     d.rectangle((pad,h-pad//2,w-pad,h-pad//2+4),fill=soft)
     d.rectangle((pad,h-pad//2,pad+int((w-pad*2)*(index+1)/total),h-pad//2+4),fill=accent)
     return im.convert("RGB")

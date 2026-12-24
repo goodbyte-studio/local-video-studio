@@ -27,7 +27,9 @@ class Handler(BaseHTTPRequestHandler):
         elif payload.get("max_tokens")==32:content='{"ok":true}'
         else:
             system=payload["messages"][0]["content"]
-            if system.startswith("Act as an experienced documentary director"):
+            if system.startswith("You are a research editor"):
+                content=json.dumps({"pitches":[{"title":"A fixture sunset","hook":"Why red?","angle":"Ray paths","visual_payoff":"Draw short and long paths","why_now":"Evergreen","verify":"Check the source","source_urls":["https://nasa.gov/fixture","https://invented.invalid"]}]})
+            elif system.startswith("Act as an experienced documentary director"):
                 content=json.dumps({"angle":"Three switches encode a number","hook":"How can three switches show five?","beats":["question","place values","answer"]})
             elif system.startswith("Act as a cinematographer"):
                 content=json.dumps({"shots":[{"index":i,"shot_type":"b-roll","motion":"static"} for i in range(3)]})

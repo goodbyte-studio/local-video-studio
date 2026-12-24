@@ -13,7 +13,7 @@ import world
 import audio_edit
 import media_store
 import publishing
-from captioning import estimated_spans, validate_manual, scene_spans
+from captioning import estimated_spans, validate_manual, scene_spans, kinetic_ass
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
@@ -158,7 +158,7 @@ def llm_json(data,role,context):
 
 def crew_plan(data,update=lambda status:None):
     update("Director: planning the story")
-    brief=llm_json(data,"director",{"topic":str(data.get("topic",""))[:30000],"format":data.get("format"),"duration":data.get("duration"),"evidence":str(data.get("sources",""))[:18000]})
+    brief=llm_json(data,"director",{"topic":str(data.get("topic",""))[:30000],"format":data.get("format"),"duration":data.get("duration"),"preferred_visual_style":data.get("visual_style","editorial"),"evidence":str(data.get("sources",""))[:18000]})
     update("Writer: drafting the storyboard")
     story=plan(dict(data,director_brief=brief))
     update("Cinematographer: designing A-roll and B-roll")
@@ -173,12 +173,40 @@ def crew_plan(data,update=lambda status:None):
         story["artwork"]={**existing,**additions}
     for item in shots.get("shots",[]):
         if isinstance(item,dict) and isinstance(item.get("index"),int) and 0<=item["index"]<len(story["scenes"]):
-            story["scenes"][item["index"]].update({k:v for k,v in item.items() if k in allowed})
+            scene=story["scenes"][item["index"]]
+            updates={k:v for k,v in item.items() if k in allowed}
+            previous=scene.get("world") or {}
+            if isinstance(updates.get("world"),dict) and previous.get("finish") and "finish" not in updates["world"]:
+                updates["world"]={**updates["world"],"finish":previous["finish"]}
+            scene.update(updates)
+            if data.get("visual_style")=="cinematic":scene["visual_style"]="cinematic"
     story=validate(story)
     update("Editor: reviewing pacing and evidence")
     review=llm_json(data,"editor",{"storyboard":story,"evidence":str(data.get("sources",""))[:18000]})
     story["production"]={"director":brief,"cinematography":shots,"editor_review":review}
     return story
+
+def discover_pitches(data):
+    """Turn already-selected evidence into editable angles; never fetch or invent URLs."""
+    evidence=str(data.get("sources",""))[:18000]
+    urls=[]
+    for raw in re.findall(r"https?://[^\s<>\"']+",evidence):
+        url=raw.rstrip(".,;:!?)]}")
+        parsed=urlsplit(url)
+        if parsed.scheme in ("http","https") and parsed.hostname and not parsed.username and not parsed.password and url not in urls:
+            urls.append(url)
+    if not urls:raise ValueError("Search or paste evidence with source URLs before finding story angles")
+    obj=llm_json(data,"pitches",{"niche":str(data.get("topic",""))[:500],"evidence":evidence,"source_urls":urls[:40]})
+    out=[]
+    for raw in obj.get("pitches",[])[:5] if isinstance(obj.get("pitches"),list) else []:
+        if not isinstance(raw,dict):continue
+        links=raw.get("source_urls")
+        links=list(dict.fromkeys(x for x in links if isinstance(x,str) and x in urls[:40]))[:5] if isinstance(links,list) else []
+        fields={k:str(raw.get(k,"")).strip()[:min(1000,150 if k=="title" else 500)] for k in ("title","hook","angle","visual_payoff","why_now","verify")}
+        if all(fields[k] for k in ("title","hook","visual_payoff")) and links:
+            out.append({**fields,"source_urls":links})
+    if not out:raise ValueError("The model returned no usable, source-linked angles. Add stronger evidence or try another model.")
+    return {"pitches":out,"notice":"Editorial suggestions based on selected evidence, not guaranteed trends. Verify claims before production."}
 
 def plan(data):
     topic = str(data.get("topic","")).strip()[:30000]
@@ -190,8 +218,11 @@ def plan(data):
     obj=llm_json(data,"storyboard",{"topic":topic,"format":fmt,"target_seconds":target,"evidence":sources,"preferred_visual_style":data.get("visual_style","editorial"),"director_brief":data.get("director_brief",{})})
     obj["format"]=fmt
     obj["bookends"]=data.get("bookends") is not False
+    obj["caption_style"]=data.get("caption_style","standard")
     for scene in obj.get("scenes",[]):
-        if isinstance(scene,dict):scene.setdefault("visual_style",data.get("visual_style","editorial"))
+        if isinstance(scene,dict):
+            if data.get("visual_style")=="cinematic":scene["visual_style"]="cinematic"
+            else:scene.setdefault("visual_style",data.get("visual_style","editorial"))
     return validate(obj)
 
 def validate(obj):
@@ -200,6 +231,7 @@ def validate(obj):
     if obj.get("format","short") not in FORMATS: raise ValueError("Invalid format")
     obj["format"]=obj.get("format","short")
     obj["bookends"]=obj.get("bookends") is not False
+    obj["caption_style"]=obj.get("caption_style") if obj.get("caption_style") in ("standard","kinetic") else "standard"
     obj["audio_rights"]=str(obj.get("audio_rights") or "")[:4000]
     obj["bed_gain"]=motion.number(obj.get("bed_gain"),.12,0,.35)
     obj["artwork"]=world.validate_artwork(obj.get("artwork"))
@@ -219,10 +251,12 @@ def validate(obj):
         scene["presenter"]=scene.get("presenter") is not False
         scene["shot_type"]=scene.get("shot_type") if scene.get("shot_type") in ("a-roll","b-roll","detail","mixed") else "mixed"
         if scene["shot_type"] in ("b-roll","detail"):scene["presenter"]=False
-        scene["visual_style"]=scene.get("visual_style") if scene.get("visual_style") in ("editorial","technical","playful") else "editorial"
+        scene["visual_style"]=scene.get("visual_style") if scene.get("visual_style") in ("editorial","technical","playful","cinematic") else "editorial"
         raw_cues=scene.get("objects",[])
         scene["objects"]=[c for c in (motion.validate_cue(x,scene["duration"],illustration.PROPS) for x in raw_cues[:8]) if c] if isinstance(raw_cues,list) else []
         scene["world"]=world.validate(scene.get("world"),scene["duration"],obj["artwork"])
+        if scene["world"] and scene["visual_style"]=="cinematic" and not scene["world"].get("finish"):
+            scene["world"]["finish"]=world.validate_finish({"mode":"editorial"},scene["world"]["background"])
         if scene["layout"]=="world" and scene["world"] is None:scene["layout"]="illustrated"
         scene["host_enter"]=scene.get("host_enter") if scene.get("host_enter") in motion.ENTRANCES else "rise"
         scene["host_exit"]=scene.get("host_exit") if scene.get("host_exit") in motion.EXITS else "cut"
@@ -415,7 +449,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
         project=media_project(project_id);saved_media=media_store.read(project)
         manifest={"creator_attested":audio_authorized is True,"rights_notes":obj.get("audio_rights",""),"tracks":[],"caption_timing":[]}
         media_manifest={"selected_inputs":[]}
-        segments=[]; caption=[]; elapsed=0
+        segments=[]; caption=[]; timed_spans=[]; elapsed=0
         opening_offset=0.3 if obj.get("bookends",True) else 0
         for i,scene in enumerate(obj["scenes"]):
             JOBS[job]["status"]=f"Rendering scene {i+1}/{len(obj['scenes'])}"
@@ -440,7 +474,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
                 seconds=max(seconds,voice_seconds)
             if seconds>180: raise ValueError("Scene exceeds three minutes")
             spans,timing_mode=scene_spans(scene,seconds,voice_seconds,30 if fmt=="short" else 38)
-            manifest["caption_timing"].append({"scene":i,"mode":timing_mode,"voice_seconds":voice_seconds,"scene_seconds":seconds})
+            manifest["caption_timing"].append({"scene":i,"mode":timing_mode,"voice_seconds":voice_seconds,"scene_seconds":seconds,"word_highlights":"estimated within phrase" if burn and obj["caption_style"]=="kinetic" else "off"})
             segment=folder/f"scene{i}.mp4"
             if scene.get("layout") in ("illustrated","world"):
                 render_illustrated(scene,i,len(obj["scenes"]),w,h,seconds,image,voice,segment,obj.get("artwork"))
@@ -467,6 +501,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
             segments.append(segment)
             for start,end,phrase in spans:
                 start+=opening_offset+elapsed;end+=opening_offset+elapsed
+                timed_spans.append((start,end,phrase))
                 caption.append(f"{len(caption)+1}\n{srt_time(start)} --> {srt_time(end)}\n{phrase}\n")
             elapsed+=seconds
         (folder/"captions.srt").write_text("\n".join(caption),encoding="utf-8")
@@ -486,7 +521,12 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
             bookended.replace(final)
         if burn and caption:
             burned=folder/"burned.mp4"
-            run(["ffmpeg","-y","-v","error","-i",final.name,"-vf",f"subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize={9.5 if fmt=='short' else 15 if fmt=='wide' else 13},Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30202A35,PrimaryColour=&H00FFFFFF,MarginV=14,MarginL=10,MarginR=10'","-c:v","libx264","-pix_fmt","yuv420p","-profile:v","baseline","-preset","veryfast","-threads","2","-c:a","copy","-movflags","+faststart",burned.name],cwd=folder)
+            if obj["caption_style"]=="kinetic":
+                (folder/"kinetic.ass").write_text(kinetic_ass(timed_spans,w,h),encoding="utf-8")
+                vf="ass=kinetic.ass"
+            else:
+                vf=f"subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize={9.5 if fmt=='short' else 15 if fmt=='wide' else 13},Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30202A35,PrimaryColour=&H00FFFFFF,MarginV=14,MarginL=10,MarginR=10'"
+            run(["ffmpeg","-y","-v","error","-i",final.name,"-vf",vf,"-c:v","libx264","-pix_fmt","yuv420p","-profile:v","baseline","-preset","veryfast","-threads","2","-c:a","copy","-movflags","+faststart",burned.name],cwd=folder)
             burned.replace(final)
         ensure_playable_mp4(final)
         atomic_json(folder/"audio-rights.json",manifest)
@@ -533,7 +573,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=="/":
             raw=(ROOT/"index.html").read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if path=="/projects": self.reply(list_projects());return
-        if path in ("/examples/gps-directed-world-complete","/examples/flight-routes","/examples/flight-routes-portrait","/examples/binary-demo","/examples/percentage-demo","/examples/triangle-demo"):
+        if path in ("/examples/gps-directed-world-complete","/examples/flight-routes","/examples/flight-routes-portrait","/examples/binary-demo","/examples/percentage-demo","/examples/triangle-demo","/examples/sunset-editorial"):
             self.reply(json.loads((ROOT/"examples"/(path.rsplit("/",1)[-1]+".json")).read_text(encoding="utf-8")));return
         if path.startswith("/project/"):
             try: self.reply(load_project(path.split("/")[-1]))
@@ -587,6 +627,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=="/project/save": return self.reply(save_project(obj))
             if self.path=="/research": return self.reply(research(obj))
             if self.path=="/plan": return self.reply(crew_plan(obj) if obj.get("production_team") else plan(obj))
+            if self.path=="/pitches": return self.reply(discover_pitches(obj))
             if self.path=="/trends": return self.reply(trends.youtube_recent(obj.get("query",""),obj.get("region","US")))
             if self.path=="/last30days": return self.reply(trends.last30days(obj.get("query",""),bool(obj.get("discover"))))
             if self.path=="/generate":

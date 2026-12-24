@@ -1,7 +1,8 @@
 """Safe declarative 2D scenes. Data-only sprites/keyframes; no SVG or script execution."""
 import math
 import re
-from PIL import Image, ImageDraw
+import random
+from PIL import Image, ImageDraw, ImageOps, ImageChops
 import illustration
 import motion
 
@@ -80,6 +81,16 @@ def validate_artwork(raw):
         result[name]={"asset":definition["asset"],"shapes":shapes}
     return result
 
+def validate_finish(raw,background):
+    """Opt-in screen-space editorial treatment; legacy worlds remain unchanged."""
+    if not isinstance(raw,dict):return None
+    if raw.get("mode")!="editorial":return None
+    return {"mode":"editorial","bottom":color(raw.get("bottom"),background) or background,
+            "grain":num(raw.get("grain"),.045,0,.15),
+            "accent":color(raw.get("accent"),"#f7bd66") or "#f7bd66",
+            "emphasis":str(raw.get("emphasis",""))[:100],
+            "headline":raw.get("headline") if raw.get("headline") in ("hero","compact","none") else "hero"}
+
 def validate(raw,duration,artwork=None):
     if not isinstance(raw,dict):return None
     items=[]
@@ -97,7 +108,6 @@ def validate(raw,duration,artwork=None):
         shapes=[] if ref else clean_shapes(obj.get("shapes")) if asset in ("vector","canvas") else []
         if asset in ("vector","canvas") and not shapes and not ref:continue
         if asset=="canvas":
-            if items:continue
             items.append({"name":str(obj.get("name","canvas"))[:60],"asset":"canvas","shapes":shapes,**({"ref":ref} if ref else {}),"start":0,"end":duration,
                           **{"x":.5,"y":.5,"size":1,"angle":0,"opacity":1,"reveal":1},
                           "keyframes":[{"t":0,"x":.5,"y":.5,"size":1,"angle":0,"opacity":1,"reveal":1}]})
@@ -110,7 +120,9 @@ def validate(raw,duration,artwork=None):
         items.append({"name":str(obj.get("name",asset))[:60],"asset":asset,"shapes":shapes,**({"ref":ref} if ref else {}),"start":start,"end":end,**defaults,"keyframes":times})
     if not items:return None
     camera=track(raw.get("camera"),{"x":.5,"y":.5,"zoom":1},{"x":(0,1),"y":(0,1),"zoom":(1,2.4)},duration)
-    return {"background":color(raw.get("background"),DEFAULT_BG) or DEFAULT_BG,"items":items,"camera":camera,"intent":str(raw.get("intent",""))[:300],
+    bg=color(raw.get("background"),DEFAULT_BG) or DEFAULT_BG
+    finish=validate_finish(raw.get("finish"),bg)
+    return {"background":bg,"items":items,"camera":camera,"intent":str(raw.get("intent",""))[:300],**({"finish":finish} if finish else {}),
             **({"frame_format":raw["frame_format"]} if isinstance(raw.get("frame_format"),str) and raw["frame_format"] in ASPECTS else {})}
 
 def composition_box(size,frame_format):
@@ -164,12 +176,58 @@ def draw_vector(shapes,reveal=1):
             elif kind=="arc":d.arc(box,shape["start_angle"],shape["end_angle"],fill=stroke or fill,width=width)
     return im
 
+def editorial_background(size,background,bottom):
+    gradient=Image.linear_gradient("L").resize(size,Image.Resampling.BILINEAR)
+    return ImageOps.colorize(gradient,background,bottom).convert("RGBA")
+
+def editorial_grain(size,amount):
+    # Deterministic and cached. Static paper grain, not per-frame flickering noise.
+    rng=random.Random(7121)
+    noise=Image.frombytes("L",size,rng.randbytes(size[0]*size[1]))
+    return noise.point(lambda v:round(128+(v-128)*amount)).convert("RGB")
+
+def editorial_headline(im,scene,finish,background):
+    label=str(scene.get("headline","")).strip()
+    if not label or finish["headline"]=="none":return
+    d=ImageDraw.Draw(im);w,h=im.size;u=min(w,h);safe=w*.85
+    # Keep every complete word readable; shrink rather than clip the end.
+    base=int(u*(.082 if finish["headline"]=="hero" else .054))
+    base=max(20,base)
+    lines=[];f=None
+    for n in range(base,15,-2):
+        f=illustration.font(n,True);lines=[];line=[]
+        for word in label.split():
+            candidate=" ".join(line+[word])
+            if line and d.textlength(candidate,font=f)>safe:lines.append(line);line=[word]
+            else:line.append(word)
+        if line:lines.append(line)
+        if len(lines)<=2 and all(d.textlength(" ".join(x),font=f)<=safe for x in lines):break
+    if not f:return
+    # For an unusually long imported headline, limit typography to 4 legible lines.
+    lines=lines[:4]
+    luminance=sum(int(background[i:i+2],16)*c for i,c in [(1,.2126),(3,.7152),(5,.0722)])
+    fg="#fff4df" if luminance<145 else "#18293a"
+    stroke="#131a2a" if luminance<145 else "#e8e4d7"
+    emphasis={re.sub(r"^\W+|\W+$","",x.casefold()) for x in finish["emphasis"].split()}
+    y=h*.085
+    for line in lines:
+        gap=d.textlength(" ",font=f);length=d.textlength(" ".join(line),font=f)
+        x=(w-length)/2
+        for word in line:
+            emphasized=re.sub(r"^\W+|\W+$","",word.casefold()) in emphasis
+            d.text((round(x),round(y)),word,font=f,fill=finish["accent"] if emphasized else fg,
+                   stroke_width=max(1,round(f.size*.035)),stroke_fill=stroke,anchor="lt")
+            x+=d.textlength(word,font=f)+gap
+        y+=f.size*1.18
+
 class PreparedWorld:
     def __init__(self,spec,artwork=None,image=None):
         self.spec=spec
         self.sprites=[]
         self.transforms={} # one most recent transform per item, bounded by validated item count
-        self.canvas_cache=None
+        self.canvas_cache={}
+        self.finish_cache={}
+        self.last_frame=None
         for item in spec["items"]:
             if item.get("ref"):
                 # Keep the saved storyboard compact. Resolve only for rendering.
@@ -188,16 +246,30 @@ class PreparedWorld:
         output_size=size
         left,top,w,h=composition_box(size,self.spec.get("frame_format"))
         size=(w,h);u=min(w,h)
-        im=Image.new("RGBA",size,self.spec["background"])
+        finish=self.spec.get("finish")
+        if finish:
+            key=("bg",size)
+            if key not in self.finish_cache:self.finish_cache[key]=editorial_background(size,self.spec["background"],finish["bottom"])
+            im=self.finish_cache[key].copy()
+        else: im=Image.new("RGBA",size,self.spec["background"])
         # If real voice extends shot length, keep the last planned composition visible.
         original=scene["duration"];t=min(t,max(0,original-.001))
+        active=[]
+        for i,(item,art,has_path) in enumerate(self.sprites):
+            if item["start"]<=t<item["end"]:
+                p=at(item["keyframes"],t)
+                active.append((i,tuple(sorted((k,v) for k,v in p.items() if k!="t")),t if item["asset"]=="presenter" else None))
+        cam=at(self.spec["camera"],t)
+        state=(output_size,scene.get("headline"),talking,tuple(active),tuple(sorted((k,v) for k,v in cam.items() if k!="t")))
+        if self.last_frame is not None and state==self.last_frame[0]:
+            return self.last_frame[1].copy()
         for i,(item,art,has_path) in enumerate(self.sprites):
             if not item["start"]<=t<item["end"]:continue
             p=at(item["keyframes"],t)
             if item["asset"]=="canvas":
-                if self.canvas_cache is None or self.canvas_cache.size!=size:
-                    self.canvas_cache=art.resize(size,Image.Resampling.BICUBIC)
-                im.alpha_composite(self.canvas_cache);continue
+                key=(i,size)
+                if key not in self.canvas_cache:self.canvas_cache[key]=art.resize(size,Image.Resampling.BICUBIC)
+                im.alpha_composite(self.canvas_cache[key]);continue
             dynamic=item["asset"]=="presenter"
             if dynamic:art=illustration.presenter(t,talking)
             if art is None or p["opacity"]<=0:continue
@@ -214,7 +286,6 @@ class PreparedWorld:
                 if not dynamic:self.transforms[i]=(key,prepared)
             if prepared is not None:
                 im.alpha_composite(prepared,(round(p["x"]*w-prepared.width/2),round(p["y"]*h-prepared.height/2)))
-        cam=at(self.spec["camera"],t)
         z=cam["zoom"]
         if z>1.001:
             cw,ch=w/z,h/z
@@ -225,6 +296,20 @@ class PreparedWorld:
             stage=Image.new("RGBA",output_size,self.spec["background"]);stage.alpha_composite(im,(left,top));im=stage
         w,h=output_size;u=min(w,h)
         # Text and captions belong to a stable screen-space HUD, never the moving camera.
+        if finish:
+            if finish["grain"]>0:
+                key=("grain",output_size)
+                if key not in self.finish_cache:self.finish_cache[key]=editorial_grain(output_size,finish["grain"])
+                im=ImageChops.add(im.convert("RGB"),self.finish_cache[key],scale=1,offset=-128).convert("RGBA")
+            key=("headline",output_size,scene.get("headline"))
+            if key not in self.finish_cache:
+                for old in [k for k in self.finish_cache if k[0]=="headline" and k!=key]:del self.finish_cache[old]
+                overlay=Image.new("RGBA",output_size,(0,0,0,0))
+                editorial_headline(overlay,scene,finish,self.spec["background"])
+                self.finish_cache[key]=overlay
+            im.alpha_composite(self.finish_cache[key])
+            result=im.convert("RGB");self.last_frame=(state,result)
+            return result.copy()
         d=ImageDraw.Draw(im);pad=int(u*.065);label=str(scene.get("headline","")).strip()
         bg=self.spec["background"]
         luminance=sum(int(bg[i:i+2],16)*c for i,c in [(1,.2126),(3,.7152),(5,.0722)])
@@ -240,4 +325,5 @@ class PreparedWorld:
             lines=lines[:2];line_h=int(f.size*1.18)
             d.rounded_rectangle((pad-12,pad-10,w-pad+12,pad+line_h*len(lines)+10),radius=12,fill=backdrop)
             for i,line in enumerate(lines):d.text((pad,pad+i*line_h),line,font=f,fill=fg)
-        return im.convert("RGB")
+        result=im.convert("RGB");self.last_frame=(state,result)
+        return result.copy()
