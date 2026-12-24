@@ -34,3 +34,6 @@
 
 - speech/kokoro_server.py: operator-selected loopback-only narration adapter with WAV or model-predicted word timing endpoint; optional dependencies in speech/requirements-kokoro.txt. studio.request_timed_narration, retime_scene and captioning.model_word_events integrate this with opt-in voice-first shot pacing. tests/run_kokoro_smoke.py is a real service/render check, not a mock.
 - gateway.normalize_url, bearer_key and guard_secret: loopback-only OpenAI URL normalization, transient UI key/environment fallback, credential echo rejection; index.html gatewayConfig supplies credentials only to local AI endpoints. tests/run_gateway_ui.py is an optional browser acceptance check for a locally installed Chromium/Playwright (not a live upstream test).
+
+- `music_sync.py`: rights-gated local onset estimates, optional conservative
+  visual timing suggestions, and FFmpeg sidechain mix (see MUSIC_SYNC.md).

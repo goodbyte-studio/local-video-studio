@@ -11,6 +11,7 @@ import motion
 import trends
 import world
 import audio_edit
+import music_sync
 import media_store
 import publishing
 from captioning import estimated_spans, validate_manual, scene_spans, kinetic_ass, kinetic_events, validate_word_cues, word_phrase_spans, model_word_events
@@ -231,6 +232,8 @@ def validate(obj):
     obj["caption_style"]=obj.get("caption_style") if obj.get("caption_style") in ("standard","kinetic") else "standard"
     obj["audio_rights"]=str(obj.get("audio_rights") or "")[:4000]
     obj["bed_gain"]=motion.number(obj.get("bed_gain"),.12,0,.35)
+    obj["bed_duck"]=obj.get("bed_duck") is not False
+    obj["bed_loop"]=obj.get("bed_loop") is not False
     obj["artwork"]=world.validate_artwork(obj.get("artwork"))
     count=len(obj["scenes"])
     for i,scene in enumerate(obj["scenes"]):
@@ -554,7 +557,19 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
         if bed_path:
             record=audio_record("background",None,bed,bed_path)
             manifest["tracks"].append(record);media_manifest["selected_inputs"].append(record)
-            run(["ffmpeg","-y","-v","error","-i",str(master),"-stream_loop","-1","-i",str(bed_path),"-filter_complex",f"[0:a]volume=1[a];[1:a]volume={obj['bed_gain']},afade=t=in:d=0.25,afade=t=out:st={max(0,elapsed-.45)}:d=0.45[b];[a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]","-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-t",str(elapsed),str(final)])
+            mix_args=["ffmpeg","-y","-v","error","-i",str(master)]
+            if obj["bed_loop"]:mix_args+=["-stream_loop","-1"]
+            mix_args+=["-i",str(bed_path),"-filter_complex",music_sync.mix_filter(elapsed,obj["bed_gain"],duck=obj["bed_duck"]),"-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-t",str(elapsed),str(final)]
+            run(mix_args)
+            manifest["background_mix"]={"ducking":obj["bed_duck"],"loop":obj["bed_loop"],"gain":obj["bed_gain"],"detector":"primary rendered audio (voice and effects)","speech_timing":"unchanged"}
+            # Suggestions are based on the actual narrated scene lengths, but
+            # remain advisory; never alter captions, narration or storyboard.
+            try:
+                analysis=music_sync.analyze_authorized(bed_path,authorized=audio_authorized,rights_notes=obj.get("audio_rights",""))
+                bed_duration=duration(bed_path)
+                manifest["background_mix"]["rhythm"]={**analysis,"visual_suggestions":music_sync.storyboard_suggestions(obj,analysis,bed_duration,actual_scene_durations=[x["scene_seconds"] for x in manifest["caption_timing"]]),"timeline":"before bookends"}
+            except (ValueError,RuntimeError,subprocess.SubprocessError):
+                manifest["background_mix"]["rhythm"]={"note":"Rhythm analysis unavailable; audio mix preserved."}
         else: shutil.copyfile(master,final)
         if obj.get("bookends",True):
             bookended=folder/"bookended.mp4"
@@ -661,7 +676,12 @@ class Handler(BaseHTTPRequestHandler):
                 audio_edit.require_permission([],obj["audio"],obj.get("authorized"),obj.get("notes"))
                 with tempfile.TemporaryDirectory() as folder:
                     path=asset(obj["audio"],Path(folder)/"audio",audio_edit.AUDIO_EXTENSIONS,media_project(obj.get("project_id")))
-                    return self.reply(audio_edit.analyze(path))
+                    analysis=music_sync.analyze_authorized(path,authorized=obj.get("authorized"),rights_notes=obj.get("notes"))
+                    if obj.get("story"):
+                        story=validate(obj["story"])
+                        analysis["visual_suggestions"]=music_sync.storyboard_suggestions(story,analysis,duration(path))
+                    analysis["timeline"]="Authored timing before bookends; voice-first rendering can change scene durations. Review actual export."
+                    return self.reply(analysis)
             if self.path=="/gateway/models":return self.reply(discover_models(obj))
             if self.path=="/gateway/check":return self.reply(check_model(obj))
             if self.path=="/caption-preview":return self.reply(caption_preview(obj))

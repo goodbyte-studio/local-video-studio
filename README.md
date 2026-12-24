@@ -114,3 +114,10 @@ The new **Why a right triangle has half the area** example uses the same 8 by 4 
 Choose **Cinematic editorial explainer** when planning a natural-language idea. For directed worlds, the crew can use an original layered landscape, reusable illustrated art, gradient and static paper texture, hero headline emphasis, purposeful camera keyframes and foreground canvas occlusion. Choose **Kinetic · estimated active-word emphasis** and enable burned subtitles when exporting; SRT captions remain separately downloadable. Kinetic word boundaries are estimated within each phrase cue, even if the phrase was timed manually. Listen and refine against real narration; no speech-alignment claim. Load **Why sunsets turn red · cinematic** for an editable, source-linked silent benchmark.
 
 For story discovery, retrieve recent evidence with the optional existing search/trend adapters or paste a source-linked research report, then select **Find story angles from evidence**. The configured local model ranks original topic pitches with a hook, angle, visual payoff and facts to check. Invented source URLs are discarded; pitches need at least one supplied source. This is editorial judgment, not an automatic viral forecast.
+
+### Speech-first background mix
+Attach an authorized background track and confirm its rights. The Production
+panel can estimate observed energy onsets, show review-only visual timing
+suggestions, and duck the bed under narration. Neither voice nor subtitles are
+retimed. See [the music-sync guide](docs/MUSIC_SYNC.md). This is local editing,
+not original soundtrack generation.
