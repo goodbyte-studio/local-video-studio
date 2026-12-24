@@ -21,7 +21,7 @@ def phonemes_to_words(text,timings,duration):
         words.append({"text":token,"start":round(start,4),"end":round(end,4)});prev=end
     return words
 
-def run(model_path,voices_path,port):
+def run(model_path,voices_path,port,ready_file=None):
     os.environ["ONNX_PROVIDER"]="CPUExecutionProvider"
     import numpy as np
     import soundfile as sf
@@ -63,8 +63,15 @@ def run(model_path,voices_path,port):
             except Exception:return self.send(500,{"error":"Kokoro synthesis failed; check local model and voice files"})
             finally:lock.release()
     print(f"Kokoro narration listening on http://127.0.0.1:{port}/v1 (local only)",flush=True)
-    ThreadingHTTPServer(("127.0.0.1",port),Handler).serve_forever()
+    with ThreadingHTTPServer(("127.0.0.1",port),Handler) as server:
+        if ready_file is not None:
+            if not key:
+                raise RuntimeError("Built-in narration requires a per-session key")
+            temporary=ready_file.with_suffix(".tmp")
+            temporary.write_text(json.dumps({"state":"ready","message":"Built-in Kokoro narration ready","voices":allowed}),encoding="utf-8")
+            os.replace(temporary,ready_file)
+        server.serve_forever()
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--model",type=Path,required=True);p.add_argument("--voices",type=Path,required=True);p.add_argument("--port",type=int,default=8780);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--model",type=Path,required=True);p.add_argument("--voices",type=Path,required=True);p.add_argument("--port",type=int,default=8780);p.add_argument("--ready-file",type=Path);a=p.parse_args()
     if not a.model.is_file() or not a.voices.is_file():raise SystemExit("Supply reviewed local model and voices files")
-    run(a.model,a.voices,a.port)
+    run(a.model,a.voices,a.port,a.ready_file)
