@@ -301,10 +301,17 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None):
                 run(args)
             segments.append(segment)
             words=scene["narration"].split()
-            chunks=[" ".join(words[j:j+9]) for j in range(0,len(words),9)]
-            for j,chunk in enumerate(chunks):
-                start=elapsed+seconds*j/len(chunks); end=elapsed+seconds*(j+1)/len(chunks)
-                caption.append(f"{len(caption)+1}\n{srt_time(start)} --> {srt_time(end)}\n{chunk}\n")
+            chunks=[]; chunk=[]
+            for word in words:
+                if chunk and (len(chunk)>=6 or len(" ".join(chunk+[word]))>38):
+                    chunks.append(chunk);chunk=[]
+                chunk.append(word)
+            if chunk:chunks.append(chunk)
+            offset=0
+            for chunk in chunks:
+                start=elapsed+seconds*offset/len(words); offset+=len(chunk)
+                end=elapsed+seconds*offset/len(words)
+                caption.append(f"{len(caption)+1}\n{srt_time(start)} --> {srt_time(end)}\n{' '.join(chunk)}\n")
             elapsed+=seconds
         (folder/"captions.srt").write_text("\n".join(caption),encoding="utf-8")
         (folder/"concat.txt").write_text("\n".join("file '"+p.name+"'" for p in segments),encoding="utf-8")
@@ -317,7 +324,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None):
         else: shutil.copyfile(master,final)
         if burn and caption:
             burned=folder/"burned.mp4"
-            run(["ffmpeg","-y","-v","error","-i",final.name,"-vf","subtitles=captions.srt:force_style='FontSize=18,Outline=2,MarginV=22'","-c:v","libx264","-preset","veryfast","-threads","2","-c:a","copy",burned.name],cwd=folder)
+            run(["ffmpeg","-y","-v","error","-i",final.name,"-vf","subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize=8.5,Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30202A35,PrimaryColour=&H00FFFFFF,MarginV=14,MarginL=10,MarginR=10'","-c:v","libx264","-preset","veryfast","-threads","2","-c:a","copy",burned.name],cwd=folder)
             burned.replace(final)
         (folder/"storyboard.json").write_text(json.dumps(obj,indent=2,ensure_ascii=False),encoding="utf-8")
         if project_id:

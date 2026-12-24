@@ -1,0 +1,11 @@
+# Release quality bar
+- [ ] On a clean Windows machine, install and launch without changing system settings.
+- [ ] Discover and validate local gateway URL and model, handle errors and malformed structured output.
+- [ ] Test a real research backend and verify source claims from primary sources; test optional trend APIs with user-configured access.
+- [ ] Validate a local TTS service with a natural US-English voice, pronunciation, per-scene timing, forced word alignment, subtitle correction and loudness.
+- [ ] Preview individual shots without whole-project render; improve visuals beyond basic icon art (original artwork/visual assets with explicit provenance).
+- [ ] Verify multiple formats with voice and licensed media, no unexpected crop, overlapping title/captions, missing frames, or audio glitches.
+- [ ] Preserve author adjustments, real media project state, and support export/import.
+- [ ] Document license, media rights, installation and limitations, report any known issues. No false impression of a production-ready release while these remain pending.
+
+Current benchmark: example GPS story is an actual local illustrated 36-second render with researched narration text and burned-in estimated captions. This is a silent benchmark, not yet voice-aligned.

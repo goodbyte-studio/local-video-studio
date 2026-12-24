@@ -3,7 +3,7 @@ import math
 import motion
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-PROPS=("auto","pyramid","computer","phone","book","chart","globe","custom","none")
+PROPS=("auto","pyramid","computer","phone","book","chart","globe","satellite","clock","map","custom","none")
 INK="#152a35"
 PAPER="#f4efe5"
 GREEN="#25695e"
@@ -20,7 +20,7 @@ def infer_prop(scene):
     prop=scene.get("prop","auto")
     if prop in PROPS and prop!="auto": return prop
     text=(" ".join(str(scene.get(k,"")) for k in ("headline","narration","visual_prompt"))).lower()
-    for kind,keys in [("pyramid",("pyramid","egypt","pharaoh")),("computer",("computer","laptop","processor","software","coding")),("phone",("phone","mobile","smartphone")),("book",("book","writing","novel","library")),("chart",("chart","growth","data","statistics","money")),("globe",("earth","world","planet","globe"))]:
+    for kind,keys in [("satellite",("satellite","orbit","gps signal")),("clock",("clock","time dilation","microsecond")),("map",("map","navigation","directions")),("pyramid",("pyramid","egypt","pharaoh")),("computer",("computer","laptop","processor","software","coding")),("phone",("phone","mobile","smartphone")),("book",("book","writing","novel","library")),("chart",("chart","growth","data","statistics","money")),("globe",("earth","world","planet","globe"))]:
         if any(k in text for k in keys): return kind
     return "none"
 
@@ -57,6 +57,43 @@ def prop_art(kind, path=None):
         d.rounded_rectangle((40,45,440,347),radius=24,fill=PAPER,outline=INK,width=5);d.line((87,302,403,302),fill=INK,width=5)
         for i,(height,color) in enumerate([(90,RED),(140,GOLD),(205,GREEN)]):d.rounded_rectangle((125+i*90,302-height,185+i*90,301),radius=8,fill=color)
         d.line((120,190,215,149,305,102,380,67),fill=INK,width=7);d.polygon([(380,67),(346,76),(369,98)],fill=INK)
+    elif kind=="satellite":
+        # Satellite hardware is generic illustrative geometry, not a real design.
+        d.ellipse((36,311,441,358),fill="#d6e2e1")
+        for i in range(3):
+            d.arc((100-i*28,60-i*16,380+i*28,335+i*16),202,342,fill="#80aaa7",width=3)
+        d.rounded_rectangle((185,110,293,269),radius=18,fill="#d9ad65",outline=INK,width=5)
+        d.rounded_rectangle((207,145,271,237),radius=8,fill="#f2d799",outline=INK,width=3)
+        d.line((185,173,116,173),fill=INK,width=13);d.line((293,173,364,173),fill=INK,width=13)
+        for x in (24,350):
+            d.rounded_rectangle((x,112,x+107,250),radius=10,fill="#2f657b",outline=INK,width=4)
+            for i in range(1,3):d.line((x+i*35,119,x+i*35,243),fill="#9ebfc4",width=2)
+            for i in range(1,4):d.line((x+7,112+i*34,x+100,112+i*34),fill="#9ebfc4",width=2)
+        d.ellipse((195,70,283,143),fill="#f4efe5",outline=INK,width=5)
+        d.arc((186,65,292,149),180,345,fill=INK,width=4)
+        d.line((239,106,267,55),fill=INK,width=6);d.ellipse((260,45,275,60),fill=RED)
+        d.line((239,270,239,315),fill=INK,width=4)
+    elif kind=="clock":
+        d.ellipse((102,55,392,345),fill="#c6d7d8")
+        d.ellipse((88,41,378,331),fill=PAPER,outline=INK,width=6)
+        d.ellipse((106,59,360,313),outline="#b2c3be",width=3)
+        cx,cy=233,186
+        for i in range(12):
+            a=i*math.tau/12-math.pi/2;r1=103 if i%3==0 else 112;r2=119
+            d.line((cx+r1*math.cos(a),cy+r1*math.sin(a),cx+r2*math.cos(a),cy+r2*math.sin(a)),fill=INK,width=5 if i%3==0 else 2)
+        d.line((cx,cy,285,137),fill=GREEN,width=14);d.line((cx,cy,197,89),fill=INK,width=8)
+        d.line((cx,cy,313,228),fill=RED,width=4);d.ellipse((cx-8,cy-8,cx+8,cy+8),fill=INK)
+        d.rounded_rectangle((185,263,286,293),radius=9,fill="#e5dac1");d.text((207,269),"TIME",font=font(15,True),fill=INK)
+    elif kind=="map":
+        d.rounded_rectangle((52,54,428,344),radius=24,fill="#d8e6df",outline=INK,width=5)
+        blocks=[(74,71,180,141),(206,71,406,141),(74,166,149,241),(175,166,296,241),(322,166,406,320),(74,266,296,320)]
+        for i,b in enumerate(blocks):d.rounded_rectangle(b,radius=10,fill="#c0d1b1" if i%2 else "#f5e6bf")
+        for pts in [[(53,153),(427,153)],[(163,55),(163,344)],[(308,53),(308,343)],[(53,253),(427,253)]]:
+            d.line(pts,fill=PAPER,width=16)
+        route=[(93,291),(164,291),(164,154),(309,154),(309,97),(372,97)]
+        d.line(route,fill=GREEN,width=12,joint="curve")
+        d.ellipse((80,278,106,304),fill=PAPER,outline=GREEN,width=5)
+        d.polygon([(372,132),(346,97),(398,97)],fill=RED,outline=INK,width=3);d.ellipse((345,70,399,124),fill=RED,outline=INK,width=3);d.ellipse((363,87,381,105),fill=PAPER)
     elif kind=="globe":
         d.ellipse((88,38,392,342),fill="#83b7b2",outline=INK,width=6)
         d.polygon([(132,103),(183,70),(229,114),(206,160),(157,177),(153,228),(107,192)],fill=GREEN)
@@ -103,8 +140,6 @@ def frame(scene,t,seconds,size,prop,photo,index,total,talking=False,objects=None
     paper,accent,circle,soft= {"editorial":(PAPER,GREEN,"#e5dac1","#d2c8b6"),"technical":("#edf2f4","#235a77","#dbe8eb","#c5d6df"),"playful":("#fff2de","#a64c53","#f2dbaf","#e9c3a5")}.get(scene.get("visual_style"),(PAPER,GREEN,"#e5dac1","#d2c8b6"))
     im=Image.new("RGBA",size,paper);d=ImageDraw.Draw(im)
     pad=round(w*.065);unit=min(w,h)
-    d.rounded_rectangle((pad,pad,w-pad,pad+max(4,int(h*.006))),radius=2,fill=accent)
-    d.text((pad,pad+20),f"EXPLAINER  /  {index+1:02}",font=font(max(13,unit//30),True),fill=accent)
     wide=w>h
     center=(w*.68,h*.45) if wide else (w*.56,h*.40)
     zone=int(unit*.31);d.ellipse((center[0]-zone,center[1]-zone,center[0]+zone,center[1]+zone),fill=circle)
@@ -131,16 +166,19 @@ def frame(scene,t,seconds,size,prop,photo,index,total,talking=False,objects=None
         host_cue={"start":0,"end":seconds,"enter":scene.get("host_enter","rise"),"exit":scene.get("host_exit","cut"),"ease":"smooth","transition":.55,"scale":1}
         motion.composite(im,presenter(t,talking),(host_center[0],host_center[1]+math.sin(t*2.1)*3),host_scale,motion.layer_at(host_cue,t,unit))
     im=motion.camera_frame(im,t,seconds,scene.get("motion","static"))
-    d=ImageDraw.Draw(im); bottom=h-(95 if wide else round(h*.12))
-    # Keep the lower safe zone open for captions.
+    d=ImageDraw.Draw(im)
+    d.rounded_rectangle((pad,pad,w-pad,pad+max(4,int(h*.006))),radius=2,fill=accent)
+    d.text((pad,pad+20),f"EXPLAINER  /  {index+1:02}",font=font(max(13,unit//30),True),fill=accent)
+    # Keep the lower safe zone entirely open for captions, and keep editorial text stable.
+
     title=scene.get("headline","").strip()
-    max_w=w-pad*2; f=font(max(22,int(unit*.052)),True); lines=[];line=""
+    max_w=w-pad*2 if not wide else int(w*.47); f=font(max(23,int(unit*.056)),True); lines=[];line=""
     for word in title.split():
         trial=(line+" "+word).strip()
         if line and d.textlength(trial,font=f)>max_w:lines.append(line);line=word
         else:line=trial
     if line:lines.append(line)
-    lines=lines[:2]; top=min(bottom-len(lines)*int(f.size*1.1),int(h*.81))
+    lines=lines[:2]; top=pad+60
     for line in lines:d.text((pad,top),line,font=f,fill=INK);top+=int(f.size*1.1)
     d.rectangle((pad,h-pad//2,w-pad,h-pad//2+4),fill=soft)
     d.rectangle((pad,h-pad//2,pad+int((w-pad*2)*(index+1)/total),h-pad//2+4),fill=accent)
