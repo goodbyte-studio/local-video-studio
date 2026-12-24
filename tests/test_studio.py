@@ -76,6 +76,11 @@ class StudioTests(unittest.TestCase):
             result=trends.youtube_recent("animation",now=now)
         self.assertEqual(result[0]["average_views_per_day"],2500)
         self.assertEqual(result[0]["url"],"https://www.youtube.com/watch?v=abc")
+    def test_narrative_arc(self):
+        story=studio.validate({"scenes":[{"headline":"Question"},{"headline":"Reason"},{"headline":"Answer"},{"headline":"Takeaway"}]})
+        self.assertEqual([s["arc_role"] for s in story["scenes"]],["hook","build","payoff","closing"])
+        self.assertTrue(story["bookends"])
+        self.assertFalse(studio.validate({"bookends":False,"scenes":[{"headline":"Example"}]})["bookends"])
     def test_timestamp(self):
         self.assertEqual(studio.srt_time(61.234),"00:01:01,234")
 if __name__=="__main__": unittest.main()

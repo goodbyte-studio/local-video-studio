@@ -26,3 +26,4 @@ When available and authorized, read creator analytics to learn what genuinely wo
 
 ## General edition specifics
 Allow creator to select accurate audience designation and applicable disclosure of synthetic media. Comments support is optional and approval-gated. No upload or channel connection is requested now; implement in later milestone.
+

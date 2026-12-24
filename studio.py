@@ -133,6 +133,7 @@ def plan(data):
     sources = str(data.get("sources",""))[:18000]
     obj=llm_json(data,"storyboard",{"topic":topic,"format":fmt,"target_seconds":target,"evidence":sources,"preferred_visual_style":data.get("visual_style","editorial"),"director_brief":data.get("director_brief",{})})
     obj["format"]=fmt
+    obj["bookends"]=data.get("bookends") is not False
     for scene in obj.get("scenes",[]):
         if isinstance(scene,dict):scene.setdefault("visual_style",data.get("visual_style","editorial"))
     return validate(obj)
@@ -142,9 +143,14 @@ def validate(obj):
         raise ValueError("Storyboard must contain 1–100 scenes")
     if obj.get("format","short") not in FORMATS: raise ValueError("Invalid format")
     obj["format"]=obj.get("format","short")
-    for scene in obj["scenes"]:
+    obj["bookends"]=obj.get("bookends") is not False
+    count=len(obj["scenes"])
+    for i,scene in enumerate(obj["scenes"]):
         if not isinstance(scene,dict): raise ValueError("Invalid scene")
         scene["duration"]=min(60,max(2,float(scene.get("duration",5))))
+        role=scene.get("arc_role","auto")
+        fallback="complete" if count==1 else "hook" if i==0 else "closing" if i==count-1 else "payoff" if i==count-2 and count>=4 else "build"
+        scene["arc_role"]=role if role in ("hook","build","payoff","closing","complete") else fallback
         scene["motion"]=scene.get("motion") if scene.get("motion") in motion.CAMERAS else "push"
         scene["layout"]=scene.get("layout") if scene.get("layout") in ("illustrated","card") else "illustrated"
         scene["prop"]=scene.get("prop") if scene.get("prop") in illustration.PROPS else "auto"
@@ -265,11 +271,20 @@ def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment):
             proc.kill();proc.wait()
             raise
 
+def apply_bookends(source,destination,seconds,lead=0.3,tail=0.7,color="0xFFF5E4" if False else "0xEDF2F4"):
+    # Hold existing first/last frames; fade video to a calm neutral, not a new graphic.
+    # Add silence ahead/after existing audio without clipping spoken syllables.
+    audio_delay=round(lead*1000)
+    video_filter=f"tpad=start_duration={lead}:start_mode=clone:stop_duration={tail}:stop_mode=clone,fade=t=in:st=0:d={lead}:color={color},fade=t=out:st={seconds+lead}:d={tail}:color={color}"
+    audio_filter=f"adelay={audio_delay}:all=1,apad=pad_dur={tail}"
+    run(["ffmpeg","-y","-v","error","-i",str(source),"-vf",video_filter,"-af",audio_filter,"-t",str(seconds+lead+tail),"-c:v","libx264","-preset","veryfast","-threads","2","-c:a","aac","-movflags","+faststart",str(destination)])
+
 def render(job, obj, assets, bed, speech=None, burn=False, project_id=None):
     try:
         folder=WORK/job
         fmt=obj["format"]; w,h=FORMATS[fmt]
         segments=[]; caption=[]; elapsed=0
+        opening_offset=0.3 if obj.get("bookends",True) else 0
         for i,scene in enumerate(obj["scenes"]):
             JOBS[job]["status"]=f"Rendering scene {i+1}/{len(obj['scenes'])}"
             src=(assets[i] if i<len(assets) else {}) or {}
@@ -309,8 +324,8 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None):
             if chunk:chunks.append(chunk)
             offset=0
             for chunk in chunks:
-                start=elapsed+seconds*offset/len(words); offset+=len(chunk)
-                end=elapsed+seconds*offset/len(words)
+                start=opening_offset+elapsed+seconds*offset/len(words); offset+=len(chunk)
+                end=opening_offset+elapsed+seconds*offset/len(words)
                 caption.append(f"{len(caption)+1}\n{srt_time(start)} --> {srt_time(end)}\n{' '.join(chunk)}\n")
             elapsed+=seconds
         (folder/"captions.srt").write_text("\n".join(caption),encoding="utf-8")
@@ -320,8 +335,12 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None):
         bed_path=asset(bed,folder/"background",{".wav",".mp3",".m4a",".ogg",".flac"})
         final=folder/"video.mp4"
         if bed_path:
-            run(["ffmpeg","-y","-v","error","-i",str(master),"-stream_loop","-1","-i",str(bed_path),"-filter_complex","[0:a]volume=1[a];[1:a]volume=0.12[b];[a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]","-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-t",str(elapsed),str(final)])
+            run(["ffmpeg","-y","-v","error","-i",str(master),"-stream_loop","-1","-i",str(bed_path),"-filter_complex",f"[0:a]volume=1[a];[1:a]volume=0.12,afade=t=in:d=0.25,afade=t=out:st={max(0,elapsed-.45)}:d=0.45[b];[a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]","-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-t",str(elapsed),str(final)])
         else: shutil.copyfile(master,final)
+        if obj.get("bookends",True):
+            bookended=folder/"bookended.mp4"
+            apply_bookends(final,bookended,elapsed)
+            bookended.replace(final)
         if burn and caption:
             burned=folder/"burned.mp4"
             run(["ffmpeg","-y","-v","error","-i",final.name,"-vf","subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize=8.5,Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30202A35,PrimaryColour=&H00FFFFFF,MarginV=14,MarginL=10,MarginR=10'","-c:v","libx264","-preset","veryfast","-threads","2","-c:a","copy",burned.name],cwd=folder)
