@@ -1,0 +1,15 @@
+# Project state
+Last verified: first runnable starter.
+
+Implemented: local Python/Pillow/FFmpeg app; optional local SearXNG research; local chat-compatible planning; editable storyboard; image, voice and licensed bed imports; configurable local speech endpoint; motion-card output in three sizes; SRT and optional burn-in; MP4 and project exports.
+
+Verified: four unit tests, mock gateway, silent vertical render, two-scene horizontal render with burned captions. Personal gateway, configured speech provider, SearXNG instance and Windows execution require local testing. Browser interface has not been end-to-end tested yet.
+
+Next highest-value steps:
+1. Connect user's actual gateway and test model discovery, retries and structured outputs.
+2. Add real research evidence fetching, Last30Days export parser, date/claim checks and a topic-ranking dashboard.
+3. Audition US-English narration with the user-selected local TTS service, refine pacing, pronunciation and forced subtitle alignment.
+4. Improve visual pipeline with custom vector motion, chart generation, shot templates and scene-level preview. Check real exports, not just mockups.
+5. Store per-project research, scripts, shots, media provenance, trials and exports by project ID.
+6. Add tests for UI, uploads, gateway failure, full render, and Windows launch.
+Virtual presenter and heavy photorealistic models remain explicitly deferred.

@@ -1,2 +1,42 @@
-# local-video-studio
-Local-first open-source video production studio: research, script, storyboard, narration, captions and video rendering.
+# Local Video Studio
+
+A local-first prototype for researching, scripting, editing and rendering original YouTube videos, Shorts and Instagram reels from a configurable local LLM gateway. No API credentials or private project assets are included.
+
+## Run on Windows
+
+Install Python 3.11+ and FFmpeg (including ffprobe), add both to PATH. Open PowerShell here:
+
+    py -3 -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    $env:VIDEO_LLM_KEY = "your-local-gateway-key"
+    .\.venv\Scripts\python.exe studio.py
+
+Or run start.bat after setting the optional VIDEO_LLM_KEY environment variable. Open http://127.0.0.1:8765. Choose your gateway's correct loopback API base URL (e.g. http://127.0.0.1:4000/v1) and model ID. The adapter expects a chat-completions compatible API; gateways with another protocol need an adapter. The key is read server-side, not saved in files. Do not publish the localhost app over the internet.
+
+## What's implemented
+
+- Optional SearXNG last-month search, reviewed source notes and import of Last30Days reports.
+- Gateway-generated, editable storyboard with headlines, narration, visual prompts, source links and durations.
+- Manual example mode that runs without the LLM; vertical, horizontal and square drafts.
+- Visual motion cards, optional uploaded pictures, imported narration for each scene, and an optional user-configured local speech endpoint supporting /audio/speech (WAV).
+- Local FFmpeg H.264 MP4 with optional licensed background audio, plus SRT captions, optional burned-in subtitles and JSON project.
+- Actual phrase timing in the first build is estimated, not forced alignment. Review before upload.
+- No automatic publishing, paid calls, automatic music generation, model downloads or bundled media.
+
+## Research and production roadmap
+
+1. Research topic demand, competing videos, questions and primary sources. Use [Last30Days](https://github.com/mvanhorn/last30days-skill) as a separate research workflow and import its reports; [SearXNG](https://docs.searxng.org/dev/search_api.html) locally can return JSON after enabling that output. Search APIs, feeds and permitted crawling are preferable to bypassing access controls. Cross-check facts and dates; search snippets do not establish a fact. Add optional YouTube Data API for relevant recent searches and verified metrics, not blindly ranked trends.
+2. Produce a source-linked script with a specific angle and original commentary; apply a fact-checking and rights review. Optimize for honest hooks, genuine retention and worthwhile information instead of repetitive output. [YouTube monetization policies](https://support.google.com/youtube/answer/1311392) disallow mass-produced generic content without original value.
+3. High-quality animation: scene composition, charts, diagrams, vector motion, kinetic text, transitions, shot lists and a consistent palette. Use [ComfyUI](https://github.com/Comfy-Org/ComfyUI) as an optional visual workflow backend when configured locally, rather than requiring generative video for every shot. Wan2.1's 1.3B model has a documented standard VRAM requirement of 8.19 GB; 8 GB machines should use a lightweight workflow or offloading and test before committing to it. [Wan documentation](https://github.com/Wan-Video/Wan2.1).
+4. Narration: prioritize energetic, persuasive, natural US-English male delivery, with auditionable voice options, pronunciation control and pacing. Import authorized generated or recorded speech. Configure your own local speech server in the Production panel; voice auditions and per-scene regeneration remain next milestones. Avoid voice impersonation without authorization.
+5. Add [faster-whisper](https://github.com/SYSTRAN/faster-whisper) word timestamps for alignment and styled captions; subtitle correction and accessible subtitle exports.
+6. Add multiple licensed sound-effects tracks and background-music controls, automatic ducking and loudness monitoring. Respect source rights and silence. Music import only in this starter; original generation is not bundled.
+7. Add scene-quality scoring, thumbnail/title variants, description with references, 1080p exports, project persistence, and a timeline. Leave virtual host / lip sync and heavy realistic video generation optional until core quality is proven.
+
+## Limits
+
+This is a working starter, not a finished AI video generator. It can request speech from a user-configured local speech server but does not bundle or test a speech model. It does not yet generate original images or video or scrape protected websites. The planning endpoint is not tested against your personal local gateway until its address and model ID are known. The application should remain loopback-only. Local workspace exports are ignored by Git.
+
+## Project organization and efficient agent context
+
+See AGENTS.md, docs/PROJECT_STATE.md and docs/CODE_MAP.md for working instructions and current state. Research, plot, storyboarding, assets, trials, references, tests and final-production each have dedicated folders and guidelines. Actual project media stays in local gitignored workspace/. The upstream Unslop and Ponytail references informed the design and simplicity guidelines; third-party skills are not installed or bundled in this starter.
