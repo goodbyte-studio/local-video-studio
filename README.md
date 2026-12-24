@@ -1,5 +1,7 @@
 # Local Video Studio
 
+[Explore the shared product website](https://goodbyte-studio.github.io/local-video-studio/#general) · Compare editions, preview examples and review setup requirements.
+
 A local-first prototype for researching, scripting, editing and rendering original YouTube videos, Shorts and Instagram reels from a configurable local LLM gateway. No API credentials or private project assets are included.
 
 ## Run on Windows
