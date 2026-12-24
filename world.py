@@ -93,7 +93,7 @@ def validate(raw,duration,artwork=None):
             definition=artwork[ref]
             if asset is not None and asset!=definition["asset"]:raise ValueError("Artwork reference type mismatch: "+ref)
             asset=definition["asset"]
-        if not isinstance(asset,str) or asset not in illustration.PROPS+("presenter","vector","canvas") or asset in ("auto","none","custom"):continue
+        if not isinstance(asset,str) or asset not in illustration.PROPS+("presenter","vector","canvas","image") or asset in ("auto","none","custom"):continue
         shapes=[] if ref else clean_shapes(obj.get("shapes")) if asset in ("vector","canvas") else []
         if asset in ("vector","canvas") and not shapes and not ref:continue
         if asset=="canvas":
@@ -165,7 +165,7 @@ def draw_vector(shapes,reveal=1):
     return im
 
 class PreparedWorld:
-    def __init__(self,spec,artwork=None):
+    def __init__(self,spec,artwork=None,image=None):
         self.spec=spec
         self.sprites=[]
         self.transforms={} # one most recent transform per item, bounded by validated item count
@@ -176,6 +176,11 @@ class PreparedWorld:
                 item={**item,"shapes":(artwork or {})[item["ref"]]["shapes"]}
             if item["asset"] in ("vector","canvas"):art=draw_vector(item["shapes"])
             elif item["asset"]=="presenter":art=None
+            elif item["asset"]=="image":
+                if image is None:raise ValueError("Directed world needs its attached scene image")
+                with Image.open(image) as source:
+                    art=source.convert("RGBA")
+                art.thumbnail((1600,1600),Image.Resampling.LANCZOS)
             else:art=illustration.prop_art(item["asset"],None)
             self.sprites.append((item,art,any(s["kind"]=="path" for s in item["shapes"])))
 

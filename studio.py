@@ -11,6 +11,7 @@ import motion
 import trends
 import world
 import audio_edit
+import media_store
 from captioning import estimated_spans
 import tempfile
 
@@ -74,9 +75,15 @@ def save_project(data):
     folder=project_path(pid)
     if folder.exists() and not (folder/"project.json").is_file(): raise ValueError("Project folder is unavailable")
     if not folder.exists() and data.get("id"): raise ValueError("Unknown project")
+    story=validate(data["story"])
+    media,blobs=None,{}
+    if "assets" in data or "bed" in data:
+        assets=data.get("assets",[]);bed=data.get("bed")
+        audio_edit.require_permission(assets,bed,data.get("audio_authorized"),story.get("audio_rights",""))
+        media,blobs=media_store.prepare(folder,assets,bed,len(story["scenes"]))
     folder.mkdir(exist_ok=True)
     for name in PROJECT_DIRS: (folder/name).mkdir(exist_ok=True)
-    story=validate(data["story"])
+    if media is not None:media_store.write(folder,media,blobs)
     title=str(story.get("title","")).strip()[:200] or "Untitled project"
     notes=str(data.get("sources",""))[:250000]
     premise=str(data.get("topic",""))[:30000]
@@ -87,7 +94,7 @@ def save_project(data):
     atomic_json(folder/"references"/"audio-rights.json",{"notes":story.get("audio_rights","")})
     atomic_json(folder/"references"/"sources.json",{"urls":list(dict.fromkeys(s["citation"] for s in story["scenes"] if s["citation"].startswith(("http://","https://"))))})
     atomic_json(folder/"project.json",{"id":pid,"title":title,"updated":time.time()})
-    return {"id":pid,"title":title}
+    return {"id":pid,"title":title,"media":media_store.read(folder)}
 
 def load_project(pid):
     folder=project_path(pid)
@@ -95,7 +102,7 @@ def load_project(pid):
     notes=json.loads((folder/"research"/"notes.json").read_text(encoding="utf-8"))
     plot=json.loads((folder/"plot"/"script.json").read_text(encoding="utf-8"))
     story=json.loads((folder/"storyboarding"/"storyboard.json").read_text(encoding="utf-8"))
-    return {"id":pid,"story":story,"sources":notes["notes"],"query":notes["query"],"topic":plot["premise"]}
+    return {"id":pid,"story":story,"sources":notes["notes"],"query":notes["query"],"topic":plot["premise"],"media":media_store.read(folder)}
 
 def list_projects():
     out=[]
@@ -227,14 +234,20 @@ def run(args, cwd=None):
 def duration(path):
     return float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(path)],timeout=30))
 
-def asset(encoded, out, allowed):
-    if not encoded: return None
-    if not isinstance(encoded,dict): raise ValueError("Invalid media")
-    ext=Path(str(encoded.get("name",""))).suffix.lower()
-    if ext not in allowed: raise ValueError("Unsupported media file")
-    dest=out.with_suffix(ext)
-    dest.write_bytes(base64.b64decode(encoded["data"],validate=True))
-    return dest
+def asset(encoded,out,allowed,project=None,media=None):
+    if not encoded:return None
+    if not isinstance(encoded,dict):raise ValueError("Invalid media")
+    if "saved_id" in encoded:
+        path,_=media_store.resolve(project,encoded,allowed,media)
+        dest=out.with_suffix(path.suffix);shutil.copyfile(path,dest);return dest
+    _,ext,raw=media_store.decode(encoded,allowed)
+    dest=out.with_suffix(ext);dest.write_bytes(raw);return dest
+
+def media_project(pid):
+    if not pid:return None
+    folder=project_path(pid)
+    if not (folder/"project.json").is_file():raise ValueError("Unknown project")
+    return folder
 
 def font(size,bold=False):
     choices=[os.environ.get("VIDEO_FONT",""), "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf",
@@ -304,7 +317,7 @@ def request_narration(config, text, destination):
 def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment,artwork=None):
     prop=illustration.prop_art(illustration.infer_prop(scene),image)
     fps=24
-    prepared=world.PreparedWorld(scene["world"],artwork) if scene.get("layout")=="world" and scene.get("world") else None
+    prepared=world.PreparedWorld(scene["world"],artwork,image) if scene.get("layout")=="world" and scene.get("world") else None
     objects=[]
     for cue in scene.get("objects",[]):
         c=dict(cue)
@@ -332,9 +345,9 @@ def scene_preview(data):
     scene=story["scenes"][0];fmt=story["format"];w,h=FORMATS[fmt]
     t=motion.number(data.get("time"),scene["duration"]*.5,0,max(0,scene["duration"]-.001))
     with tempfile.TemporaryDirectory(dir=WORK) as folder:
-        image=asset(data.get("image"),Path(folder)/"preview",{".png",".jpg",".jpeg",".webp"})
+        image=asset(data.get("image"),Path(folder)/"preview",media_store.IMAGES,media_project(data.get("project_id")))
         if scene["layout"]=="world":
-            preview=world.PreparedWorld(scene["world"],story["artwork"]).frame(scene,t,scene["duration"],(w,h))
+            preview=world.PreparedWorld(scene["world"],story["artwork"],image).frame(scene,t,scene["duration"],(w,h))
         elif scene["layout"]=="illustrated":
             prop=illustration.prop_art(illustration.infer_prop(scene),image)
             objects=[(cue,illustration.prop_art(illustration.infer_prop(scene) if cue["prop"]=="auto" else cue["prop"],image if cue["prop"]=="custom" else None)) for cue in scene.get("objects",[])]
@@ -374,17 +387,22 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
         folder=WORK/job
         fmt=obj["format"]; w,h=FORMATS[fmt]
         audio_edit.require_permission(assets,bed,audio_authorized,obj.get("audio_rights",""))
+        project=media_project(project_id);saved_media=media_store.read(project)
         manifest={"creator_attested":audio_authorized is True,"rights_notes":obj.get("audio_rights",""),"tracks":[]}
+        media_manifest={"selected_inputs":[]}
         segments=[]; caption=[]; elapsed=0
         opening_offset=0.3 if obj.get("bookends",True) else 0
         for i,scene in enumerate(obj["scenes"]):
             JOBS[job]["status"]=f"Rendering scene {i+1}/{len(obj['scenes'])}"
             src=(assets[i] if i<len(assets) else {}) or {}
-            image=asset(src.get("image"),folder/f"image{i}",{".png",".jpg",".jpeg",".webp"})
-            voice=asset(src.get("voice"),folder/f"voice{i}",audio_edit.AUDIO_EXTENSIONS)
-            effect=asset(src.get("effect"),folder/f"effect{i}",audio_edit.AUDIO_EXTENSIONS)
-            for role,path in (("voice",voice),("effect",effect)):
-                if path:manifest["tracks"].append(audio_record(role,i,src[role],path))
+            image=asset(src.get("image"),folder/f"image{i}",media_store.IMAGES,project,saved_media)
+            voice=asset(src.get("voice"),folder/f"voice{i}",audio_edit.AUDIO_EXTENSIONS,project,saved_media)
+            effect=asset(src.get("effect"),folder/f"effect{i}",audio_edit.AUDIO_EXTENSIONS,project,saved_media)
+            for role,path in (("image",image),("voice",voice),("effect",effect)):
+                if path:
+                    record=audio_record(role,i,src[role],path)
+                    media_manifest["selected_inputs"].append(record)
+                    if role!="image":manifest["tracks"].append(record)
             if not voice and speech and scene["narration"].strip():
                 JOBS[job]["status"]=f"Requesting narration for scene {i+1}"
                 voice=request_narration(speech,scene["narration"],folder/f"generated_voice{i}.wav")
@@ -426,10 +444,11 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
         (folder/"concat.txt").write_text("\n".join("file '"+p.name+"'" for p in segments),encoding="utf-8")
         master=folder/"joined.mp4"
         run(["ffmpeg","-y","-v","error","-f","concat","-safe","1","-i",str(folder/"concat.txt"),"-c","copy",str(master)])
-        bed_path=asset(bed,folder/"background",audio_edit.AUDIO_EXTENSIONS)
+        bed_path=asset(bed,folder/"background",audio_edit.AUDIO_EXTENSIONS,project,saved_media)
         final=folder/"video.mp4"
         if bed_path:
-            manifest["tracks"].append(audio_record("background",None,bed,bed_path))
+            record=audio_record("background",None,bed,bed_path)
+            manifest["tracks"].append(record);media_manifest["selected_inputs"].append(record)
             run(["ffmpeg","-y","-v","error","-i",str(master),"-stream_loop","-1","-i",str(bed_path),"-filter_complex",f"[0:a]volume=1[a];[1:a]volume={obj['bed_gain']},afade=t=in:d=0.25,afade=t=out:st={max(0,elapsed-.45)}:d=0.45[b];[a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]","-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-t",str(elapsed),str(final)])
         else: shutil.copyfile(master,final)
         if obj.get("bookends",True):
@@ -442,14 +461,15 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
             burned.replace(final)
         ensure_playable_mp4(final)
         atomic_json(folder/"audio-rights.json",manifest)
+        atomic_json(folder/"media-manifest.json",media_manifest)
         (folder/"storyboard.json").write_text(json.dumps(obj,indent=2,ensure_ascii=False),encoding="utf-8")
         if project_id:
             project=project_path(project_id)
             export=project/"final-production"/job
             export.mkdir()
-            for file in ("video.mp4","captions.srt","storyboard.json","audio-rights.json"): shutil.copyfile(folder/file,export/file)
+            for file in ("video.mp4","captions.srt","storyboard.json","audio-rights.json","media-manifest.json"): shutil.copyfile(folder/file,export/file)
             atomic_json(project/"trials"/(job+".json"),{"job":job,"format":fmt,"seconds":elapsed,"scene_count":len(segments),"burned_captions":burn})
-        JOBS[job].update(status="complete",video=f"/output/{job}/video.mp4",captions=f"/output/{job}/captions.srt",storyboard=f"/output/{job}/storyboard.json",audio_rights=f"/output/{job}/audio-rights.json")
+        JOBS[job].update(status="complete",video=f"/output/{job}/video.mp4",captions=f"/output/{job}/captions.srt",storyboard=f"/output/{job}/storyboard.json",audio_rights=f"/output/{job}/audio-rights.json",media_manifest=f"/output/{job}/media-manifest.json")
     except subprocess.CalledProcessError:
         JOBS[job]["status"]="error"; JOBS[job]["error"]="FFmpeg failed. Check files, codecs and installation."
     except Exception as ex:
@@ -491,11 +511,11 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError,OSError) as ex: self.reply({"error":"Project not found"},404)
             return
         if path.startswith("/job/"): self.reply(JOBS.get(path.split("/")[-1],{"status":"unknown"}));return
-        match=re.fullmatch(r"/output/([a-f0-9]{32})/(video\.mp4|captions\.srt|storyboard\.json|audio-rights\.json)",path)
+        match=re.fullmatch(r"/output/([a-f0-9]{32})/(video\.mp4|captions\.srt|storyboard\.json|audio-rights\.json|media-manifest\.json)",path)
         if match:
             item=WORK/match[1]/match[2]
             if item.is_file():
-                self.send_response(200);self.send_header("Content-Type",{"video.mp4":"video/mp4","captions.srt":"application/x-subrip","storyboard.json":"application/json","audio-rights.json":"application/json"}[match[2]]);self.send_header("Content-Length",str(item.stat().st_size));self.end_headers()
+                self.send_response(200);self.send_header("Content-Type",{"video.mp4":"video/mp4","captions.srt":"application/x-subrip","storyboard.json":"application/json","audio-rights.json":"application/json","media-manifest.json":"application/json"}[match[2]]);self.send_header("Content-Length",str(item.stat().st_size));self.end_headers()
                 with item.open("rb") as f: shutil.copyfileobj(f,self.wfile)
                 return
         self.reply({"error":"Not found"},404)
@@ -510,7 +530,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not obj.get("audio"):raise ValueError("Select a background track")
                 audio_edit.require_permission([],obj["audio"],obj.get("authorized"),obj.get("notes"))
                 with tempfile.TemporaryDirectory() as folder:
-                    path=asset(obj["audio"],Path(folder)/"audio",audio_edit.AUDIO_EXTENSIONS)
+                    path=asset(obj["audio"],Path(folder)/"audio",audio_edit.AUDIO_EXTENSIONS,media_project(obj.get("project_id")))
                     return self.reply(audio_edit.analyze(path))
             if self.path=="/gateway/models":return self.reply(discover_models(obj))
             if self.path=="/gateway/check":return self.reply(check_model(obj))

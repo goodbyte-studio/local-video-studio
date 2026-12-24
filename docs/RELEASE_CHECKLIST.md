@@ -11,3 +11,5 @@
 Current benchmark: example GPS story is an actual local illustrated 36-second render with researched narration text and burned-in estimated captions. This is a silent benchmark, not yet voice-aligned.
 
 Pass 5: gateway discovery, model probe, bounded structured response repair and sanitized error handling pass local deterministic integration tests. Actual user gateway/model and clean Windows launch are still unchecked.
+
+Pass 6: project media persistence and real local PNG/JPEG/WebP world layer are implemented, with local HTTP reopen/render and integrity tests. Private media stays under ignored workspace; final manifests record fingerprints. Full portable project bundle import/export and real Windows testing remain outstanding.
