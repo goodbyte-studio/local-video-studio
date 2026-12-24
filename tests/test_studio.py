@@ -124,6 +124,45 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(story["bed_gain"],.35)
         self.assertEqual(story["scenes"][0]["effect_at"],4)
         self.assertEqual(story["scenes"][0]["effect_volume"],.65)
+    def test_path_reveal_distance(self):
+        import world
+        pts=[(0,0),(3,0),(3,1)]
+        self.assertEqual(world.partial_polyline(pts,0),[])
+        self.assertEqual(world.partial_polyline(pts,1),pts)
+        p=world.partial_polyline(pts,.875)
+        self.assertEqual(p[-1],(3,.5))
+        s=world.validate({"items":[{"asset":"vector","shapes":[{"kind":"path","points":[[0,0],[1,1]],"stroke":"#ffffff","fill":"none"}],"reveal":-4,"keyframes":[{"t":2,"reveal":4}]}]},4)
+        item=s["items"][0];self.assertEqual(item["reveal"],0)
+        self.assertEqual(item["keyframes"][-1]["reveal"],1)
+        self.assertIsNone(world.validate(s,4)["items"][0]["shapes"][0]["fill"])
+        early=world.draw_vector(item["shapes"],0);late=world.draw_vector(item["shapes"],1)
+        self.assertIsNone(early.getbbox());self.assertIsNotNone(late.getbbox())
+        tipped=dict(item["shapes"][0],tip_radius=.02,tip_color="#ff0000")
+        traced=world.draw_vector([tipped],.5)
+        self.assertEqual(traced.getpixel((320,320))[:3],(255,0,0))
+    def test_translation_reuses_transform(self):
+        import world
+        spec=world.validate({"items":[{"asset":"vector","shapes":[{"kind":"ellipse","x":.2,"y":.2,"w":.6,"h":.6,"fill":"#ffffff"}],"x":.2,"keyframes":[{"t":4,"x":.8}]}]},4)
+        prepared=world.PreparedWorld(spec);a=prepared.frame({"duration":4},0,4,(360,360))
+        cache=prepared.transforms[0][1]
+        b=prepared.frame({"duration":4},2,4,(360,360))
+        self.assertIs(prepared.transforms[0][1],cache);self.assertNotEqual(a.tobytes(),b.tobytes())
+    def test_canvas_is_static(self):
+        import world
+        spec=world.validate({"items":[{"asset":"canvas","shapes":[{"kind":"rect","x":0,"y":0,"w":1,"h":1,"fill":"#112233"}],"opacity":0,"start":2,"end":3,"keyframes":[{"t":2,"opacity":0}]}]},4)
+        self.assertEqual(spec["items"][0]["end"],4)
+        self.assertEqual(spec["items"][0]["start"],0)
+        prepared=world.PreparedWorld(spec)
+        self.assertEqual(prepared.frame({"duration":4},0,4,(320,180)).getpixel((10,10)),(17,34,51))
+    def test_flight_example_geometry(self):
+        import importlib.util,math
+        path=studio.ROOT/"examples"/"build_flight_routes.py"
+        spec=importlib.util.spec_from_file_location("flight_demo",path);demo=importlib.util.module_from_spec(spec);spec.loader.exec_module(demo)
+        route,distance=demo.great_circle(demo.LA,demo.LONDON)
+        for p,q in [(route[0],demo.LA),(route[-1],demo.LONDON)]:
+            for a,b in zip(p,q): self.assertAlmostEqual(a,b,places=5)
+        self.assertTrue(8700<distance<8800)
+        self.assertTrue(demo.RHUMB>distance)
     def test_timestamp(self):
         self.assertEqual(studio.srt_time(61.234),"00:01:01,234")
 if __name__=="__main__": unittest.main()

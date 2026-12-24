@@ -52,18 +52,22 @@ def layer_at(cue,t,span):
         elif name=="wipe":wipe*=p
     return x,y,scale*cue["scale"],opacity,rot,wipe
 
-def composite(layer,art,center,scale,params):
-    if params is None:return
-    dx,dy,s,opacity,rot,wipe=params
-    scale*=s
-    if scale<=0 or opacity<=0 or wipe<=0:return
+def transform_art(art,scale,opacity=1,rot=0,wipe=1):
+    """Prepare the sprite; caller can cache a stable transform independently of translation."""
+    if scale<=0 or opacity<=0 or wipe<=0:return None
     art=art.resize((max(1,round(art.width*scale)),max(1,round(art.height*scale))),Image.Resampling.LANCZOS)
     if opacity<1:art.putalpha(art.getchannel("A").point(lambda x:int(x*opacity)))
     if wipe<1:
         cut=round(art.width*wipe)
-        # Clip the layer in-place so the reveal edge moves, not its anchor.
         alpha=art.getchannel("A");alpha.paste(0,(cut,0,art.width,art.height));art.putalpha(alpha)
     if rot:art=art.rotate(rot,Image.Resampling.BICUBIC,expand=True)
+    return art
+
+def composite(layer,art,center,scale,params):
+    if params is None:return
+    dx,dy,s,opacity,rot,wipe=params
+    art=transform_art(art,scale*s,opacity,rot,wipe)
+    if art is None:return
     layer.alpha_composite(art,(round(center[0]+dx-art.width/2),round(center[1]+dy-art.height/2)))
 
 def camera_frame(im,t,seconds,kind):

@@ -394,7 +394,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
             bookended.replace(final)
         if burn and caption:
             burned=folder/"burned.mp4"
-            run(["ffmpeg","-y","-v","error","-i",final.name,"-vf",f"subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize={9.5 if fmt=='short' else 13},Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30202A35,PrimaryColour=&H00FFFFFF,MarginV=14,MarginL=10,MarginR=10'","-c:v","libx264","-pix_fmt","yuv420p","-profile:v","baseline","-preset","veryfast","-threads","2","-c:a","copy","-movflags","+faststart",burned.name],cwd=folder)
+            run(["ffmpeg","-y","-v","error","-i",final.name,"-vf",f"subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize={9.5 if fmt=='short' else 15 if fmt=='wide' else 13},Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30202A35,PrimaryColour=&H00FFFFFF,MarginV=14,MarginL=10,MarginR=10'","-c:v","libx264","-pix_fmt","yuv420p","-profile:v","baseline","-preset","veryfast","-threads","2","-c:a","copy","-movflags","+faststart",burned.name],cwd=folder)
             burned.replace(final)
         ensure_playable_mp4(final)
         atomic_json(folder/"audio-rights.json",manifest)
@@ -440,6 +440,8 @@ class Handler(BaseHTTPRequestHandler):
         if path=="/":
             raw=(ROOT/"index.html").read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if path=="/projects": self.reply(list_projects());return
+        if path in ("/examples/gps-directed-world-complete","/examples/flight-routes"):
+            self.reply(json.loads((ROOT/"examples"/(path.rsplit("/",1)[-1]+".json")).read_text(encoding="utf-8")));return
         if path.startswith("/project/"):
             try: self.reply(load_project(path.split("/")[-1]))
             except (ValueError,OSError) as ex: self.reply({"error":"Project not found"},404)

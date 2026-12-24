@@ -15,3 +15,6 @@
 - audio_edit.py: permission gate for uploaded tracks; approximate energy-rise analysis of existing authorized recordings only.
 - captioning.py: phrase-balancing and punctuation-weighted estimated caption spans; no speech recognition.
 - examples/gps-directed-world-complete.json: four-shot GPS explainer, safe vector scene data, timing-specific correction reveal and closing payoff.
+- world.partial_polyline and motion.transform_art: length-proportional path prefix, bounded per-item last-transform cache; existing static artwork and moving camera remain independent.
+- examples/build_flight_routes.py: reproducible numerical great-circle/constant-bearing geometry and original schematic map/globe that generates examples/flight-routes.json.
+- GET /examples/flight-routes and /examples/gps-directed-world-complete: allowlisted source-linked examples.
