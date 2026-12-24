@@ -1,0 +1,130 @@
+"""Original vector-style props and a simple animated presenter, rendered with Pillow."""
+import math
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+PROPS=("auto","pyramid","computer","phone","book","chart","globe","custom","none")
+INK="#152a35"
+PAPER="#f4efe5"
+GREEN="#25695e"
+GOLD="#e9ad55"
+RED="#d07857"
+
+def font(size,bold=False):
+    for name in ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf","C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf"):
+        try: return ImageFont.truetype(name,size)
+        except OSError: pass
+    return ImageFont.load_default(size=size)
+
+def infer_prop(scene):
+    prop=scene.get("prop","auto")
+    if prop in PROPS and prop!="auto": return prop
+    text=(" ".join(str(scene.get(k,"")) for k in ("headline","narration","visual_prompt"))).lower()
+    for kind,keys in [("pyramid",("pyramid","egypt","pharaoh")),("computer",("computer","laptop","processor","software","coding")),("phone",("phone","mobile","smartphone")),("book",("book","writing","novel","library")),("chart",("chart","growth","data","statistics","money")),("globe",("earth","world","planet","globe"))]:
+        if any(k in text for k in keys): return kind
+    return "none"
+
+def prop_art(kind, path=None):
+    im=Image.new("RGBA",(480,400),(0,0,0,0));d=ImageDraw.Draw(im)
+    if path:
+        source=Image.open(path).convert("RGBA")
+        source.thumbnail((450,365));im.alpha_composite(source,((480-source.width)//2,(400-source.height)//2));return im
+    if kind=="pyramid":
+        d.ellipse((30,305,450,367),fill="#ded2b8");d.ellipse((296,42,382,128),fill=GOLD)
+        d.polygon([(32,311),(170,93),(286,311)],fill="#d3a15e",outline=INK,width=5)
+        d.polygon([(170,93),(286,311),(336,285)],fill="#a66b44",outline=INK,width=5)
+        d.polygon([(166,325),(328,133),(450,325)],fill="#efd094",outline=INK,width=5)
+        d.polygon([(328,133),(450,325),(476,296)],fill="#bc8955",outline=INK,width=5)
+        for yy in (246,271,296):
+            end=int(328+(450-328)*(yy-133)/(325-133));start=int(328-(328-166)*(yy-133)/(325-133));d.line((start,yy,end,yy),fill="#a77346",width=3)
+    elif kind in ("computer","phone"):
+        if kind=="computer":
+            d.rounded_rectangle((61,56,418,296),radius=22,fill=INK);d.rounded_rectangle((78,74,401,277),radius=13,fill="#9cc2b2")
+            d.rounded_rectangle((99,95,381,257),radius=8,fill="#f2e7c9")
+            d.line((125,125,178,125),fill=RED,width=10); d.line((125,151,320,151),fill=GREEN,width=8)
+            d.line((125,179,286,179),fill="#a8b6a7",width=8);d.line((125,207,342,207),fill="#a8b6a7",width=8)
+            d.polygon([(61,297),(418,297),(460,346),(20,346)],fill="#c6b8a2",outline=INK,width=4);d.rounded_rectangle((171,308,308,331),radius=5,fill=GREEN)
+        else:
+            d.rounded_rectangle((140,28,340,372),radius=35,fill=INK);d.rounded_rectangle((154,43,326,356),radius=25,fill="#9cc2b2");d.rounded_rectangle((168,82,312,245),radius=14,fill=PAPER)
+            for r,c in [(0,0),(0,1),(1,0),(1,1)]:d.rounded_rectangle((185+c*60,104+r*60,230+c*60,149+r*60),radius=8,fill=[GOLD,GREEN,RED,"#998ea3"][r*2+c])
+            d.rounded_rectangle((210,51,270,61),radius=5,fill=INK)
+    elif kind=="book":
+        d.polygon([(52,107),(232,128),(240,341),(48,311)],fill="#f8d8a5",outline=INK,width=5)
+        d.polygon([(232,128),(425,92),(432,303),(240,341)],fill=PAPER,outline=INK,width=5);d.line((232,128,240,341),fill=INK,width=6)
+        for i in range(5):
+            d.line((85,149+i*27,205,163+i*27),fill="#9c805f",width=5);d.line((266,162+i*27,392,140+i*27),fill="#8d9d89",width=5)
+    elif kind=="chart":
+        d.rounded_rectangle((40,45,440,347),radius=24,fill=PAPER,outline=INK,width=5);d.line((87,302,403,302),fill=INK,width=5)
+        for i,(height,color) in enumerate([(90,RED),(140,GOLD),(205,GREEN)]):d.rounded_rectangle((125+i*90,302-height,185+i*90,301),radius=8,fill=color)
+        d.line((120,190,215,149,305,102,380,67),fill=INK,width=7);d.polygon([(380,67),(346,76),(369,98)],fill=INK)
+    elif kind=="globe":
+        d.ellipse((88,38,392,342),fill="#83b7b2",outline=INK,width=6)
+        d.polygon([(132,103),(183,70),(229,114),(206,160),(157,177),(153,228),(107,192)],fill=GREEN)
+        d.polygon([(284,74),(354,113),(369,173),(319,181),(296,237),(254,220),(229,167)],fill=GREEN)
+        d.polygon([(230,220),(273,259),(248,317),(210,332),(197,261)],fill=GOLD)
+        d.ellipse((165,41,315,339),outline="#f4efe5",width=3);d.line((90,190,390,190),fill=PAPER,width=3)
+    return im
+
+def presenter(t,talking=False):
+    # Puppet gesture cycle. Mouth movement is a coarse rhythmic placeholder, not lip-sync.
+    im=Image.new("RGBA",(340,480),(0,0,0,0));d=ImageDraw.Draw(im)
+    d.ellipse((45,430,297,466),fill="#dcd5c5")
+    d.rounded_rectangle((88,255,252,450),radius=45,fill=GREEN,outline=INK,width=5)
+    d.polygon([(125,270),(167,312),(211,270)],fill=PAPER,outline=INK,width=3)
+    # Arm moves toward the visual; hand is drawn as a single readable mitten.
+    sway=round(math.sin(t*2.5)*12)
+    d.line((236,300,286,335+sway,320,278+sway),fill=INK,width=28,joint="curve")
+    d.line((236,300,286,335+sway,320,278+sway),fill="#489180",width=19,joint="curve")
+    d.ellipse((304,263+sway,336,294+sway),fill="#dfaa83",outline=INK,width=3)
+    d.line((103,304,71,369,122,390),fill=INK,width=26,joint="curve")
+    d.line((103,304,71,369,122,390),fill="#489180",width=18,joint="curve")
+    d.ellipse((110,376,139,403),fill="#dfaa83",outline=INK,width=3)
+    d.rounded_rectangle((146,216,194,281),radius=17,fill="#c18c6a",outline=INK,width=3)
+    d.ellipse((92,64,250,245),fill="#dfaa83",outline=INK,width=5)
+    d.ellipse((77,145,105,185),fill="#dfaa83",outline=INK,width=3);d.ellipse((235,145,263,185),fill="#dfaa83",outline=INK,width=3)
+    d.polygon([(88,126),(83,77),(126,38),(181,31),(225,48),(246,77),(253,134),(216,105),(177,81),(136,111)],fill=INK)
+    blink=(t%4.1)>3.94
+    for x in (132,202):
+        if blink:d.line((x-7,156,x+7,156),fill=INK,width=3)
+        else:d.ellipse((x-6,148,x+6,165),fill=INK)
+    d.arc((160,157,187,188),0,100,fill="#a86f50",width=3)
+    if talking and int(t*8)%3!=0:d.ellipse((155,199,191,215),fill=INK);d.arc((159,202,187,213),10,170,fill="#f1b1a0",width=3)
+    else:d.arc((151,190,196,214),6,174,fill=INK,width=3)
+    return im
+
+def place(layer,art,center,scale):
+    if scale<=0:return
+    size=(max(1,round(art.width*scale)),max(1,round(art.height*scale)))
+    art=art.resize(size,Image.Resampling.BICUBIC)
+    layer.alpha_composite(art,(round(center[0]-size[0]/2),round(center[1]-size[1]/2)))
+
+def frame(scene,t,seconds,size,prop,photo,index,total,talking=False):
+    w,h=size
+    paper,accent,circle,soft= {"editorial":(PAPER,GREEN,"#e5dac1","#d2c8b6"),"technical":("#edf2f4","#235a77","#dbe8eb","#c5d6df"),"playful":("#fff2de","#a64c53","#f2dbaf","#e9c3a5")}.get(scene.get("visual_style"),(PAPER,GREEN,"#e5dac1","#d2c8b6"))
+    im=Image.new("RGBA",size,paper);d=ImageDraw.Draw(im)
+    pad=round(w*.065);unit=min(w,h)
+    d.rounded_rectangle((pad,pad,w-pad,pad+max(4,int(h*.006))),radius=2,fill=accent)
+    d.text((pad,pad+20),f"EXPLAINER  /  {index+1:02}",font=font(max(13,unit//30),True),fill=accent)
+    wide=w>h
+    center=(w*.68,h*.45) if wide else (w*.56,h*.40)
+    zone=int(unit*.31);d.ellipse((center[0]-zone,center[1]-zone,center[0]+zone,center[1]+zone),fill=circle)
+    reveal=min(1,max(0,(t-.18)/.68));ease=1-(1-reveal)**3
+    prop_scale=(unit*.69/480 if wide else w*.72/480)*(.38+.62*ease)
+    if prop is not None:place(im,prop,(center[0]+(1-ease)*w*.16,center[1]),prop_scale*min(1,reveal*2.4))
+    if scene.get("presenter",True):
+        host_center=(w*.25,h*.45) if wide else (w*.22,h*.63)
+        host_scale=(unit*.59/480 if wide else w*.50/480)
+        place(im,presenter(t,talking),(host_center[0],host_center[1]+math.sin(t*2.1)*3),host_scale)
+    d=ImageDraw.Draw(im); bottom=h-(95 if wide else round(h*.12))
+    # Keep the lower safe zone open for captions.
+    title=scene.get("headline","").strip()
+    max_w=w-pad*2; f=font(max(22,int(unit*.052)),True); lines=[];line=""
+    for word in title.split():
+        trial=(line+" "+word).strip()
+        if line and d.textlength(trial,font=f)>max_w:lines.append(line);line=word
+        else:line=trial
+    if line:lines.append(line)
+    lines=lines[:2]; top=min(bottom-len(lines)*int(f.size*1.1),int(h*.81))
+    for line in lines:d.text((pad,top),line,font=f,fill=INK);top+=int(f.size*1.1)
+    d.rectangle((pad,h-pad//2,w-pad,h-pad//2+4),fill=soft)
+    d.rectangle((pad,h-pad//2,pad+int((w-pad*2)*(index+1)/total),h-pad//2+4),fill=accent)
+    return im.convert("RGB")

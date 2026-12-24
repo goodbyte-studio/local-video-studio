@@ -5,3 +5,5 @@
 - requirements.txt and start.bat: Python dependencies and Windows shortcut.
 - workspace/ (gitignored): actual rendered jobs and generated files.
 - research/, plot/, storyboarding/, final-production/, trials/, references/, assets/: templates and documentation; do not commit real private or unlicensed assets.
+- illustration.py: code-native 2D presenter and prop art, per-frame compositing and palettes; studio.render_illustrated streams frames to FFmpeg.
+- prompts/storyboard.md: in-app production prompt, loaded by studio.plan; studio.generate_video orchestrates optional research, planning, project save and rendering.

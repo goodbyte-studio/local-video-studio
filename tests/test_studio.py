@@ -34,6 +34,23 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(call.call_count,1)
             studio.research({"query":"Evidence","refresh":True})
             self.assertEqual(call.call_count,2)
+    def test_illustrated_props(self):
+        import illustration
+        self.assertEqual(illustration.infer_prop({"headline":"The pyramids"}),"pyramid")
+        self.assertEqual(illustration.infer_prop({"headline":"Modern computers"}),"computer")
+        prop=illustration.prop_art("computer")
+        self.assertIsNotNone(prop.getbbox())
+        a=illustration.frame({"headline":"Computer"},0,2,(360,640),prop,None,0,1)
+        b=illustration.frame({"headline":"Computer"},1,2,(360,640),prop,None,0,1)
+        self.assertNotEqual(a.tobytes(),b.tobytes())
+    def test_one_click_flow(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(studio,"PROJECTS",Path(tmp)), patch.object(studio,"plan",return_value=studio.validate({"title":"Story","scenes":[{"headline":"Scene"}]})) as planner, patch.object(studio,"render") as renderer:
+            studio.JOBS["test"]={"status":"queued"}
+            studio.generate_video("test",{"topic":"A natural language story","format":"short"})
+            self.assertTrue(planner.called)
+            self.assertTrue(renderer.called)
+            self.assertTrue(studio.JOBS["test"]["project_id"])
+            studio.JOBS.pop("test",None)
     def test_timestamp(self):
         self.assertEqual(studio.srt_time(61.234),"00:01:01,234")
 if __name__=="__main__": unittest.main()

@@ -13,3 +13,5 @@ Next highest-value steps:
 5. Persist reusable assets and provenance automatically; currently notes/scripts/storyboard/trials/final exports are saved by project ID, and media must be reselected on reopening.
 6. Add tests for UI, uploads, gateway failure, full render, and Windows launch.
 Virtual presenter and heavy photorealistic models remain explicitly deferred.
+
+Illustrated pass: original 2D presenter and scene objects, editable per-scene layout, prop and visual palette, backend prompt template, automatic idea-to-storyboard-to-export workflow. Verified mocked gateway generates a project and actual six-second vertical illustrated export. Eight unit tests. Actual gateway/speech still require the user's local configuration. Next: timing-specific visual cues and multiple objects per scene, improve art library and motion variety, exact speech alignment and scene preview, real local API integration testing.
