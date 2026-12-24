@@ -9,6 +9,8 @@ from unittest.mock import patch
 from playwright.sync_api import sync_playwright,expect
 import studio
 from tests.mock_gateway import server
+from tests.test_gateway_vault import TestProtector
+from gateway_vault import GatewayVault
 
 def main():
     key="test-only-ui-secret-9Tp7K"
@@ -17,7 +19,7 @@ def main():
         http=ThreadingHTTPServer(("127.0.0.1",0),studio.Handler)
         thread=threading.Thread(target=http.serve_forever,daemon=True);thread.start()
         base=f"http://127.0.0.1:{http.server_port}"
-        with patch.multiple(studio,PORT=http.server_port,WORK=work,PROJECTS=projects,JOBS={}):
+        with patch.multiple(studio,PORT=http.server_port,WORK=work,PROJECTS=projects,JOBS={},GATEWAY_VAULT=GatewayVault(storage_root=tmp,protector=TestProtector())):
             try:
                 with sync_playwright() as pw:
                     launch={"headless":True,"args":["--no-sandbox"]}
@@ -65,6 +67,22 @@ def main():
                     page.locator("#gatewayKey").fill(key)
                     page.reload()
                     expect(page.locator("#gatewayKey")).to_have_value("")
+                    page.locator("#gateway").fill(url)
+                    page.locator("#gatewayKey").fill(key)
+                    expect(page.locator("#rememberGatewayKey")).to_be_enabled()
+                    page.locator("#rememberGatewayKey").click()
+                    expect(page.locator("#credentialStatus")).to_contain_text("saved securely")
+                    expect(page.locator("#gatewayKey")).to_have_value("")
+                    page.reload()
+                    expect(page.locator("#gateway")).to_have_value(url+"/chat/completions")
+                    expect(page.locator("#gatewayKey")).to_have_value("")
+                    page.locator("#discoverModels").click()
+                    expect(page.locator("#gatewayStatus")).to_contain_text("2 model IDs available")
+                    page.locator("#forgetGatewayKey").click()
+                    expect(page.locator("#credentialStatus")).to_contain_text("No key saved")
+                    page.locator("#discoverModels").click()
+                    expect(page.locator("#gatewayStatus")).to_contain_text("authorization")
+                    assert key not in page.evaluate("JSON.stringify(localStorage)+JSON.stringify(sessionStorage)")
                     browser.close()
             finally:http.shutdown();http.server_close();thread.join()
     print("PASS — authenticated browser discovery, probe, storyboard, save, download, narrow layout and key clearing")

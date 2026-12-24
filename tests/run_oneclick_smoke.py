@@ -6,6 +6,8 @@ from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 from unittest.mock import patch
 from tests.mock_gateway import server
+from gateway_vault import GatewayVault
+from tests.test_gateway_vault import TestProtector
 import studio
 
 def silent_wav():
@@ -14,7 +16,7 @@ def silent_wav():
         f.setnchannels(1);f.setsampwidth(2);f.setframerate(8000);f.writeframes(bytes(8000*2))
     return b.getvalue()
 
-def smoke():
+def smoke(saved=False):
     key="test-only-oneclick-credential-uG9v"
     wav=silent_wav()
     class LocalServices(BaseHTTPRequestHandler):
@@ -41,9 +43,13 @@ def smoke():
             except HTTPError as exc:
                 assert exc.code==400 and reason in json.load(exc)["error"]
             else:raise AssertionError("Invalid setup accepted")
-        with patch.multiple(studio,PORT=http.server_port,WORK=work,PROJECTS=projects,CACHE=cache,JOBS={}):
+        with patch.multiple(studio,PORT=http.server_port,WORK=work,PROJECTS=projects,CACHE=cache,JOBS={},GATEWAY_VAULT=GatewayVault(storage_root=scratch,protector=TestProtector())):
             try:
                 data={"gateway":gateway_url,"gateway_key":key,"model":"fixture-json","topic":"Show binary place values","format":"square","production_team":True,"burn":True,"auto_research":True,"search_url":svc,"speech":{"url":svc+"/v1","model":"fixture","voice":"fixture","voice_first":True},"bed":{"name":"technical-blank.wav","data":base64.b64encode(wav).decode()},"audio_authorized":True,"audio_rights":"Test fixture: technical digital silence, no music","one_click":{"require_voice":True,"require_research":True,"soundtrack":"existing"}}
+                if saved:
+                    result=post("/gateway/remember",data)
+                    assert result["has_saved"] and key not in json.dumps(result)
+                    data["gateway_key"]=""
                 reject(dict(data,speech=None),"narration")
                 reject(dict(data,audio_authorized=False),"Confirm rights")
                 reject(dict(data,one_click={**data["one_click"],"soundtrack":"generated"}),"not connected")
@@ -77,4 +83,4 @@ def smoke():
             finally:
                 for h in (http,services):h.shutdown();h.server_close()
                 for t in threads:t.join()
-if __name__=="__main__":print(json.dumps(smoke(),indent=2))
+if __name__=="__main__":print(json.dumps(smoke(saved="--saved" in sys.argv),indent=2))

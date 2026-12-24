@@ -7,6 +7,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import illustration
 import gateway
+from gateway_vault import GatewayVault, VaultError
 import motion
 import trends
 import world
@@ -30,6 +31,7 @@ PROJECT_DIRS=("research","plot","storyboarding","final-production","trials","tes
 FORMATS = {"short": (720,1280), "wide": (1280,720), "square": (720,720)}
 JOBS = {}
 MAX_BODY = 80 * 1024 * 1024
+GATEWAY_VAULT = GatewayVault("LocalVideoStudio")
 
 class NoRedirect(HTTPRedirectHandler):
     def http_error_302(self,req,fp,code,msg,headers):
@@ -119,7 +121,12 @@ def gateway_url(data,suffix):
     return gateway.normalize_url(data.get("gateway","http://127.0.0.1:4000/v1"),suffix)
 
 def gateway_key(data):
-    return gateway.bearer_key(data.get("gateway_key"),os.environ.get("VIDEO_LLM_KEY"))
+    explicit=gateway.bearer_key(data.get("gateway_key"))
+    if explicit:return explicit
+    if "gateway" in data:
+        saved=GATEWAY_VAULT.key_for(data["gateway"])
+        if saved:return saved
+    return gateway.bearer_key(None,os.environ.get("VIDEO_LLM_KEY"))
 
 def gateway_model(data):
     model=data.get("model","")
@@ -654,6 +661,9 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=="/":
             raw=(ROOT/"index.html").read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw);return
+        if path=="/gateway/credential":
+            try:return self.reply(GATEWAY_VAULT.status())
+            except VaultError as ex:return self.reply({"error":str(ex),"available":GATEWAY_VAULT.available},400)
         if path=="/speech/status":return self.reply(speech_setup.status(json_request))
         if path=="/projects": self.reply(list_projects());return
         if path in ("/examples/gps-directed-world-complete","/examples/flight-routes","/examples/flight-routes-portrait","/examples/binary-demo","/examples/percentage-demo","/examples/triangle-demo","/examples/sunset-editorial"):
@@ -707,6 +717,13 @@ class Handler(BaseHTTPRequestHandler):
                         analysis["visual_suggestions"]=music_sync.storyboard_suggestions(story,analysis,duration(path))
                     analysis["timeline"]="Authored timing before bookends; voice-first rendering can change scene durations. Review actual export."
                     return self.reply(analysis)
+            if self.path in ("/gateway/remember","/gateway/forget"):
+                if self.headers.get("Content-Type","").split(";")[0].strip().lower()!="application/json":
+                    return self.reply({"error":"JSON request required"},415)
+                if self.path=="/gateway/remember":
+                    GATEWAY_VAULT.remember(obj.get("gateway"),obj.get("gateway_key"),obj.get("model"))
+                else:GATEWAY_VAULT.forget()
+                return self.reply(GATEWAY_VAULT.status())
             if self.path=="/gateway/detect":return self.reply({"gateways":gateway.detect_local(json_request)})
             if self.path=="/gateway/models":return self.reply(discover_models(obj))
             if self.path=="/gateway/check":return self.reply(check_model(obj))
