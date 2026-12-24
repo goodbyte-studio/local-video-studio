@@ -12,3 +12,5 @@ final-production/*
 !final-production/README.md
 trials/*
 !trials/README.md
+
+.agents/skills/

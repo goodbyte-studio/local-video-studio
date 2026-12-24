@@ -31,7 +31,7 @@ Or run start.bat after setting the optional VIDEO_LLM_KEY environment variable. 
 4. Narration: prioritize energetic, persuasive, natural US-English male delivery, with auditionable voice options, pronunciation control and pacing. Import authorized generated or recorded speech. Configure your own local speech server in the Production panel; voice auditions and per-scene regeneration remain next milestones. Avoid voice impersonation without authorization.
 5. Add [faster-whisper](https://github.com/SYSTRAN/faster-whisper) word timestamps for alignment and styled captions; subtitle correction and accessible subtitle exports.
 6. Add multiple licensed sound-effects tracks and background-music controls, automatic ducking and loudness monitoring. Respect source rights and silence. Music import only in this starter; original generation is not bundled.
-7. Add scene-quality scoring, thumbnail/title variants, description with references, 1080p exports, project persistence, and a timeline. Leave virtual host / lip sync and heavy realistic video generation optional until core quality is proven.
+7. Add scene-quality scoring, thumbnail/title variants, description with references, 1080p exports, a full media asset library, and a timeline. Leave virtual host / lip sync and heavy realistic video generation optional until core quality is proven.
 
 ## Limits
 
@@ -40,3 +40,8 @@ This is a working starter, not a finished AI video generator. It can request spe
 ## Project organization and efficient agent context
 
 See AGENTS.md, docs/PROJECT_STATE.md and docs/CODE_MAP.md for working instructions and current state. Research, plot, storyboarding, assets, trials, references, tests and final-production each have dedicated folders and guidelines. Actual project media stays in local gitignored workspace/. The upstream Unslop and Ponytail references informed the design and simplicity guidelines; third-party skills are not installed or bundled in this starter.
+
+### Updated project workflow
+Save and reopen projects, with private per-project directories under workspace/projects. Research requests reuse a 12-hour on-disk cache unless you choose Refresh search. Each scene has selectable push, pull, pan or static camera motion. Completed exports and render metadata are copied to the saved project's final-production and trials folders. Media selected in an individual browser session is not yet restored on reopening.
+
+In the development workspace, Unslop and Ponytail were installed project-locally from pinned upstream snapshots after inspecting their advertised purpose and text/helper paths. They are not distributed in this public repository. See docs/DEVELOPMENT_TOOLS.md for reproducible sources.
