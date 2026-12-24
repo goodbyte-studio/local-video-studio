@@ -10,3 +10,5 @@
 - motion.py: validated temporal cues, easing, compositing, fades, roll, wipe and camera moves.
 - trends.py: opt-in recent video data search and Last30Days adapter; no browsing-cookie reads or publishing.
 - prompts/director.md, cinematographer.md, editor.md: separate production roles; studio.crew_plan orchestrates, preserves established narration and stores review notes.
+- world.py: bounded data-only vector primitives, explicit world positions and relative sizing, transform keyframes, camera focus crop, stable screen-space headline. The directed-world layout uses it for both frame preview and render.
+- POST /scene-preview: renders a selected storyboard scene at a chosen time through the actual visual engine; returns PNG data to local UI. Final subtitle burn and bookends are not represented in still preview.

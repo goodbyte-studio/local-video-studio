@@ -81,6 +81,24 @@ class StudioTests(unittest.TestCase):
         self.assertEqual([s["arc_role"] for s in story["scenes"]],["hook","build","payoff","closing"])
         self.assertTrue(story["bookends"])
         self.assertFalse(studio.validate({"bookends":False,"scenes":[{"headline":"Example"}]})["bookends"])
+    def test_world_safe_shapes_and_interpolation(self):
+        import world
+        spec=world.validate({"background":"https://invalid.example","items":[{"asset":"vector","name":"shape","shapes":[{"kind":"script","code":"bad"},{"kind":"ellipse","fill":"#112233","w":.7,"h":.7}],"keyframes":[{"t":0,"x":.2},{"t":2,"x":.8}]}],"camera":[{"t":2,"zoom":9}]},4)
+        self.assertEqual(spec["background"],world.DEFAULT_BG)
+        self.assertEqual(len(spec["items"][0]["shapes"]),1)
+        self.assertAlmostEqual(world.at(spec["items"][0]["keyframes"],1)["x"],.5)
+        self.assertEqual(spec["camera"][-1]["zoom"],2.4)
+        self.assertIsNone(world.validate({"items":[{"asset":"https://invalid"}]},4))
+    def test_world_preview_renders_and_validates(self):
+        import base64,io
+        from PIL import Image
+        shot={"layout":"world","duration":5,"headline":"Test","world":{"items":[{"asset":"vector","shapes":[{"kind":"rect","fill":"#AA6633"}],"keyframes":[{"t":0,"x":.2},{"t":3,"x":.8}]}]}}
+        a=studio.scene_preview({"scene":shot,"format":"short","time":0})
+        b=studio.scene_preview({"scene":shot,"format":"short","time":3})
+        self.assertNotEqual(a["image"],b["image"])
+        image=Image.open(io.BytesIO(base64.b64decode(a["image"].split(",",1)[1])))
+        self.assertEqual(image.size,(405,720))
+        self.assertEqual(a["normalized_scene"]["layout"],"world")
     def test_timestamp(self):
         self.assertEqual(studio.srt_time(61.234),"00:01:01,234")
 if __name__=="__main__": unittest.main()

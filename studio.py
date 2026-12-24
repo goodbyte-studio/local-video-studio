@@ -1,5 +1,5 @@
 """Loopback-only research, storyboard and media assembly studio."""
-import base64, hashlib, json, os, re, shutil, subprocess, textwrap, threading, time, uuid
+import base64, io, hashlib, json, os, re, shutil, subprocess, textwrap, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, urlencode
@@ -8,6 +8,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 import illustration
 import motion
 import trends
+import world
+import tempfile
 
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / "workspace"
@@ -114,7 +116,7 @@ def crew_plan(data,update=lambda status:None):
     story=plan(dict(data,director_brief=brief))
     update("Cinematographer: designing A-roll and B-roll")
     shots=llm_json(data,"cinematographer",{"storyboard":story})
-    allowed={"shot_type","presenter","motion","host_enter","host_exit","visual_style","objects","layout","prop"}
+    allowed={"shot_type","presenter","motion","host_enter","host_exit","visual_style","objects","layout","prop","world"}
     for item in shots.get("shots",[]):
         if isinstance(item,dict) and isinstance(item.get("index"),int) and 0<=item["index"]<len(story["scenes"]):
             story["scenes"][item["index"]].update({k:v for k,v in item.items() if k in allowed})
@@ -152,7 +154,7 @@ def validate(obj):
         fallback="complete" if count==1 else "hook" if i==0 else "closing" if i==count-1 else "payoff" if i==count-2 and count>=4 else "build"
         scene["arc_role"]=role if role in ("hook","build","payoff","closing","complete") else fallback
         scene["motion"]=scene.get("motion") if scene.get("motion") in motion.CAMERAS else "push"
-        scene["layout"]=scene.get("layout") if scene.get("layout") in ("illustrated","card") else "illustrated"
+        scene["layout"]=scene.get("layout") if scene.get("layout") in ("illustrated","card","world") else "illustrated"
         scene["prop"]=scene.get("prop") if scene.get("prop") in illustration.PROPS else "auto"
         scene["presenter"]=scene.get("presenter") is not False
         scene["shot_type"]=scene.get("shot_type") if scene.get("shot_type") in ("a-roll","b-roll","detail","mixed") else "mixed"
@@ -160,6 +162,8 @@ def validate(obj):
         scene["visual_style"]=scene.get("visual_style") if scene.get("visual_style") in ("editorial","technical","playful") else "editorial"
         raw_cues=scene.get("objects",[])
         scene["objects"]=[c for c in (motion.validate_cue(x,scene["duration"],illustration.PROPS) for x in raw_cues[:8]) if c] if isinstance(raw_cues,list) else []
+        scene["world"]=world.validate(scene.get("world"),scene["duration"])
+        if scene["layout"]=="world" and scene["world"] is None:scene["layout"]="illustrated"
         scene["host_enter"]=scene.get("host_enter") if scene.get("host_enter") in motion.ENTRANCES else "rise"
         scene["host_exit"]=scene.get("host_exit") if scene.get("host_exit") in motion.EXITS else "cut"
         for key in ("headline","narration","visual_prompt","citation"):
@@ -249,6 +253,7 @@ def request_narration(config, text, destination):
 def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment):
     prop=illustration.prop_art(illustration.infer_prop(scene),image)
     fps=24
+    prepared=world.PreparedWorld(scene["world"]) if scene.get("layout")=="world" and scene.get("world") else None
     objects=[]
     for cue in scene.get("objects",[]):
         c=dict(cue)
@@ -263,13 +268,32 @@ def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment):
         proc=subprocess.Popen(args,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=log)
         try:
             for n in range(max(1,round(seconds*fps))):
-                frame=illustration.frame(scene,n/fps,seconds,(w,h),prop,image,index,total,talking=voice is not None,objects=objects)
+                frame=prepared.frame(scene,n/fps,seconds,(w,h),talking=voice is not None) if prepared else illustration.frame(scene,n/fps,seconds,(w,h),prop,image,index,total,talking=voice is not None,objects=objects)
                 proc.stdin.write(frame.tobytes())
             proc.stdin.close()
             if proc.wait(timeout=900): raise subprocess.CalledProcessError(proc.returncode,args)
         except BaseException:
             proc.kill();proc.wait()
             raise
+
+def scene_preview(data):
+    story=validate({"format":data.get("format","short"),"scenes":[data["scene"]]})
+    scene=story["scenes"][0];fmt=story["format"];w,h=FORMATS[fmt]
+    t=motion.number(data.get("time"),scene["duration"]*.5,0,max(0,scene["duration"]-.001))
+    with tempfile.TemporaryDirectory(dir=WORK) as folder:
+        image=asset(data.get("image"),Path(folder)/"preview",{".png",".jpg",".jpeg",".webp"})
+        if scene["layout"]=="world":
+            preview=world.PreparedWorld(scene["world"]).frame(scene,t,scene["duration"],(w,h))
+        elif scene["layout"]=="illustrated":
+            prop=illustration.prop_art(illustration.infer_prop(scene),image)
+            objects=[(cue,illustration.prop_art(illustration.infer_prop(scene) if cue["prop"]=="auto" else cue["prop"],image if cue["prop"]=="custom" else None)) for cue in scene.get("objects",[])]
+            preview=illustration.frame(scene,t,scene["duration"],(w,h),prop,image,0,1,objects=objects)
+        else:
+            path=Path(folder)/"preview.png";card(scene,0,1,fmt,image,path)
+            preview=Image.open(path).copy()
+        preview.thumbnail((720,720))
+        buf=io.BytesIO();preview.save(buf,format="PNG")
+    return {"image":"data:image/png;base64,"+base64.b64encode(buf.getvalue()).decode(),"time":t,"normalized_scene":scene}
 
 def ensure_playable_mp4(path):
     # Browsers/phones frequently fail on H.264 High 4:4:4. Always export standard 4:2:0 with front-loaded metadata.
@@ -308,7 +332,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None):
             if voice: seconds=max(seconds,duration(voice))
             if seconds>180: raise ValueError("Scene exceeds three minutes")
             segment=folder/f"scene{i}.mp4"
-            if scene.get("layout")=="illustrated":
+            if scene.get("layout") in ("illustrated","world"):
                 render_illustrated(scene,i,len(obj["scenes"]),w,h,seconds,image,voice,segment)
             else:
                 poster=folder/f"card{i}.png"; card(scene,i,len(obj["scenes"]),fmt,image,poster)
@@ -419,6 +443,7 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get("Content-Length","0"))
             if n<=0 or n>MAX_BODY: return self.reply({"error":"Request too large or empty"},413)
             obj=json.loads(self.rfile.read(n))
+            if self.path=="/scene-preview": return self.reply(scene_preview(obj))
             if self.path=="/project/save": return self.reply(save_project(obj))
             if self.path=="/research": return self.reply(research(obj))
             if self.path=="/plan": return self.reply(crew_plan(obj) if obj.get("production_team") else plan(obj))
