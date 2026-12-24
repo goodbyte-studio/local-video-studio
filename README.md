@@ -59,3 +59,5 @@ Import examples/gps-relativity.json with the storyboard importer to recreate a s
 
 ### Narrative and editorial bookends
 Storyboards now label the hook, development, payoff and closing takeaway. The optional gentle opening/closing adds neutral fades and short frame holds, preserves the existing audio with silence padding, fades supplied background music and retimes exported captions. Disable this for a clip that must cut immediately. This is a concise, story-specific opening and closure, not a generic intro or forced filler.
+
+Playback compatibility: every final MP4 is verified for H.264 4:2:0 pixel format and remuxed with fast-start metadata. Avoid H.264 High 4:4:4 exports, which may fail on common phone/browser players.

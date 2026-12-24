@@ -271,13 +271,24 @@ def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment):
             proc.kill();proc.wait()
             raise
 
+def ensure_playable_mp4(path):
+    # Browsers/phones frequently fail on H.264 High 4:4:4. Always export standard 4:2:0 with front-loaded metadata.
+    info=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=codec_name,pix_fmt","-of","json",str(path)],timeout=30))
+    stream=info["streams"][0]
+    tmp=path.with_name("playable.mp4")
+    if stream.get("codec_name")=="h264" and stream.get("pix_fmt")=="yuv420p":
+        run(["ffmpeg","-y","-v","error","-i",str(path),"-c","copy","-movflags","+faststart",str(tmp)])
+    else:
+        run(["ffmpeg","-y","-v","error","-i",str(path),"-c:v","libx264","-pix_fmt","yuv420p","-profile:v","baseline","-preset","fast","-c:a","aac","-movflags","+faststart",str(tmp)])
+    tmp.replace(path)
+
 def apply_bookends(source,destination,seconds,lead=0.3,tail=0.7,color="0xFFF5E4" if False else "0xEDF2F4"):
     # Hold existing first/last frames; fade video to a calm neutral, not a new graphic.
     # Add silence ahead/after existing audio without clipping spoken syllables.
     audio_delay=round(lead*1000)
     video_filter=f"tpad=start_duration={lead}:start_mode=clone:stop_duration={tail}:stop_mode=clone,fade=t=in:st=0:d={lead}:color={color},fade=t=out:st={seconds+lead}:d={tail}:color={color}"
     audio_filter=f"adelay={audio_delay}:all=1,apad=pad_dur={tail}"
-    run(["ffmpeg","-y","-v","error","-i",str(source),"-vf",video_filter,"-af",audio_filter,"-t",str(seconds+lead+tail),"-c:v","libx264","-preset","veryfast","-threads","2","-c:a","aac","-movflags","+faststart",str(destination)])
+    run(["ffmpeg","-y","-v","error","-i",str(source),"-vf",video_filter,"-af",audio_filter,"-t",str(seconds+lead+tail),"-c:v","libx264","-pix_fmt","yuv420p","-profile:v","baseline","-preset","veryfast","-threads","2","-c:a","aac","-movflags","+faststart",str(destination)])
 
 def render(job, obj, assets, bed, speech=None, burn=False, project_id=None):
     try:
@@ -343,8 +354,9 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None):
             bookended.replace(final)
         if burn and caption:
             burned=folder/"burned.mp4"
-            run(["ffmpeg","-y","-v","error","-i",final.name,"-vf","subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize=8.5,Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30202A35,PrimaryColour=&H00FFFFFF,MarginV=14,MarginL=10,MarginR=10'","-c:v","libx264","-preset","veryfast","-threads","2","-c:a","copy",burned.name],cwd=folder)
+            run(["ffmpeg","-y","-v","error","-i",final.name,"-vf","subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize=8.5,Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30202A35,PrimaryColour=&H00FFFFFF,MarginV=14,MarginL=10,MarginR=10'","-c:v","libx264","-pix_fmt","yuv420p","-profile:v","baseline","-preset","veryfast","-threads","2","-c:a","copy","-movflags","+faststart",burned.name],cwd=folder)
             burned.replace(final)
+        ensure_playable_mp4(final)
         (folder/"storyboard.json").write_text(json.dumps(obj,indent=2,ensure_ascii=False),encoding="utf-8")
         if project_id:
             project=project_path(project_id)
