@@ -5,6 +5,7 @@ No provider-dependent SDK, credentials, raw gateway error bodies or cloud fallba
 import json
 import re
 import socket
+from urllib.parse import urlsplit, urlunsplit
 from urllib.error import HTTPError, URLError
 
 class GatewayError(ValueError):
@@ -13,13 +14,65 @@ class GatewayError(ValueError):
 class ResponseError(ValueError):
     """A completed response does not satisfy the requested JSON contract."""
 
-def request(call,url,payload=None,token=None,timeout=120):
+def normalize_url(base,suffix):
+    """Normalize a local OpenAI base or full endpoint. Never accept remote hosts."""
+    if not isinstance(base,str):raise GatewayError("Enter a local gateway base URL.")
+    value=base.strip()
+    if not value or any(ord(c)<33 or ord(c)>126 for c in value) or any(c in value for c in "?#\\"):
+        raise GatewayError("Enter a valid local gateway URL without credentials, query or fragment.")
+    if "://" not in value:value="http://"+value
     try:
-        return call(url,payload,token,timeout=timeout)
+        u=urlsplit(value)
+        if u.scheme not in ("http","https") or u.hostname not in ("localhost","127.0.0.1","::1") or u.username is not None or u.password is not None:
+            raise GatewayError("Use a loopback gateway URL (localhost, 127.0.0.1 or [::1]).")
+        if not re.fullmatch(r"(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]+)?",u.netloc,re.I):
+            raise ValueError()
+        if u.port is not None and not 1<=u.port<=65535:raise ValueError()
+        path=u.path.rstrip("/")
+        if path and (not re.fullmatch(r"/[A-Za-z0-9._~/-]+",path) or "//" in path or any(x in (".","..") for x in path.split("/"))):
+            raise ValueError()
+        # A full endpoint defines its API prefix, even if there is no /v1.
+        for endpoint in ("/chat/completions","/models"):
+            if path.endswith(endpoint):
+                path=path[:-len(endpoint)]
+                break
+        else:
+            if not path:path="/v1"
+        host="["+u.hostname+"]" if ":" in u.hostname else u.hostname
+        if u.port is not None:host+=":"+str(u.port)
+        return urlunsplit((u.scheme,host,path+suffix,"",""))
+    except GatewayError:raise
+    except ValueError:
+        raise GatewayError("Enter a valid local gateway URL and port.") from None
+
+def bearer_key(value,fallback=None):
+    """A nonblank request key overrides the optional server-side environment key."""
+    if value is not None and not isinstance(value,str):raise GatewayError("Enter a valid gateway API key.")
+    token=(value or "").strip() or (fallback or "")
+    if not isinstance(token,str) or len(token)>8192 or any(ord(c)<33 or ord(c)>126 for c in token):
+        raise GatewayError("Enter a valid gateway API key without spaces or control characters.")
+    return token or None
+
+def guard_secret(value,token):
+    """Reject an accidental credential echo before returning or saving gateway data."""
+    if not token:return
+    if isinstance(value,str):
+        if token in value:raise GatewayError("Gateway returned or received a credential in content. Check its configuration; no content was retained.")
+    elif isinstance(value,dict):
+        for k,v in value.items():
+            guard_secret(k,token);guard_secret(v,token)
+    elif isinstance(value,list):
+        for item in value:guard_secret(item,token)
+
+def request(call,url,payload=None,token=None,timeout=120):
+    guard_secret(url,token)
+    guard_secret(payload,token)
+    try:
+        answer=call(url,payload,token,timeout=timeout)
     except HTTPError as ex:
         code=ex.code;ex.close()
-        if code in (401,403):message="Gateway rejected authorization. Check VIDEO_LLM_KEY locally and restart Studio."
-        elif code==404:message="Gateway endpoint or model was not found. Check the API base URL (usually ending in /v1) and model ID."
+        if code in (401,403):message="Gateway rejected authorization. Paste the API key in Story, or set VIDEO_LLM_KEY before starting Studio."
+        elif code==404:message="Gateway endpoint or model was not found. Check the OpenAI base URL and exact model ID."
         elif code==429:message="Gateway is rate-limited or out of quota. Wait, or choose another model you have access to."
         elif code==400:message="Gateway rejected the request. Confirm the model supports chat completions and accepts the request format."
         elif code>=500:message="Gateway or upstream model is unavailable. Check the gateway logs and try again later."
@@ -36,6 +89,8 @@ def request(call,url,payload=None,token=None,timeout=120):
         raise GatewayError("Gateway returned an invalid HTTP/JSON response or redirected. Check its API base URL.") from None
     except OSError:
         raise GatewayError("Could not communicate with the local gateway. Check that it is running.") from None
+    guard_secret(answer,token)
+    return answer
 
 def reject_nonfinite(_):
     raise ValueError("nonfinite")

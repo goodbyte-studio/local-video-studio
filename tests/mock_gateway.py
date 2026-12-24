@@ -11,17 +11,32 @@ class Handler(BaseHTTPRequestHandler):
     def send_json(self,obj,status=200):
         raw=json.dumps(obj).encode()
         self.send_response(status);self.send_header("Content-Type","application/json");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw)
+    def authorize(self):
+        value=self.headers.get("Authorization")
+        self.server.headers_seen.append((self.command,self.path,value))
+        if self.server.required_key and value!="Bearer "+self.server.required_key:
+            self.send_json({"error":"fixture private debug body","received":value},401)
+            return False
+        return True
     def do_GET(self):
+        if not self.authorize():return
         if self.path=="/v1/models":self.send_json({"data":[{"id":"fixture-json"},{"id":"fixture-json"},{"id":"fixture-broken"}]})
         elif self.path=="/redirect":
             self.send_response(302);self.send_header("Location","http://127.0.0.1:1/");self.end_headers()
         else:self.send_json({"error":"fixture private debug body"},404)
     def do_POST(self):
+        if not self.authorize():return
         if self.path!="/v1/chat/completions":return self.send_json({"error":"fixture private debug body"},404)
         payload=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.requests.append(payload)
         if payload["model"]=="fixture-auth":return self.send_json({"error":"fixture private debug body"},401)
         if payload["model"]=="fixture-quota":return self.send_json({"error":"fixture private debug body"},429)
+        if payload["model"]=="fixture-redirect":
+            self.send_response(307);self.send_header("Location","/v1/chat/completions");self.end_headers();return
+        if payload["model"]=="fixture-invalid-http":
+            self.send_response(200);self.send_header("Content-Type","application/json");self.end_headers();self.wfile.write(b"invalid private body");return
+        if payload["model"]=="fixture-echo":
+            return self.send_json({"choices":[{"message":{"content":json.dumps({"echo":self.server.required_key})}}]})
         if payload["model"] not in ("fixture-json","fixture-broken"):return self.send_json({"error":"fixture private debug body"},404)
         if payload["model"]=="fixture-broken":content="INVALID-FIXTURE-RESPONSE"
         elif payload.get("max_tokens")==32:content='{"ok":true}'
@@ -41,8 +56,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json({"choices":[{"message":{"content":content},"finish_reason":"stop"}]})
 
 @contextmanager
-def server():
-    http=ThreadingHTTPServer(("127.0.0.1",0),Handler);http.requests=[]
+def server(required_key=None):
+    http=ThreadingHTTPServer(("127.0.0.1",0),Handler);http.requests=[];http.headers_seen=[];http.required_key=required_key
     thread=threading.Thread(target=http.serve_forever,daemon=True);thread.start()
     try:yield http,"http://127.0.0.1:"+str(http.server_port)+"/v1"
     finally:http.shutdown();http.server_close();thread.join()

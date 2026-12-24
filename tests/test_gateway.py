@@ -1,4 +1,4 @@
-import unittest
+import unittest,os
 from unittest.mock import patch
 import gateway,studio
 from tests.mock_gateway import server
@@ -41,7 +41,7 @@ class GatewayTests(unittest.TestCase):
             self.assertNotIn("fixture private debug body",str(e.exception))
             self.assertEqual(len(self.server.requests),1)
     def test_local_url_and_response_parsing(self):
-        for url in ["https://example.com/v1","http://127.0.0.1:99999/v1",self.url+"/models",self.url+"/chat/completions"]:
+        for url in ["https://example.com/v1","http://127.0.0.1:99999/v1","http://127.0.0.1@evil.test/v1","http://user:pass@localhost/v1","http://127.0.0.1:/v1","http://127.0.0.1:0/v1","http://localhost/v1?token=secret","http://localhost/v1#hi","http://localhost/a/../v1","http://localhost/v1/%2e%2e","http://localhost/v1//foo","http://localhost/v1\\evil","ftp://localhost/v1"]:
             with self.assertRaises(ValueError):studio.discover_models(dict(self.data(),gateway=url))
         self.assertEqual(gateway.parse_object({"choices":[{"message":{"content":'```json\n{"ok": true}\n```'}}]},"connection"),{"ok":True})
         for text in ['{"scenes":[]}',"not json",'{"scenes":[null]}','{"x":NaN}']:
@@ -52,3 +52,51 @@ class GatewayTests(unittest.TestCase):
         with patch.object(studio,"json_request",side_effect=TimeoutError("secret")):
             with self.assertRaisesRegex(gateway.GatewayError,"timed out") as e:studio.discover_models(self.data())
             self.assertNotIn("secret",str(e.exception))
+
+class GatewayKeyTests(unittest.TestCase):
+    KEY="test-only-dummy-key-MVJ8Yx9"
+    def data(self,url,model="fixture-json",key=None):
+        return {"gateway":url,"gateway_key":key,"model":model,"topic":"Show binary place values","format":"square","duration":14}
+    def test_base_urls_and_endpoints(self):
+        with server(self.KEY) as (http,url):
+            root=url.removesuffix("/v1")
+            choices=[root,root+"/",root.removeprefix("http://"),url,url+"/",url+"/models",url+"/chat/completions/"]
+            with patch.dict(os.environ,{"VIDEO_LLM_KEY":"old-env-key","HTTP_PROXY":"http://127.0.0.1:1","NO_PROXY":""}):
+                for supplied in choices:
+                    before=len(http.requests)
+                    self.assertTrue(studio.discover_models(self.data(supplied,key=self.KEY))["selected_available"])
+                    self.assertEqual(len(http.requests),before,"Catalogue must not generate")
+                    self.assertTrue(studio.check_model(self.data(supplied,key=self.KEY))["ok"])
+            self.assertTrue(all(h[2]=="Bearer "+self.KEY for h in http.headers_seen))
+        self.assertEqual(gateway.normalize_url("http://[::1]:31415/v1/chat/completions","/models"),"http://[::1]:31415/v1/models")
+        self.assertEqual(gateway.normalize_url("http://localhost:31415/chat/completions","/models"),"http://localhost:31415/models")
+        self.assertEqual(gateway.normalize_url("http://localhost:31415/api/openai","/models"),"http://localhost:31415/api/openai/models")
+    def test_fallback_key_and_explicit_override(self):
+        with server(self.KEY) as (http,url),patch.dict(os.environ,{"VIDEO_LLM_KEY":self.KEY}):
+            self.assertTrue(studio.discover_models(self.data(url,key=""))["selected_available"])
+            self.assertTrue(studio.check_model(self.data(url))["ok"])
+            with self.assertRaisesRegex(gateway.GatewayError,"authorization") as e:
+                studio.discover_models(self.data(url,key="wrong-dummy-credential"))
+            self.assertNotIn("wrong-dummy-credential",str(e.exception))
+            self.assertEqual(http.headers_seen[-1][2],"Bearer wrong-dummy-credential")
+    def test_auth_quota_malformed_http_and_redirect(self):
+        with server(self.KEY) as (http,url):
+            for model,reason in [("fixture-auth","authorization"),("fixture-quota","rate-limited"),("fixture-invalid-http","invalid HTTP/JSON"),("fixture-redirect","redirected")]:
+                before=len(http.headers_seen)
+                with self.assertRaisesRegex(gateway.GatewayError,reason) as e:
+                    studio.plan(self.data(url,model,self.KEY))
+                self.assertNotIn(self.KEY,str(e.exception));self.assertNotIn("private body",str(e.exception))
+                self.assertEqual(len(http.headers_seen),before+1)
+            before=len(http.headers_seen)
+            with self.assertRaisesRegex(gateway.GatewayError,"valid gateway API key"):
+                studio.discover_models(self.data(url,key="a\r\nAuthorization: bad"))
+            self.assertEqual(len(http.headers_seen),before)
+    def test_echo_and_no_key_in_llm_payload(self):
+        with server(self.KEY) as (http,url):
+            with self.assertRaisesRegex(gateway.GatewayError,"credential in content") as e:
+                studio.plan(self.data(url,"fixture-echo",self.KEY))
+            self.assertNotIn(self.KEY,str(e.exception))
+            data=self.data(url,key=self.KEY);data["topic"]=self.KEY
+            with self.assertRaisesRegex(gateway.GatewayError,"credential in content"):
+                studio.plan(data)
+            self.assertNotIn(self.KEY,str(http.requests))

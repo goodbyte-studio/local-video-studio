@@ -113,16 +113,10 @@ def list_projects():
     return sorted(out,key=lambda x:x.get("updated",0),reverse=True)
 
 def gateway_url(data,suffix):
-    base=data.get("gateway","http://127.0.0.1:4000/v1")
-    if not isinstance(base,str):raise ValueError("Enter a local gateway base URL")
-    base=base.strip()
-    if base.rstrip("/").endswith(("/chat/completions","/models")):
-        raise ValueError("Enter the API base URL, not the /chat/completions or /models endpoint")
-    try:
-        u=urlsplit(base)
-        if u.port is not None and not 1<=u.port<=65535:raise ValueError()
-    except ValueError:raise ValueError("Enter a valid local gateway URL and port") from None
-    return local_url(base,suffix)
+    return gateway.normalize_url(data.get("gateway","http://127.0.0.1:4000/v1"),suffix)
+
+def gateway_key(data):
+    return gateway.bearer_key(data.get("gateway_key"),os.environ.get("VIDEO_LLM_KEY"))
 
 def gateway_model(data):
     model=data.get("model","")
@@ -131,14 +125,14 @@ def gateway_model(data):
     return model.strip()
 
 def discover_models(data):
-    answer=gateway.request(json_request,gateway_url(data,"/models"),None,os.environ.get("VIDEO_LLM_KEY"),timeout=15)
+    answer=gateway.request(json_request,gateway_url(data,"/models"),None,gateway_key(data),timeout=15)
     models=gateway.model_ids(answer)
     return {"models":models,"selected_available":str(data.get("model","")).strip() in models}
 
 def check_model(data):
     model=gateway_model(data)
     payload={"model":model,"messages":[{"role":"user","content":"Return exactly one JSON object: {\"ok\":true}. No other text."}],"temperature":0,"max_tokens":32}
-    answer=gateway.request(json_request,gateway_url(data,"/chat/completions"),payload,os.environ.get("VIDEO_LLM_KEY"),timeout=30)
+    answer=gateway.request(json_request,gateway_url(data,"/chat/completions"),payload,gateway_key(data),timeout=30)
     try:gateway.parse_object(answer,"connection")
     except gateway.ResponseError:raise gateway.GatewayError("The model responded, but did not return the required JSON. Choose a chat model with reliable structured output.") from None
     return {"ok":True,"model":model}
@@ -147,10 +141,13 @@ def llm_json(data,role,context):
     instructions=(ROOT/"prompts"/(role+".md")).read_text(encoding="utf-8")
     payload={"model":gateway_model(data),"messages":[{"role":"system","content":instructions},{"role":"user","content":json.dumps(context,ensure_ascii=False)}],"temperature":0.6}
     root=gateway_url(data,"/chat/completions")
-    token=os.environ.get("VIDEO_LLM_KEY")
+    token=gateway_key(data)
     for attempt in range(2):
         answer=gateway.request(json_request,root,payload,token)
-        try:return gateway.parse_object(answer,role)
+        try:
+            obj=gateway.parse_object(answer,role)
+            gateway.guard_secret(obj,token)
+            return obj
         except gateway.ResponseError:
             if attempt:raise gateway.GatewayError(f"{role.title()} returned invalid or incomplete JSON twice. Try a model with stronger structured output or a shorter brief.") from None
             # One bounded retry. Reuse original instructions, not the untrusted malformed response.
@@ -598,17 +595,19 @@ def generate_video(job,data):
             sources+="\n"+json.dumps(evidence,ensure_ascii=False)
         JOBS[job]["status"]="Writing storyboard"
         story=crew_plan(dict(data,sources=sources),lambda status:JOBS[job].update(status=status)) if data.get("production_team") else plan(dict(data,sources=sources))
+        data.pop("gateway_key",None)
         project=save_project({"story":story,"sources":sources,"topic":data.get("topic",""),"query":data.get("query","")})
         JOBS[job]["project_id"]=project["id"]
         render(job,story,[],None,data.get("speech"),bool(data.get("burn")),project["id"])
     except Exception as ex:
         JOBS[job].update(status="error",error=str(ex)[:300])
+    finally:data.pop("gateway_key",None)
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
     def reply(self,obj,code=200):
         raw=json.dumps(obj).encode()
-        self.send_response(code);self.send_header("Content-Type","application/json");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw)
+        self.send_response(code);self.send_header("Content-Type","application/json");self.send_header("Cache-Control","no-store");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw)
     def local_host(self):
         return self.headers.get("Host") in (f"127.0.0.1:{PORT}",f"localhost:{PORT}")
     def do_GET(self):
