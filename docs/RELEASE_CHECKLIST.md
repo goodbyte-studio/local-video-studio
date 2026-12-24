@@ -9,3 +9,5 @@
 - [ ] Document license, media rights, installation and limitations, report any known issues. No false impression of a production-ready release while these remain pending.
 
 Current benchmark: example GPS story is an actual local illustrated 36-second render with researched narration text and burned-in estimated captions. This is a silent benchmark, not yet voice-aligned.
+
+Pass 5: gateway discovery, model probe, bounded structured response repair and sanitized error handling pass local deterministic integration tests. Actual user gateway/model and clean Windows launch are still unchecked.

@@ -1,0 +1,522 @@
+{
+  "title": "Three switches can count to five",
+  "description": "Original arithmetic example (4 + 1 = 5), built to verify deterministic local-gateway orchestration. No external footage.",
+  "format": "square",
+  "bookends": true,
+  "artwork": {
+    "backdrop": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1,
+          "fill": "#142635"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.7,
+          "y": -0.3,
+          "w": 0.65,
+          "h": 1.4,
+          "fill": "#182f3f"
+        }
+      ]
+    },
+    "off": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.04,
+          "y": 0.06,
+          "w": 0.92,
+          "h": 0.88,
+          "fill": "#254453",
+          "stroke": "#577687",
+          "stroke_width": 0.007,
+          "radius": 0.05
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.32,
+          "y": 0.15,
+          "w": 0.36,
+          "h": 0.36,
+          "fill": "#516776"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.69,
+          "text": "0",
+          "fill": "#e5eeeb",
+          "font_size": 0.18
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.86,
+          "text": "OFF",
+          "fill": "#819caa",
+          "font_size": 0.055
+        }
+      ]
+    },
+    "on": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.04,
+          "y": 0.06,
+          "w": 0.92,
+          "h": 0.88,
+          "fill": "#254453",
+          "stroke": "#577687",
+          "stroke_width": 0.007,
+          "radius": 0.05
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.32,
+          "y": 0.15,
+          "w": 0.36,
+          "h": 0.36,
+          "fill": "#9edabf"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.69,
+          "text": "1",
+          "fill": "#9edabf",
+          "font_size": 0.18
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.86,
+          "text": "ON",
+          "fill": "#9edabf",
+          "font_size": 0.055
+        }
+      ]
+    },
+    "four": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "4",
+          "fill": "#f2c96d",
+          "font_size": 0.16
+        }
+      ]
+    },
+    "two": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "2",
+          "fill": "#f2c96d",
+          "font_size": 0.16
+        }
+      ]
+    },
+    "one": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "1",
+          "fill": "#f2c96d",
+          "font_size": 0.16
+        }
+      ]
+    },
+    "sum-zero": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.02,
+          "y": 0.33,
+          "w": 0.96,
+          "h": 0.34,
+          "fill": "#293f4a",
+          "stroke": "none",
+          "stroke_width": 0.007,
+          "radius": 0.05
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.4,
+          "text": "ACTIVE VALUE",
+          "fill": "#819caa",
+          "font_size": 0.055
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.55,
+          "text": "0",
+          "fill": "#f2c96d",
+          "font_size": 0.105
+        }
+      ]
+    },
+    "sum-four": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.02,
+          "y": 0.33,
+          "w": 0.96,
+          "h": 0.34,
+          "fill": "#293f4a",
+          "stroke": "none",
+          "stroke_width": 0.007,
+          "radius": 0.05
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.4,
+          "text": "ACTIVE VALUE",
+          "fill": "#819caa",
+          "font_size": 0.055
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.55,
+          "text": "4",
+          "fill": "#f2c96d",
+          "font_size": 0.105
+        }
+      ]
+    },
+    "sum-five": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.02,
+          "y": 0.31,
+          "w": 0.96,
+          "h": 0.38,
+          "fill": "#293f4a",
+          "stroke": "none",
+          "stroke_width": 0.007,
+          "radius": 0.05
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.39,
+          "text": "4 + 1 = 5",
+          "fill": "#e5eeeb",
+          "font_size": 0.052
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.53,
+          "text": "101",
+          "fill": "#f2c96d",
+          "font_size": 0.105
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.64,
+          "text": "BINARY",
+          "fill": "#819caa",
+          "font_size": 0.043
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "headline": "How can three switches show five?",
+      "narration": "How can three switches show the number five?",
+      "duration": 4,
+      "arc_role": "hook",
+      "layout": "world",
+      "shot_type": "b-roll",
+      "presenter": false,
+      "world": {
+        "background": "#142635",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "backdrop",
+            "x": 0.5,
+            "y": 0.5,
+            "size": 1
+          },
+          {
+            "ref": "four",
+            "x": 0.22,
+            "y": 0.3,
+            "size": 0.35
+          },
+          {
+            "ref": "off",
+            "x": 0.22,
+            "y": 0.46,
+            "size": 0.255
+          },
+          {
+            "ref": "two",
+            "x": 0.5,
+            "y": 0.3,
+            "size": 0.35
+          },
+          {
+            "ref": "off",
+            "x": 0.5,
+            "y": 0.46,
+            "size": 0.255
+          },
+          {
+            "ref": "one",
+            "x": 0.78,
+            "y": 0.3,
+            "size": 0.35
+          },
+          {
+            "ref": "off",
+            "x": 0.78,
+            "y": 0.46,
+            "size": 0.255
+          },
+          {
+            "ref": "sum-zero",
+            "x": 0.5,
+            "y": 0.72,
+            "size": 0.73
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep binary place values fixed; flip only the matching digit and update the active total."
+      }
+    },
+    {
+      "headline": "Four, two, one",
+      "narration": "The places are worth four, two and one. Turn on the four.",
+      "duration": 5,
+      "arc_role": "build",
+      "layout": "world",
+      "shot_type": "b-roll",
+      "presenter": false,
+      "world": {
+        "background": "#142635",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "backdrop",
+            "x": 0.5,
+            "y": 0.5,
+            "size": 1
+          },
+          {
+            "ref": "four",
+            "x": 0.22,
+            "y": 0.3,
+            "size": 0.35
+          },
+          {
+            "ref": "off",
+            "x": 0.22,
+            "y": 0.46,
+            "size": 0.255
+          },
+          {
+            "ref": "on",
+            "x": 0.22,
+            "y": 0.46,
+            "size": 0.255,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 3.3,
+                "opacity": 0
+              },
+              {
+                "t": 3.55,
+                "opacity": 1
+              }
+            ]
+          },
+          {
+            "ref": "two",
+            "x": 0.5,
+            "y": 0.3,
+            "size": 0.35
+          },
+          {
+            "ref": "off",
+            "x": 0.5,
+            "y": 0.46,
+            "size": 0.255
+          },
+          {
+            "ref": "one",
+            "x": 0.78,
+            "y": 0.3,
+            "size": 0.35
+          },
+          {
+            "ref": "off",
+            "x": 0.78,
+            "y": 0.46,
+            "size": 0.255
+          },
+          {
+            "ref": "sum-zero",
+            "x": 0.5,
+            "y": 0.72,
+            "size": 0.73,
+            "end": 3.55
+          },
+          {
+            "ref": "sum-four",
+            "x": 0.5,
+            "y": 0.72,
+            "size": 0.73,
+            "start": 3.55
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep binary place values fixed; flip only the matching digit and update the active total."
+      }
+    },
+    {
+      "headline": "Turn on the one",
+      "narration": "Now turn on the one. Four plus one is five. One zero one.",
+      "duration": 5,
+      "arc_role": "closing",
+      "layout": "world",
+      "shot_type": "b-roll",
+      "presenter": false,
+      "world": {
+        "background": "#142635",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "backdrop",
+            "x": 0.5,
+            "y": 0.5,
+            "size": 1
+          },
+          {
+            "ref": "four",
+            "x": 0.22,
+            "y": 0.3,
+            "size": 0.35
+          },
+          {
+            "ref": "off",
+            "x": 0.22,
+            "y": 0.46,
+            "size": 0.255
+          },
+          {
+            "ref": "on",
+            "x": 0.22,
+            "y": 0.46,
+            "size": 0.255,
+            "opacity": 1,
+            "keyframes": []
+          },
+          {
+            "ref": "two",
+            "x": 0.5,
+            "y": 0.3,
+            "size": 0.35
+          },
+          {
+            "ref": "off",
+            "x": 0.5,
+            "y": 0.46,
+            "size": 0.255
+          },
+          {
+            "ref": "one",
+            "x": 0.78,
+            "y": 0.3,
+            "size": 0.35
+          },
+          {
+            "ref": "off",
+            "x": 0.78,
+            "y": 0.46,
+            "size": 0.255
+          },
+          {
+            "ref": "on",
+            "x": 0.78,
+            "y": 0.46,
+            "size": 0.255,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 1.15,
+                "opacity": 0
+              },
+              {
+                "t": 1.4,
+                "opacity": 1
+              }
+            ]
+          },
+          {
+            "ref": "sum-four",
+            "x": 0.5,
+            "y": 0.72,
+            "size": 0.73,
+            "end": 1.4
+          },
+          {
+            "ref": "sum-five",
+            "x": 0.5,
+            "y": 0.72,
+            "size": 0.73,
+            "start": 1.4
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep binary place values fixed; flip only the matching digit and update the active total."
+      }
+    }
+  ]
+}
