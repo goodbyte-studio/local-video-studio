@@ -13,7 +13,7 @@ import world
 import audio_edit
 import media_store
 import publishing
-from captioning import estimated_spans, validate_manual, scene_spans, kinetic_ass
+from captioning import estimated_spans, validate_manual, scene_spans, kinetic_ass, kinetic_events, validate_word_cues, word_phrase_spans, model_word_events
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
@@ -350,6 +350,37 @@ def request_narration(config, text, destination):
     destination.write_bytes(raw)
     return destination
 
+def request_timed_narration(config,text,destination):
+    model=str(config.get("model","")).strip();voice=str(config.get("voice","")).strip()
+    if not model or not voice:raise ValueError("Speech model and voice are required")
+    url=local_url(str(config.get("url","")),"/audio/speech_timed")
+    payload={"model":model,"voice":voice,"input":text,"response_format":"wav"}
+    headers={"Content-Type":"application/json","Accept":"application/json"}
+    token=os.environ.get("VIDEO_SPEECH_KEY")
+    if token:headers["Authorization"]="Bearer "+token
+    with build_opener(ProxyHandler({}),NoRedirect()).open(Request(url,data=json.dumps(payload).encode(),headers=headers),timeout=180) as response:
+        raw=response.read(36*1024*1024+1)
+    if len(raw)>36*1024*1024:raise ValueError("Timed speech response exceeds limit")
+    response=json.loads(raw); wav=base64.b64decode(response["audio"],validate=True)
+    if len(wav)>25*1024*1024 or wav[:4] not in (b"RIFF",b"RF64") or wav[8:12]!=b"WAVE":raise ValueError("Invalid timed WAV")
+    destination.write_bytes(wav)
+    words=validate_word_cues(response.get("words"),text)
+    if words and words[-1]["end"]>duration(destination)+.01:raise ValueError("Word times exceed generated clip")
+    return destination,words
+
+def retime_scene(scene,seconds):
+    ratio=seconds/scene["duration"]
+    def scale(entry,keys):
+        for key in keys:
+            if key in entry:entry[key]=round(entry[key]*ratio,6)
+    for cue in scene.get("objects",[]):scale(cue,("start","end","transition"))
+    for item in (scene.get("world") or {}).get("items",[]):
+        scale(item,("start","end"))
+        for key in item.get("keyframes",[]):scale(key,("t",))
+    for key in (scene.get("world") or {}).get("camera",[]):scale(key,("t",))
+    for cue in scene.get("captions",[]):scale(cue,("start","end"))
+    scale(scene,("effect_at",));scene["duration"]=seconds
+
 def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment,artwork=None):
     prop=illustration.prop_art(illustration.infer_prop(scene),image)
     fps=24
@@ -449,7 +480,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
         project=media_project(project_id);saved_media=media_store.read(project)
         manifest={"creator_attested":audio_authorized is True,"rights_notes":obj.get("audio_rights",""),"tracks":[],"caption_timing":[]}
         media_manifest={"selected_inputs":[]}
-        segments=[]; caption=[]; timed_spans=[]; elapsed=0
+        segments=[]; caption=[]; timed_spans=[]; all_kinetic=[]; elapsed=0
         opening_offset=0.3 if obj.get("bookends",True) else 0
         for i,scene in enumerate(obj["scenes"]):
             JOBS[job]["status"]=f"Rendering scene {i+1}/{len(obj['scenes'])}"
@@ -462,19 +493,30 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
                     record=audio_record(role,i,src[role],path)
                     media_manifest["selected_inputs"].append(record)
                     if role!="image":manifest["tracks"].append(record)
+            words=[]
             if not voice and speech and scene["narration"].strip():
                 JOBS[job]["status"]=f"Requesting narration for scene {i+1}"
-                voice=request_narration(speech,scene["narration"],folder/f"generated_voice{i}.wav")
+                if speech.get("timed") is True:
+                    voice,words=request_timed_narration(speech,scene["narration"],folder/f"generated_voice{i}.wav")
+                    scene["captions"]=[];scene.pop("word_cues",None)
+                else:voice=request_narration(speech,scene["narration"],folder/f"generated_voice{i}.wav")
                 record=audio_record("voice",i,{"name":voice.name},voice)
-                record["origin"]="operator-configured speech service";manifest["tracks"].append(record)
+                record.update(origin="operator-configured speech service",model=str(speech.get("model",""))[:100],voice=str(speech.get("voice",""))[:100]);manifest["tracks"].append(record)
+                if speech.get("voice_first") is True:
+                    actual=duration(voice)
+                    if 0<actual<=59:retime_scene(scene,max(2,round(actual+.45,3)))
             seconds=scene["duration"]
             voice_seconds=duration(voice) if voice else None
             if voice_seconds is not None:
                 if not 0<voice_seconds<=180:raise ValueError("Narration must be a playable clip of up to three minutes")
                 seconds=max(seconds,voice_seconds)
             if seconds>180: raise ValueError("Scene exceeds three minutes")
-            spans,timing_mode=scene_spans(scene,seconds,voice_seconds,30 if fmt=="short" else 38)
-            manifest["caption_timing"].append({"scene":i,"mode":timing_mode,"voice_seconds":voice_seconds,"scene_seconds":seconds,"word_highlights":"estimated within phrase" if burn and obj["caption_style"]=="kinetic" else "off"})
+            if words:
+                spans=word_phrase_spans(words,seconds,30 if fmt=="short" else 38)
+                scene["captions"]=[{"start":a,"end":b,"text":t} for a,b,t in spans];scene["word_cues"]=words
+                timing_mode="model-predicted word durations"
+            else:spans,timing_mode=scene_spans(scene,seconds,voice_seconds,30 if fmt=="short" else 38)
+            manifest["caption_timing"].append({"scene":i,"mode":timing_mode,"voice_seconds":voice_seconds,"scene_seconds":seconds,"word_highlights":("model-predicted" if words else "estimated within phrase") if burn and obj["caption_style"]=="kinetic" else "off"})
             segment=folder/f"scene{i}.mp4"
             if scene.get("layout") in ("illustrated","world"):
                 render_illustrated(scene,i,len(obj["scenes"]),w,h,seconds,image,voice,segment,obj.get("artwork"))
@@ -499,6 +541,8 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
                 run(["ffmpeg","-y","-v","error","-i",str(segment),"-i",str(effect),"-filter_complex",f"[1:a]adelay={delay}:all=1,volume={gain}[sfx];[0:a][sfx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]","-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-t",str(seconds),str(mixed)])
                 mixed.replace(segment)
             segments.append(segment)
+            local_kinetic=model_word_events(words,seconds) if words else kinetic_events(spans)
+            all_kinetic.extend((a+opening_offset+elapsed,b+opening_offset+elapsed,t) for a,b,t in local_kinetic)
             for start,end,phrase in spans:
                 start+=opening_offset+elapsed;end+=opening_offset+elapsed
                 timed_spans.append((start,end,phrase))
@@ -522,7 +566,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
         if burn and caption:
             burned=folder/"burned.mp4"
             if obj["caption_style"]=="kinetic":
-                (folder/"kinetic.ass").write_text(kinetic_ass(timed_spans,w,h),encoding="utf-8")
+                (folder/"kinetic.ass").write_text(kinetic_ass(timed_spans,w,h,events=all_kinetic),encoding="utf-8")
                 vf="ass=kinetic.ass"
             else:
                 vf=f"subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize={9.5 if fmt=='short' else 15 if fmt=='wide' else 13},Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30202A35,PrimaryColour=&H00FFFFFF,MarginV=14,MarginL=10,MarginR=10'"
