@@ -10,3 +10,8 @@ Use AGENTS.md, CODE_MAP.md and PROJECT_STATE.md for durable context. Read the re
 - Anthropic frontend-design: https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design (Apache-2.0, inspected standalone text and license; installed project-scoped in development).
 - Original project-local production-director and cinematography skills: focus on story purpose, scene continuity, camera framing and actual rendered quality. No scripts or external permissions. Runtime director/cinematographer prompts remain embedded under prompts/; see PRODUCTION_DIRECTION.md.
 The two original skill templates are also in skills/production-director and skills/cinematography for reproducible setup. Copy them into your agent's project skill directory if desired. Third-party skills are not redistributed.
+
+- Watch-video: https://github.com/Terminusapp-ai/watch-video at commit 806345f976dd6ef80732fcbbfc5f8bb5c4ceaacc (MIT). Reviewed standalone frame extraction helper and installed project-scoped. No network/audio-transcription step. For locally authorized exported files, sample the timeline, then inspect denser sequences around reveals/cuts. Use fixed numeric flags and a fresh output directory; never accept untrusted filter expressions. Frame sampling is not full audiovisual playback; explicitly note unsampled motion or unaudited audio. No need to bundle the external skill.
+
+Local patch: use portable mktemp templates for Linux/macOS; the temporary input does not need an extension.
+A portable original review workflow is tracked in skills/video-review; compare real frames and narration, then rerender and verify. It complements the reviewed local Watch-video installation rather than claiming continuous audio/video perception.
