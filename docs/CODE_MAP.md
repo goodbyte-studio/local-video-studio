@@ -18,3 +18,4 @@
 - world.partial_polyline and motion.transform_art: length-proportional path prefix, bounded per-item last-transform cache; existing static artwork and moving camera remain independent.
 - examples/build_flight_routes.py: reproducible numerical great-circle/constant-bearing geometry and original schematic map/globe that generates examples/flight-routes.json.
 - GET /examples/flight-routes and /examples/gps-directed-world-complete: allowlisted source-linked examples.
+- Shared vector definitions live in storyboard.artwork, validated by world.validate_artwork and resolved by PreparedWorld only at render time. world.composition_box preserves explicit authored aspect when target aspect differs. The editor retains and previews the registry with the scene. Flight routes source builder generates both wide and intentionally reflowed portrait examples.

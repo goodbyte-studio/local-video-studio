@@ -2,7 +2,7 @@
 Numerical routes use spherical great-circle and rhumb-line approximations.
 Run from any directory: python examples/build_flight_routes.py
 """
-import copy,json,math
+import copy,json,math,hashlib,re
 from pathlib import Path
 
 LA=(34.0522,-118.2437)
@@ -150,6 +150,51 @@ story={"title":"Why flight paths curve on maps","description":"Original code-nat
  shot("The flat map changes the shape","On a Mercator map, the great circle looks curved. A straight line here follows a constant bearing instead.",9,"payoff",[map_base,gold_route,trace(straight,4.6,7.7),map_markers,panel("ROUTES",[("Great circle",GOLD),("Constant bearing",GREY)],"Same endpoints")],MERCATOR,"Compare two different surface routes on the same projection, tracing the constant-bearing line."),
  shot("A curve is not always a detour","In this example the curved route is shorter. A curve on a map is not necessarily a detour.",6,"closing",[map_base,gold_route,straight,map_markers,distance_panel()],MERCATOR,"Preserve comparison and resolve with computed approximate distances; not a real flight plan.")
 ]}
+def shared(story_):
+    """Keep each unique drawing once, with stable references across scenes."""
+    out=copy.deepcopy(story_);art={};seen={}
+    for scene in out["scenes"]:
+        scene["world"]["frame_format"]=out["format"]
+        for i,original in enumerate(scene["world"]["items"]):
+            item=copy.deepcopy(original);scene["world"]["items"][i]=item
+            shapes=item.pop("shapes")
+            definition={"asset":item["asset"],"shapes":shapes}
+            digest=hashlib.sha256(json.dumps(definition,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+            if digest not in seen:
+                name=(re.sub(r"[^a-z0-9]+","-",item["name"].lower()).strip("-")[:42]+"-"+digest[:10])
+                art[name]=definition;seen[digest]=name
+            item["ref"]=seen[digest]
+    out["artwork"]=art
+    return out
+
+def portrait(story_):
+    """Intentional vertical hierarchy; preserve exact map, routes and label geometry."""
+    out=copy.deepcopy(story_);out["format"]="short"
+    out["description"] += " Portrait reframe with the same original geographic drawings."
+    for i,s in enumerate(out["scenes"]):
+        items=s["world"]["items"]
+        for item in items[1:-1]:
+            item["x"]=.5;item["y"]=.36 if i==1 else .37
+            item["size"]=.82 if i==1 else 1.04
+        panel=items[-1]
+        names=[("MAP VIEW","Mercator projection","Hand-drawn schematic"),
+               ("ON THE SPHERE","Great circle","The shortest surface route"),
+               ("SAME ENDPOINTS","Great circle","Constant bearing"),
+               ("DISTANCE",f"{round(DIST/100)*100:,} km",f"{round(RHUMB/100)*100:,} km")]
+        title,top,bottom=names[i]
+        shapes=[rect(.035,.28,.93,.44,"#253f50"),label(.5,.35,title,GOLD,.045)]
+        if i==3:
+            shapes+= [label(.28,.44,"Great circle",PALE,.035),label(.72,.44,"Constant bearing",PALE,.035),
+                       label(.28,.53,top,GOLD,.072),label(.72,.53,bottom,GREY,.072),label(.5,.66,"Approximate spherical model",PALE,.035)]
+        elif i==2:
+            shapes += [line([[.12,.46],[.23,.46]],GOLD,.012),label(.60,.46,top,GOLD,.06),
+                       line([[.12,.6],[.23,.6]],GREY,.012),label(.60,.6,bottom,GREY,.055)]
+        else:
+            shapes += [label(.5,.49,top,PALE,.072),label(.5,.63,bottom,GREY,.043)]
+        items[-1]=layer("Portrait editorial panel",shapes,x=.5,y=.67,size=.94)
+    return out
+
 if __name__=="__main__":
-    Path(__file__).with_name("flight-routes.json").write_text(json.dumps(story,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    for name,project in [("flight-routes",shared(story)),("flight-routes-portrait",shared(portrait(story)))]:
+        Path(__file__).with_name(name+".json").write_text(json.dumps(project,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Great circle {DIST:.0f} km; constant bearing {RHUMB:.0f} km")

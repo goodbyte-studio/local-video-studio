@@ -8,6 +8,8 @@ import motion
 COLORS=re.compile(r"^#[0-9a-fA-F]{6}$")
 KINDS=("ellipse","rect","roundrect","line","path","polygon","arc","text")
 DEFAULT_BG="#132b3c"
+ASPECTS={"wide":(16,9),"short":(9,16),"square":(1,1)}
+ART_ID=re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
 
 def color(value,default):
     if value is None or value=="none":return None
@@ -65,18 +67,38 @@ def at(points,t):
             return {k:a[k]+(b[k]-a[k])*f for k in a if k!="t"}
     return points[0]
 
-def validate(raw,duration):
+def validate_artwork(raw):
+    """A bounded project-wide registry of reusable, data-only vector/canvas shapes."""
+    if raw is None:return {}
+    if not isinstance(raw,dict) or len(raw)>64:raise ValueError("Artwork must be an object with at most 64 definitions")
+    result={}
+    for name,definition in raw.items():
+        if not isinstance(name,str) or not ART_ID.fullmatch(name):raise ValueError("Invalid artwork ID")
+        if not isinstance(definition,dict) or definition.get("asset") not in ("vector","canvas"):raise ValueError("Artwork definitions must use vector or canvas assets")
+        shapes=clean_shapes(definition.get("shapes"))
+        if not shapes:raise ValueError("Artwork "+name+" needs valid shapes")
+        result[name]={"asset":definition["asset"],"shapes":shapes}
+    return result
+
+def validate(raw,duration,artwork=None):
     if not isinstance(raw,dict):return None
     items=[]
     for obj in bounded_list(raw.get("items"),16):
         if not isinstance(obj,dict):continue
         asset=obj.get("asset")
+        ref=obj.get("ref")
+        if ref is not None:
+            if obj.get("shapes"):raise ValueError("Use inline shapes or an artwork reference, not both")
+            if not isinstance(ref,str) or ref not in (artwork or {}):raise ValueError("Unknown artwork reference: "+str(ref)[:64])
+            definition=artwork[ref]
+            if asset is not None and asset!=definition["asset"]:raise ValueError("Artwork reference type mismatch: "+ref)
+            asset=definition["asset"]
         if not isinstance(asset,str) or asset not in illustration.PROPS+("presenter","vector","canvas") or asset in ("auto","none","custom"):continue
-        shapes=clean_shapes(obj.get("shapes")) if asset in ("vector","canvas") else []
-        if asset in ("vector","canvas") and not shapes:continue
+        shapes=[] if ref else clean_shapes(obj.get("shapes")) if asset in ("vector","canvas") else []
+        if asset in ("vector","canvas") and not shapes and not ref:continue
         if asset=="canvas":
             if items:continue
-            items.append({"name":str(obj.get("name","canvas"))[:60],"asset":"canvas","shapes":shapes,"start":0,"end":duration,
+            items.append({"name":str(obj.get("name","canvas"))[:60],"asset":"canvas","shapes":shapes,**({"ref":ref} if ref else {}),"start":0,"end":duration,
                           **{"x":.5,"y":.5,"size":1,"angle":0,"opacity":1,"reveal":1},
                           "keyframes":[{"t":0,"x":.5,"y":.5,"size":1,"angle":0,"opacity":1,"reveal":1}]})
             continue
@@ -85,10 +107,22 @@ def validate(raw,duration):
         times=track(obj.get("keyframes"),defaults,{"x":(-.3,1.3),"y":(-.3,1.3),"size":(.02,1.6),"opacity":(0,1),"angle":(-720,720),"reveal":(0,1)},duration)
         start=num(obj.get("start"),0,0,duration);end=num(obj.get("end"),duration,0,duration)
         if end<=start:continue
-        items.append({"name":str(obj.get("name",asset))[:60],"asset":asset,"shapes":shapes,"start":start,"end":end,**defaults,"keyframes":times})
+        items.append({"name":str(obj.get("name",asset))[:60],"asset":asset,"shapes":shapes,**({"ref":ref} if ref else {}),"start":start,"end":end,**defaults,"keyframes":times})
     if not items:return None
     camera=track(raw.get("camera"),{"x":.5,"y":.5,"zoom":1},{"x":(0,1),"y":(0,1),"zoom":(1,2.4)},duration)
-    return {"background":color(raw.get("background"),DEFAULT_BG) or DEFAULT_BG,"items":items,"camera":camera,"intent":str(raw.get("intent",""))[:300]}
+    return {"background":color(raw.get("background"),DEFAULT_BG) or DEFAULT_BG,"items":items,"camera":camera,"intent":str(raw.get("intent",""))[:300],
+            **({"frame_format":raw["frame_format"]} if isinstance(raw.get("frame_format"),str) and raw["frame_format"] in ASPECTS else {})}
+
+def composition_box(size,frame_format):
+    """Fit a differently authored world; title and subtitles stay on the final screen."""
+    w,h=size
+    if frame_format not in ASPECTS:return (0,0,w,h)
+    aw,ah=ASPECTS[frame_format]
+    if abs(w/h-aw/ah)<.005:return (0,0,w,h)
+    # Deliberately reserve header + subtitle space on cross-format fallback.
+    max_w,max_h=int(w*.94),int(h*.75)
+    factor=min(max_w/aw,max_h/ah);cw,ch=max(1,round(aw*factor)),max(1,round(ah*factor))
+    return ((w-cw)//2,(h-ch)//2,cw,ch)
 
 def partial_polyline(points,progress):
     """Return a length-proportional prefix, with an interpolated final endpoint."""
@@ -131,19 +165,24 @@ def draw_vector(shapes,reveal=1):
     return im
 
 class PreparedWorld:
-    def __init__(self,spec):
+    def __init__(self,spec,artwork=None):
         self.spec=spec
         self.sprites=[]
         self.transforms={} # one most recent transform per item, bounded by validated item count
         self.canvas_cache=None
         for item in spec["items"]:
+            if item.get("ref"):
+                # Keep the saved storyboard compact. Resolve only for rendering.
+                item={**item,"shapes":(artwork or {})[item["ref"]]["shapes"]}
             if item["asset"] in ("vector","canvas"):art=draw_vector(item["shapes"])
             elif item["asset"]=="presenter":art=None
             else:art=illustration.prop_art(item["asset"],None)
             self.sprites.append((item,art,any(s["kind"]=="path" for s in item["shapes"])))
 
     def frame(self,scene,t,seconds,size,talking=False):
-        w,h=size;u=min(w,h)
+        output_size=size
+        left,top,w,h=composition_box(size,self.spec.get("frame_format"))
+        size=(w,h);u=min(w,h)
         im=Image.new("RGBA",size,self.spec["background"])
         # If real voice extends shot length, keep the last planned composition visible.
         original=scene["duration"];t=min(t,max(0,original-.001))
@@ -176,6 +215,10 @@ class PreparedWorld:
             cw,ch=w/z,h/z
             x=motion.clamp(cam["x"]*w-cw/2,0,w-cw);y=motion.clamp(cam["y"]*h-ch/2,0,h-ch)
             im=im.resize(size,Image.Resampling.BICUBIC,box=(x,y,x+cw,y+ch))
+        # Composite fitted authored world into a target-size stage before drawing HUD.
+        if size!=output_size:
+            stage=Image.new("RGBA",output_size,self.spec["background"]);stage.alpha_composite(im,(left,top));im=stage
+        w,h=output_size;u=min(w,h)
         # Text and captions belong to a stable screen-space HUD, never the moving camera.
         d=ImageDraw.Draw(im);pad=int(u*.065);label=str(scene.get("headline","")).strip()
         bg=self.spec["background"]

@@ -163,6 +163,57 @@ class StudioTests(unittest.TestCase):
             for a,b in zip(p,q): self.assertAlmostEqual(a,b,places=5)
         self.assertTrue(8700<distance<8800)
         self.assertTrue(demo.RHUMB>distance)
+    def test_shared_artwork_preserves_pixels_and_rejects_unknown(self):
+        import world,copy
+        shapes=[{"kind":"ellipse","fill":"#ffffff","x":.1,"y":.1,"w":.8,"h":.8}]
+        story={"format":"wide","artwork":{"circle":{"asset":"vector","shapes":shapes}},"scenes":[{"headline":"Shape","layout":"world","duration":4,"world":{"frame_format":"wide","items":[{"ref":"circle","x":.3,"size":.6}]}}]}
+        norm=studio.validate(copy.deepcopy(story));scene=norm["scenes"][0]
+        self.assertEqual(scene["world"]["items"][0]["ref"],"circle")
+        self.assertEqual(scene["world"]["items"][0]["shapes"],[])
+        self.assertEqual(studio.validate(copy.deepcopy(norm)),norm)
+        inline=copy.deepcopy(story);inline["scenes"][0]["world"]["items"][0]={"asset":"vector","shapes":shapes,"x":.3,"size":.6}
+        inline=studio.validate(inline);a=world.PreparedWorld(scene["world"],norm["artwork"]).frame(scene,1,4,(1280,720))
+        b=world.PreparedWorld(inline["scenes"][0]["world"]).frame(inline["scenes"][0],1,4,(1280,720))
+        self.assertEqual(a.tobytes(),b.tobytes())
+        altered=copy.deepcopy(norm);altered["artwork"]["circle"]["shapes"][0]["fill"]="#00FF00"
+        altered=studio.validate(altered)
+        self.assertNotEqual(a.tobytes(),world.PreparedWorld(altered["scenes"][0]["world"],altered["artwork"]).frame(scene,1,4,(1280,720)).tobytes())
+        for ref in ("missing","https://bad.invalid",["circle"]):
+            bad=copy.deepcopy(story);bad["scenes"][0]["world"]["items"][0]["ref"]=ref
+            with self.assertRaises(ValueError):studio.validate(bad)
+        with self.assertRaises(ValueError):world.validate_artwork({"bad":{"asset":"script","shapes":shapes}})
+        bad=copy.deepcopy(story);bad["scenes"][0]["world"]["items"][0]["shapes"]=shapes
+        with self.assertRaises(ValueError):studio.validate(bad)
+
+    def test_format_fit_and_project_artwork_roundtrip(self):
+        import world,json,tempfile,copy
+        self.assertEqual(world.composition_box((1280,720),"wide"),(0,0,1280,720))
+        x,y,w,h=world.composition_box((720,1280),"wide")
+        self.assertAlmostEqual(w/h,16/9,delta=.01)
+        self.assertGreater(y,150);self.assertLess(y+h,1130)
+        sample=studio.validate(json.loads((studio.ROOT/"examples/flight-routes-portrait.json").read_text()))
+        scene=sample["scenes"][0];result=studio.scene_preview({"scene":scene,"artwork":sample["artwork"],"format":"short","time":4})
+        self.assertEqual(result["normalized_scene"]["world"]["frame_format"],"short")
+        self.assertEqual(result["normalized_scene"]["world"]["items"][0]["shapes"],[])
+        with tempfile.TemporaryDirectory() as temp, patch.object(studio,"PROJECTS",Path(temp)):
+            saved=studio.save_project({"story":sample,"topic":"test"})
+            again=studio.load_project(saved["id"])["story"]
+            self.assertEqual(again["artwork"],sample["artwork"])
+            self.assertEqual(again["scenes"],sample["scenes"])
+
+    def test_crew_accepts_shared_artwork_without_replacing_writer_asset(self):
+        artwork={"world1":{"asset":"vector","shapes":[{"kind":"rect","fill":"#123456"}]}}
+        results=[{}, {"title":"Story","scenes":[{"headline":"Shot","duration":5}]},
+                 {"artwork":artwork,"shots":[{"index":0,"layout":"world","world":{"items":[{"ref":"world1"}]}}]},{}]
+        with patch.object(studio,"llm_json",side_effect=results):
+            output=studio.crew_plan({"topic":"Test","format":"wide"})
+        self.assertEqual(output["scenes"][0]["world"]["items"][0]["ref"],"world1")
+        self.assertIn("world1",output["artwork"])
+        conflicting=[{}, {"title":"Story","artwork":artwork,"scenes":[{"headline":"Shot","duration":5}]},
+                     {"artwork":{"world1":{"asset":"vector","shapes":[{"kind":"ellipse","fill":"#123456"}]}}}]
+        with patch.object(studio,"llm_json",side_effect=conflicting):
+            with self.assertRaisesRegex(ValueError,"changed shared artwork"):studio.crew_plan({"topic":"Test","format":"wide"})
+
     def test_timestamp(self):
         self.assertEqual(studio.srt_time(61.234),"00:01:01,234")
 if __name__=="__main__": unittest.main()

@@ -120,6 +120,13 @@ def crew_plan(data,update=lambda status:None):
     update("Cinematographer: designing A-roll and B-roll")
     shots=llm_json(data,"cinematographer",{"storyboard":story})
     allowed={"shot_type","presenter","motion","host_enter","host_exit","visual_style","objects","layout","prop","world"}
+    if "artwork" in shots:
+        # Retain writer assets; new cinematography definitions may be added but not silently replace them.
+        additions=world.validate_artwork(shots["artwork"])
+        existing=story.get("artwork",{})
+        for name,value in additions.items():
+            if name in existing and existing[name]!=value:raise ValueError("Cinematographer changed shared artwork: "+name)
+        story["artwork"]={**existing,**additions}
     for item in shots.get("shots",[]):
         if isinstance(item,dict) and isinstance(item.get("index"),int) and 0<=item["index"]<len(story["scenes"]):
             story["scenes"][item["index"]].update({k:v for k,v in item.items() if k in allowed})
@@ -151,6 +158,7 @@ def validate(obj):
     obj["bookends"]=obj.get("bookends") is not False
     obj["audio_rights"]=str(obj.get("audio_rights") or "")[:4000]
     obj["bed_gain"]=motion.number(obj.get("bed_gain"),.12,0,.35)
+    obj["artwork"]=world.validate_artwork(obj.get("artwork"))
     count=len(obj["scenes"])
     for i,scene in enumerate(obj["scenes"]):
         if not isinstance(scene,dict): raise ValueError("Invalid scene")
@@ -169,7 +177,7 @@ def validate(obj):
         scene["visual_style"]=scene.get("visual_style") if scene.get("visual_style") in ("editorial","technical","playful") else "editorial"
         raw_cues=scene.get("objects",[])
         scene["objects"]=[c for c in (motion.validate_cue(x,scene["duration"],illustration.PROPS) for x in raw_cues[:8]) if c] if isinstance(raw_cues,list) else []
-        scene["world"]=world.validate(scene.get("world"),scene["duration"])
+        scene["world"]=world.validate(scene.get("world"),scene["duration"],obj["artwork"])
         if scene["layout"]=="world" and scene["world"] is None:scene["layout"]="illustrated"
         scene["host_enter"]=scene.get("host_enter") if scene.get("host_enter") in motion.ENTRANCES else "rise"
         scene["host_exit"]=scene.get("host_exit") if scene.get("host_exit") in motion.EXITS else "cut"
@@ -257,10 +265,10 @@ def request_narration(config, text, destination):
     destination.write_bytes(raw)
     return destination
 
-def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment):
+def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment,artwork=None):
     prop=illustration.prop_art(illustration.infer_prop(scene),image)
     fps=24
-    prepared=world.PreparedWorld(scene["world"]) if scene.get("layout")=="world" and scene.get("world") else None
+    prepared=world.PreparedWorld(scene["world"],artwork) if scene.get("layout")=="world" and scene.get("world") else None
     objects=[]
     for cue in scene.get("objects",[]):
         c=dict(cue)
@@ -284,13 +292,13 @@ def render_illustrated(scene,index,total,w,h,seconds,image,voice,segment):
             raise
 
 def scene_preview(data):
-    story=validate({"format":data.get("format","short"),"scenes":[data["scene"]]})
+    story=validate({"format":data.get("format","short"),"artwork":data.get("artwork"),"scenes":[data["scene"]]})
     scene=story["scenes"][0];fmt=story["format"];w,h=FORMATS[fmt]
     t=motion.number(data.get("time"),scene["duration"]*.5,0,max(0,scene["duration"]-.001))
     with tempfile.TemporaryDirectory(dir=WORK) as folder:
         image=asset(data.get("image"),Path(folder)/"preview",{".png",".jpg",".jpeg",".webp"})
         if scene["layout"]=="world":
-            preview=world.PreparedWorld(scene["world"]).frame(scene,t,scene["duration"],(w,h))
+            preview=world.PreparedWorld(scene["world"],story["artwork"]).frame(scene,t,scene["duration"],(w,h))
         elif scene["layout"]=="illustrated":
             prop=illustration.prop_art(illustration.infer_prop(scene),image)
             objects=[(cue,illustration.prop_art(illustration.infer_prop(scene) if cue["prop"]=="auto" else cue["prop"],image if cue["prop"]=="custom" else None)) for cue in scene.get("objects",[])]
@@ -350,7 +358,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
             if seconds>180: raise ValueError("Scene exceeds three minutes")
             segment=folder/f"scene{i}.mp4"
             if scene.get("layout") in ("illustrated","world"):
-                render_illustrated(scene,i,len(obj["scenes"]),w,h,seconds,image,voice,segment)
+                render_illustrated(scene,i,len(obj["scenes"]),w,h,seconds,image,voice,segment,obj.get("artwork"))
             else:
                 poster=folder/f"card{i}.png"; card(scene,i,len(obj["scenes"]),fmt,image,poster)
                 camera_motion=scene.get("motion","push")
@@ -440,7 +448,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=="/":
             raw=(ROOT/"index.html").read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if path=="/projects": self.reply(list_projects());return
-        if path in ("/examples/gps-directed-world-complete","/examples/flight-routes"):
+        if path in ("/examples/gps-directed-world-complete","/examples/flight-routes","/examples/flight-routes-portrait"):
             self.reply(json.loads((ROOT/"examples"/(path.rsplit("/",1)[-1]+".json")).read_text(encoding="utf-8")));return
         if path.startswith("/project/"):
             try: self.reply(load_project(path.split("/")[-1]))
