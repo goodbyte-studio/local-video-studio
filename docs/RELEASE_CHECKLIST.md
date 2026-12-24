@@ -13,3 +13,5 @@ Current benchmark: example GPS story is an actual local illustrated 36-second re
 Pass 5: gateway discovery, model probe, bounded structured response repair and sanitized error handling pass local deterministic integration tests. Actual user gateway/model and clean Windows launch are still unchecked.
 
 Pass 6: project media persistence and real local PNG/JPEG/WebP world layer are implemented, with local HTTP reopen/render and integrity tests. Private media stays under ignored workspace; final manifests record fingerprints. Full portable project bundle import/export and real Windows testing remain outstanding.
+
+Pass 7: manual subtitle timing, saved narration preview/duration and project persistence are verified with existing authorized silent media. Actual natural speech, automatic word alignment, audio quality and Windows launch are not verified.

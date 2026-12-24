@@ -1,0 +1,854 @@
+{
+  "title": "Why a 10% drop needs an 11.1% rebound",
+  "description": "Original arithmetic illustration of percentage changes from different bases: 10 of 100 versus 10 of 90. No external footage or financial recommendation.",
+  "format": "square",
+  "bookends": true,
+  "artwork": {
+    "cell": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.31,
+          "y": 0.1,
+          "w": 0.38,
+          "h": 0.8,
+          "fill": "#f1cc7d",
+          "stroke": "none",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        }
+      ]
+    },
+    "value-100": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "100 units",
+          "font_size": 0.1,
+          "fill": "#f1cc7d"
+        }
+      ]
+    },
+    "value-90": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "90 units",
+          "font_size": 0.1,
+          "fill": "#8cd4bb"
+        }
+      ]
+    },
+    "answer": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "≈ 11.1%",
+          "font_size": 0.085,
+          "fill": "#8cd4bb"
+        }
+      ]
+    },
+    "a-page": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.1,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.18,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.26,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.33999999999999997,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.42000000000000004,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.5,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.58,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.66,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.74,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.82,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#314653",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.27,
+          "text": "STARTING VALUE",
+          "font_size": 0.038,
+          "fill": "#a4b8bf"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.64,
+          "text": "100 units",
+          "font_size": 0.082,
+          "fill": "#f1cc7d"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.74,
+          "text": "10 equal blocks of 10",
+          "font_size": 0.033,
+          "fill": "#a4b8bf"
+        }
+      ]
+    },
+    "b-page": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.1,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.18,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.26,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.33999999999999997,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.42000000000000004,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.5,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.58,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.66,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.74,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.82,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#314653",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.27,
+          "text": "10% OF 100 = 10",
+          "font_size": 0.048,
+          "fill": "#e8efed"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.74,
+          "text": "100 − 10",
+          "font_size": 0.046,
+          "fill": "#a4b8bf"
+        }
+      ]
+    },
+    "c-page": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.1,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.18,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.26,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.33999999999999997,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.42000000000000004,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.5,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.58,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.66,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.74,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.82,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#314653",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.27,
+          "text": "RESTORE 10 UNITS",
+          "font_size": 0.044,
+          "fill": "#e8efed"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.64,
+          "text": "10 ÷ 90 × 100",
+          "font_size": 0.068,
+          "fill": "#f1cc7d"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.79,
+          "text": "RECOVERY BASE: 90",
+          "font_size": 0.033,
+          "fill": "#a4b8bf"
+        }
+      ]
+    },
+    "d-page": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "roundrect",
+          "x": 0.1,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.18,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.26,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.33999999999999997,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.42000000000000004,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.5,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.58,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.66,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.74,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#8cd4bb",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.82,
+          "y": 0.38,
+          "w": 0.072,
+          "h": 0.15,
+          "fill": "#314653",
+          "stroke": "#516875",
+          "stroke_width": 0.004,
+          "radius": 0.012
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.27,
+          "text": "BACK TO 100",
+          "font_size": 0.05,
+          "fill": "#e8efed"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.64,
+          "text": "−10%  →  +11.1%",
+          "font_size": 0.064,
+          "fill": "#f1cc7d"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.74,
+          "text": "Recovery rounded to one decimal.",
+          "font_size": 0.033,
+          "fill": "#a4b8bf"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "headline": "Why is 10% not enough?",
+      "narration": "Why is ten percent not enough to recover? Start with one hundred units.",
+      "duration": 5,
+      "arc_role": "hook",
+      "layout": "world",
+      "presenter": false,
+      "shot_type": "b-roll",
+      "captions": [
+        {
+          "start": 0.2,
+          "end": 2.2,
+          "text": "Why is 10% not enough to recover?"
+        },
+        {
+          "start": 2.4,
+          "end": 4.5,
+          "text": "Start with one hundred units."
+        }
+      ],
+      "world": {
+        "background": "#172936",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "a-page"
+          },
+          {
+            "ref": "cell",
+            "x": 0.856,
+            "y": 0.455,
+            "size": 0.19
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep a fixed 100-unit scale. Move exactly one ten-unit cell, preserve the other nine, show the changing base."
+      }
+    },
+    {
+      "headline": "Subtract ten percent",
+      "narration": "Take away ten percent. Remove ten units. Now there are ninety.",
+      "duration": 6,
+      "arc_role": "build",
+      "layout": "world",
+      "presenter": false,
+      "shot_type": "b-roll",
+      "captions": [
+        {
+          "start": 0.15,
+          "end": 1.8,
+          "text": "Take away ten percent."
+        },
+        {
+          "start": 1.8,
+          "end": 3.7,
+          "text": "Remove ten units."
+        },
+        {
+          "start": 3.8,
+          "end": 5.5,
+          "text": "Now there are ninety."
+        }
+      ],
+      "world": {
+        "background": "#172936",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "b-page"
+          },
+          {
+            "ref": "cell",
+            "x": 0.856,
+            "y": 0.455,
+            "size": 0.19,
+            "keyframes": [
+              {
+                "t": 0,
+                "y": 0.455
+              },
+              {
+                "t": 1.5,
+                "y": 0.455
+              },
+              {
+                "t": 2.8,
+                "y": 0.22,
+                "opacity": 0
+              }
+            ]
+          },
+          {
+            "ref": "value-100",
+            "x": 0.5,
+            "y": 0.64,
+            "size": 0.82,
+            "end": 2.8
+          },
+          {
+            "ref": "value-90",
+            "x": 0.5,
+            "y": 0.64,
+            "size": 0.82,
+            "start": 2.8
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep a fixed 100-unit scale. Move exactly one ten-unit cell, preserve the other nine, show the changing base."
+      }
+    },
+    {
+      "headline": "The base has changed",
+      "narration": "To return to one hundred, add ten to ninety. Ten over ninety is about eleven point one percent.",
+      "duration": 7,
+      "arc_role": "payoff",
+      "layout": "world",
+      "presenter": false,
+      "shot_type": "b-roll",
+      "captions": [
+        {
+          "start": 0.15,
+          "end": 1.8,
+          "text": "To return to one hundred,"
+        },
+        {
+          "start": 1.8,
+          "end": 3.8,
+          "text": "add ten to ninety."
+        },
+        {
+          "start": 4,
+          "end": 5.4,
+          "text": "Ten divided by ninety."
+        },
+        {
+          "start": 5.4,
+          "end": 6.8,
+          "text": "About eleven point one percent."
+        }
+      ],
+      "world": {
+        "background": "#172936",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "c-page"
+          },
+          {
+            "ref": "cell",
+            "x": 0.856,
+            "y": 0.22,
+            "size": 0.19,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 1.8,
+                "opacity": 0,
+                "y": 0.22
+              },
+              {
+                "t": 3.5,
+                "opacity": 1,
+                "y": 0.455
+              }
+            ]
+          },
+          {
+            "ref": "answer",
+            "x": 0.5,
+            "y": 0.72,
+            "size": 0.75,
+            "start": 5.4
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep a fixed 100-unit scale. Move exactly one ten-unit cell, preserve the other nine, show the changing base."
+      }
+    },
+    {
+      "headline": "The base changes",
+      "narration": "A ten percent decrease needs about eleven point one percent to recover. The base is different.",
+      "duration": 6,
+      "arc_role": "closing",
+      "layout": "world",
+      "presenter": false,
+      "shot_type": "b-roll",
+      "captions": [
+        {
+          "start": 0.2,
+          "end": 2.0,
+          "text": "A ten percent decrease"
+        },
+        {
+          "start": 2.0,
+          "end": 4.1,
+          "text": "needs about 11.1% to recover."
+        },
+        {
+          "start": 4.2,
+          "end": 5.8,
+          "text": "The base is different."
+        }
+      ],
+      "world": {
+        "background": "#172936",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "d-page"
+          },
+          {
+            "ref": "cell",
+            "x": 0.856,
+            "y": 0.455,
+            "size": 0.19
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep a fixed 100-unit scale. Move exactly one ten-unit cell, preserve the other nine, show the changing base."
+      }
+    }
+  ]
+}

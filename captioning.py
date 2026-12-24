@@ -33,3 +33,31 @@ def estimated_spans(text, seconds, max_chars=38):
         elapsed+=weight
         result.append((start,min(seconds,seconds*elapsed/total)," ".join(c)))
     return result
+
+import math
+
+def validate_manual(raw):
+    """Explicit creator cue times, in seconds relative to a scene, not word alignment."""
+    if raw is None:return []
+    if not isinstance(raw,list) or len(raw)>100:raise ValueError("Manual captions must be a list of up to 100 cues")
+    out=[];previous=0
+    for i,row in enumerate(raw,1):
+        if not isinstance(row,dict):raise ValueError(f"Caption {i}: invalid cue")
+        start,end,text=row.get("start"),row.get("end"),row.get("text")
+        if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) for v in (start,end)):
+            raise ValueError(f"Caption {i}: enter numeric start/end seconds")
+        if not (0<=start<end<=180) or start<previous-1e-6 or end-start<.10:
+            raise ValueError(f"Caption {i}: times must be ordered, non-overlapping and at least 0.1 seconds")
+        if not isinstance(text,str) or not text.strip() or len(text.strip())>76 or any(ord(c)<32 for c in text):
+            raise ValueError(f"Caption {i}: enter 1–76 plain-text characters")
+        out.append({"start":float(start),"end":float(end),"text":text.strip()})
+        previous=end
+    return out
+
+def scene_spans(scene,seconds,voice_seconds=None,max_chars=38):
+    manual=validate_manual(scene.get("captions"))
+    if manual:
+        if manual[-1]["end"]>seconds+.001:raise ValueError("Manual caption exceeds rendered scene duration; adjust cue or scene length")
+        return [(c["start"],c["end"],c["text"]) for c in manual],"manual"
+    spoken=voice_seconds if voice_seconds is not None else seconds
+    return estimated_spans(scene.get("narration",""),min(seconds,spoken),max_chars),"estimated narration duration" if voice_seconds is not None else "estimated scene duration"

@@ -12,7 +12,7 @@ import trends
 import world
 import audio_edit
 import media_store
-from captioning import estimated_spans
+from captioning import estimated_spans, validate_manual, scene_spans
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
@@ -211,6 +211,7 @@ def validate(obj):
         scene["arc_role"]=role if role in ("hook","build","payoff","closing","complete") else fallback
         scene["effect_at"]=motion.number(scene.get("effect_at"),0,0,scene["duration"])
         scene["effect_volume"]=motion.number(scene.get("effect_volume"),.25,0,.65)
+        scene["captions"]=validate_manual(scene.get("captions"))
         scene["motion"]=scene.get("motion") if scene.get("motion") in motion.CAMERAS else "push"
         scene["layout"]=scene.get("layout") if scene.get("layout") in ("illustrated","card","world") else "illustrated"
         scene["prop"]=scene.get("prop") if scene.get("prop") in illustration.PROPS else "auto"
@@ -359,6 +360,29 @@ def scene_preview(data):
         buf=io.BytesIO();preview.save(buf,format="PNG")
     return {"image":"data:image/png;base64,"+base64.b64encode(buf.getvalue()).decode(),"time":t,"normalized_scene":scene}
 
+def caption_preview(data):
+    scene=validate({"format":data.get("format","short"),"artwork":data.get("artwork"),"scenes":[data["scene"]]})["scenes"][0]
+    audio=data.get("voice")
+    voice_seconds=None
+    if audio:
+        audio_edit.require_permission([{"voice":audio}],None,data.get("authorized"),data.get("notes"))
+        with tempfile.TemporaryDirectory(dir=WORK) as folder:
+            path=asset(audio,Path(folder)/"voice",audio_edit.AUDIO_EXTENSIONS,media_project(data.get("project_id")))
+            voice_seconds=duration(path)
+            if not 0<voice_seconds<=180:raise ValueError("Narration must be a playable clip of up to three minutes")
+    seconds=max(scene["duration"],voice_seconds or 0)
+    spans=estimated_spans(scene["narration"],voice_seconds or seconds,max_chars=30 if data.get("format","short")=="short" else 38)
+    return {"cues":[{"start":round(a,3),"end":round(b,3),"text":t} for a,b,t in spans],
+            "voice_seconds":voice_seconds,"scene_seconds":seconds,"method":"Estimated phrases, not automatic speech alignment. Edit the times after listening."}
+
+def listen_saved_voice(data):
+    ref=data.get("voice")
+    if not isinstance(ref,dict) or not ref.get("saved_id"):raise ValueError("Select saved narration")
+    audio_edit.require_permission([{"voice":ref}],None,data.get("authorized"),data.get("notes"))
+    path,_=media_store.resolve(media_project(data.get("project_id")),ref,audio_edit.AUDIO_EXTENSIONS)
+    types={".wav":"audio/wav",".mp3":"audio/mpeg",".m4a":"audio/mp4",".ogg":"audio/ogg",".flac":"audio/flac"}
+    return {"mime":types[path.suffix],"data":base64.b64encode(path.read_bytes()).decode("ascii")}
+
 def ensure_playable_mp4(path):
     # Browsers/phones frequently fail on H.264 High 4:4:4. Always export standard 4:2:0 with front-loaded metadata.
     info=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=codec_name,pix_fmt","-of","json",str(path)],timeout=30))
@@ -388,7 +412,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
         fmt=obj["format"]; w,h=FORMATS[fmt]
         audio_edit.require_permission(assets,bed,audio_authorized,obj.get("audio_rights",""))
         project=media_project(project_id);saved_media=media_store.read(project)
-        manifest={"creator_attested":audio_authorized is True,"rights_notes":obj.get("audio_rights",""),"tracks":[]}
+        manifest={"creator_attested":audio_authorized is True,"rights_notes":obj.get("audio_rights",""),"tracks":[],"caption_timing":[]}
         media_manifest={"selected_inputs":[]}
         segments=[]; caption=[]; elapsed=0
         opening_offset=0.3 if obj.get("bookends",True) else 0
@@ -406,10 +430,16 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
             if not voice and speech and scene["narration"].strip():
                 JOBS[job]["status"]=f"Requesting narration for scene {i+1}"
                 voice=request_narration(speech,scene["narration"],folder/f"generated_voice{i}.wav")
+                record=audio_record("voice",i,{"name":voice.name},voice)
+                record["origin"]="operator-configured speech service";manifest["tracks"].append(record)
             seconds=scene["duration"]
             voice_seconds=duration(voice) if voice else None
-            if voice_seconds:seconds=max(seconds,voice_seconds)
+            if voice_seconds is not None:
+                if not 0<voice_seconds<=180:raise ValueError("Narration must be a playable clip of up to three minutes")
+                seconds=max(seconds,voice_seconds)
             if seconds>180: raise ValueError("Scene exceeds three minutes")
+            spans,timing_mode=scene_spans(scene,seconds,voice_seconds,30 if fmt=="short" else 38)
+            manifest["caption_timing"].append({"scene":i,"mode":timing_mode,"voice_seconds":voice_seconds,"scene_seconds":seconds})
             segment=folder/f"scene{i}.mp4"
             if scene.get("layout") in ("illustrated","world"):
                 render_illustrated(scene,i,len(obj["scenes"]),w,h,seconds,image,voice,segment,obj.get("artwork"))
@@ -434,9 +464,7 @@ def render(job, obj, assets, bed, speech=None, burn=False, project_id=None, audi
                 run(["ffmpeg","-y","-v","error","-i",str(segment),"-i",str(effect),"-filter_complex",f"[1:a]adelay={delay}:all=1,volume={gain}[sfx];[0:a][sfx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]","-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-t",str(seconds),str(mixed)])
                 mixed.replace(segment)
             segments.append(segment)
-            # A short imported narration ends before a longer intentional visual hold.
-            spoken=voice_seconds if voice_seconds is not None else seconds
-            for start,end,phrase in estimated_spans(scene["narration"],spoken,max_chars=30 if fmt=="short" else 38):
+            for start,end,phrase in spans:
                 start+=opening_offset+elapsed;end+=opening_offset+elapsed
                 caption.append(f"{len(caption)+1}\n{srt_time(start)} --> {srt_time(end)}\n{phrase}\n")
             elapsed+=seconds
@@ -504,7 +532,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=="/":
             raw=(ROOT/"index.html").read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if path=="/projects": self.reply(list_projects());return
-        if path in ("/examples/gps-directed-world-complete","/examples/flight-routes","/examples/flight-routes-portrait","/examples/binary-demo"):
+        if path in ("/examples/gps-directed-world-complete","/examples/flight-routes","/examples/flight-routes-portrait","/examples/binary-demo","/examples/percentage-demo"):
             self.reply(json.loads((ROOT/"examples"/(path.rsplit("/",1)[-1]+".json")).read_text(encoding="utf-8")));return
         if path.startswith("/project/"):
             try: self.reply(load_project(path.split("/")[-1]))
@@ -534,6 +562,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(audio_edit.analyze(path))
             if self.path=="/gateway/models":return self.reply(discover_models(obj))
             if self.path=="/gateway/check":return self.reply(check_model(obj))
+            if self.path=="/caption-preview":return self.reply(caption_preview(obj))
+            if self.path=="/listen-saved-voice":return self.reply(listen_saved_voice(obj))
             if self.path=="/scene-preview": return self.reply(scene_preview(obj))
             if self.path=="/project/save": return self.reply(save_project(obj))
             if self.path=="/research": return self.reply(research(obj))
