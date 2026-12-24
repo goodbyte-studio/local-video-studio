@@ -99,6 +99,31 @@ class StudioTests(unittest.TestCase):
         image=Image.open(io.BytesIO(base64.b64decode(a["image"].split(",",1)[1])))
         self.assertEqual(image.size,(405,720))
         self.assertEqual(a["normalized_scene"]["layout"],"world")
+    def test_audio_permissions(self):
+        import audio_edit
+        clip={"name":"owned.wav","data":"AA=="}
+        with self.assertRaises(ValueError):audio_edit.require_permission([{"voice":clip}],None,False,"permission")
+        with self.assertRaises(ValueError):audio_edit.require_permission([{"effect":clip}],None,True," ")
+        with self.assertRaises(ValueError):audio_edit.require_permission([],clip,"true","permission")
+        self.assertEqual(audio_edit.require_permission([],None,False,""),[])
+        self.assertEqual(audio_edit.require_permission([{"effect":clip}],clip,True,"creator-owned"),[("background",None,clip),("effect",0,clip)])
+        self.assertEqual(audio_edit.onset_markers([0]*8000),[])
+    def test_caption_estimates(self):
+        from captioning import caption_chunks,estimated_spans
+        text="The clocks work differently. Your phone compensates for the difference."
+        words=text.split();chunks=caption_chunks(words)
+        self.assertEqual([w for chunk in chunks for w in chunk],words)
+        self.assertTrue(all(len(c)>1 for c in chunks))
+        spans=estimated_spans(text,2.2)
+        self.assertAlmostEqual(spans[-1][1],2.2)
+        self.assertEqual(spans[0][0],0)
+        self.assertEqual(estimated_spans("",5),[])
+        for a,b in zip(spans,spans[1:]):self.assertAlmostEqual(a[1],b[0])
+    def test_audio_gain_and_cue_bounds(self):
+        story=studio.validate({"bed_gain":4,"scenes":[{"duration":4,"effect_at":99,"effect_volume":1}]})
+        self.assertEqual(story["bed_gain"],.35)
+        self.assertEqual(story["scenes"][0]["effect_at"],4)
+        self.assertEqual(story["scenes"][0]["effect_volume"],.65)
     def test_timestamp(self):
         self.assertEqual(studio.srt_time(61.234),"00:01:01,234")
 if __name__=="__main__": unittest.main()

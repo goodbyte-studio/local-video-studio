@@ -12,3 +12,6 @@
 - prompts/director.md, cinematographer.md, editor.md: separate production roles; studio.crew_plan orchestrates, preserves established narration and stores review notes.
 - world.py: bounded data-only vector primitives, explicit world positions and relative sizing, transform keyframes, camera focus crop, stable screen-space headline. The directed-world layout uses it for both frame preview and render.
 - POST /scene-preview: renders a selected storyboard scene at a chosen time through the actual visual engine; returns PNG data to local UI. Final subtitle burn and bookends are not represented in still preview.
+- audio_edit.py: permission gate for uploaded tracks; approximate energy-rise analysis of existing authorized recordings only.
+- captioning.py: phrase-balancing and punctuation-weighted estimated caption spans; no speech recognition.
+- examples/gps-directed-world-complete.json: four-shot GPS explainer, safe vector scene data, timing-specific correction reveal and closing payoff.
