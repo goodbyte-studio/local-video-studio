@@ -1,0 +1,84 @@
+name: Product website responsive QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/product-site-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  responsive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated browser test tools
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Exercise live website at phone and tablet widths
+        run: |
+          mkdir -p product-site-qa
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          import json
+          url = "https://goodbyte-studio.github.io/local-video-studio/"
+          reports = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for width,height in [(390,844),(768,1024)]:
+                  page = browser.new_page(viewport={"width":width,"height":height},device_scale_factor=1)
+                  errors = []
+                  page.on("pageerror",lambda error: errors.append(str(error)))
+                  response = page.goto(url,wait_until="networkidle")
+                  assert response is not None and response.ok, "Live page unavailable"
+                  assert page.locator("h1").count() == 1
+                  assert page.locator("link[rel=canonical]").get_attribute("href") == url
+                  def assert_edition(edition):
+                      other = "kids" if edition == "general" else "general"
+                      assert page.locator("#"+edition).is_visible()
+                      assert not page.locator("#"+other).is_visible()
+                      assert page.locator("#"+edition+"-tab").get_attribute("aria-selected") == "true"
+                      assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,edition,"horizontal overflow")
+                      for image in page.locator("#"+edition+" img").all():
+                          image.scroll_into_view_if_needed()
+                          assert image.evaluate("img => img.decode().then(() => img.naturalWidth > 0)"), image.get_attribute("src")
+                      page.locator("#editions").scroll_into_view_if_needed()
+                  assert_edition("general")
+                  page.screenshot(path=f"product-site-qa/general-{width}.png",full_page=True)
+                  page.locator("#kids-tab").click()
+                  assert_edition("kids")
+                  assert page.url.endswith("#kids")
+                  page.screenshot(path=f"product-site-qa/kids-{width}.png",full_page=True)
+                  page.reload(wait_until="networkidle")
+                  assert_edition("kids")
+                  page.locator("#kids-tab").press("ArrowLeft")
+                  assert_edition("general")
+                  page.locator("#general-tab").press("End")
+                  assert_edition("kids")
+                  page.locator("#kids-tab").press("Home")
+                  assert_edition("general")
+                  assert not errors, errors
+                  reports.append({"viewport":[width,height],"general":"pass","kids":"pass","keyboard":"pass","deep_link_reload":"pass","images":"pass","horizontal_overflow":False,"page_errors":errors})
+                  page.close()
+              page = browser.new_page(viewport={"width":390,"height":844},java_script_enabled=False)
+              page.goto(url,wait_until="networkidle")
+              assert page.locator("#general").is_visible()
+              assert page.locator("#kids").is_visible()
+              reports.append({"no_javascript":"both editions remain accessible"})
+              browser.close()
+          Path("product-site-qa/results.json").write_text(json.dumps(reports,indent=2))
+          print(json.dumps(reports,indent=2))
+          PY
+      - name: Store responsive QA screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: product-website-mobile-qa
+          path: product-site-qa/
+          if-no-files-found: warn
+          retention-days: 7
