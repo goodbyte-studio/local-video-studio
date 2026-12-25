@@ -83,11 +83,23 @@ def main():
                     wait_render(page,300000)
                     print('Actual Remotion render complete',flush=True)
                     expect(page.locator("#review")).to_contain_text("Silent export")
-                    assert '"remotion"' in page.locator("#details").inner_text().lower(),page.locator("#details").inner_text()
+                    page.get_by_text("Render details",exact=True).click()
+                    expect(page.locator("#details")).to_be_visible()
+                    review=json.loads(page.locator("#details").inner_text())
+                    assert review["renderer"]=="remotion",review
+                    assert (review["width"],review["height"])==(720,1280),review
+                    assert abs(review["final_seconds"]-2)<.1 and not review["audio_seconds"],review
+                    print("Real Remotion metadata:",json.dumps(review),flush=True)
+                    page.wait_for_function("() => {const v=document.getElementById('video'); return v.readyState>=2 && v.videoWidth===720 && v.videoHeight===1280;}",timeout=20000)
+                    page.locator("#video").evaluate("(v) => {v.currentTime=0.9;}")
+                    page.wait_for_function("() => {const v=document.getElementById('video');return !v.seeking && Math.abs(v.currentTime-.9)<.15 && !v.error;}",timeout=15000)
+                    print("Browser decoded and sought actual H.264 preview",flush=True)
+                    page.get_by_text("Render details",exact=True).click()
                     assert not errors,errors
                     artifacts=os.environ.get("AUTHORED_UI_ARTIFACTS")
                     if artifacts:
                         destination=Path(artifacts);destination.mkdir(parents=True,exist_ok=True)
+                        page.screenshot(path=destination/"unified-authoring-mobile.png",full_page=True)
                         page.set_viewport_size({"width":1440,"height":900})
                         page.screenshot(path=destination/"unified-authoring.png",full_page=True)
                         latest=page.locator("#video").get_attribute("src").split("/")
@@ -95,6 +107,13 @@ def main():
                         assert saved.is_file(),saved
                         import shutil
                         shutil.copyfile(saved,destination/"trusted-remotion-demo.mp4")
+                    identity=page.locator("#projects").input_value()
+                    page.reload()
+                    page.locator("#projects").select_option(identity)
+                    page.locator("#open").click()
+                    expect(page.locator("#review")).to_contain_text("Previous completed render")
+                    expect(page.locator("#trusted")).not_to_be_checked()
+                    expect(page.locator("#video")).to_be_visible()
                     page.goto(base+"/storyboard")
                     expect(page.locator("#generate")).to_be_visible()
                     browser.close()

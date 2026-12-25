@@ -39,6 +39,7 @@ jobs:
           test -n "$browser"
           "$browser" --version
           echo "REMOTION_CHROMIUM_EXECUTABLE=$browser" >> "$GITHUB_ENV"
+          echo "CHROMIUM_EXECUTABLE=$browser" >> "$GITHUB_ENV"
       - name: Full regressions including actual Remotion
         env:
           RUN_REAL_REMOTION: '1'
