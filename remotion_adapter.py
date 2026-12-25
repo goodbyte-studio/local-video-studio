@@ -528,6 +528,8 @@ def _render_tsx(source,options,workspace,progress):
     _require(workspace.is_dir() and not workspace.is_symlink(),"Render workspace must be a real folder.")
     folder=Path(tempfile.mkdtemp(prefix="authored-",dir=workspace.resolve()))
     output=folder/"authored.mp4"
+    job=folder/"job"
+    job.mkdir()
     process=None
     timer=None
     timed_out=threading.Event()
@@ -537,13 +539,13 @@ def _render_tsx(source,options,workspace,progress):
         if process:
             _kill_tree(process)
     try:
-        (folder/"Visual.tsx").write_text(source,encoding="utf-8")
-        (folder/"metadata.json").write_text(json.dumps(meta),encoding="utf-8")
-        env=_local_env(folder)
+        (job/"Visual.tsx").write_text(source,encoding="utf-8")
+        (job/"metadata.json").write_text(json.dumps(meta),encoding="utf-8")
+        env=_local_env(job)
         env.update({"NODE_ENV":"production","REMOTION_DISABLE_TELEMETRY":"1"})
         # No secrets, shell, scripts/packages named by source or user directory mounts.
-        with (folder/"render.log").open("w",encoding="utf-8") as log:
-            process=subprocess.Popen([node,str(HOST/"render.mjs"),browser],cwd=folder,env=env,
+        with (job/"render.log").open("w",encoding="utf-8") as log:
+            process=subprocess.Popen([node,str(HOST/"render.mjs"),browser],cwd=job,env=env,
                 stdout=subprocess.PIPE,stderr=log,text=True,encoding="utf-8",errors="replace",
                 start_new_session=os.name!="nt",creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name=="nt" else 0)
             timer=threading.Timer(300,abort)
@@ -555,23 +557,21 @@ def _render_tsx(source,options,workspace,progress):
                         progress(min(meta["frame_count"],int(line[6:].strip())),meta["frame_count"])
                     except ValueError:
                         continue
+            process.stdout.close()
             code=process.wait(timeout=15)
         _require(not timed_out.is_set(),"Remotion timed out. Shorten or simplify the composition.")
-        _require(code==0 and (folder/"raw.mp4").is_file(),
+        _require(code==0 and (job/"raw.mp4").is_file(),
                  "Remotion could not compile or render this reviewed component. Check the supported template and local browser/runtime setup.")
-        r=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-nostdin","-i",str(folder/"raw.mp4"),
+        r=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-nostdin","-i",str(job/"raw.mp4"),
             "-map","0:v:0","-an","-vf","scale=out_range=tv,format=yuv420p",
             "-c:v","libx264","-threads","2","-preset","veryfast","-crf","18",
             "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart","-n",str(output)],
-            cwd=folder,env=env,capture_output=True,timeout=60,check=False)
+            cwd=job,env=env,capture_output=True,timeout=60,check=False)
         _require(r.returncode==0 and output.stat().st_size>0,"Could not finalize the silent Remotion MP4.")
-        (folder/"raw.mp4").unlink()
-        # Only the final deliverable is retained; the disposable compiled source
-        # and runtime assets are removed. Caller owns original source/project.
-        for name in ("bundle","public"):
-            shutil.rmtree(folder/name,ignore_errors=True)
-        for name in ("Visual.tsx","entry.tsx","metadata.json","render.log"):
-            (folder/name).unlink(missing_ok=True)
+        (job/"raw.mp4").unlink()
+        # Remove the isolated job, including Chromium profile/temp/cache files.
+        # The only retained file is the verified output video.
+        shutil.rmtree(job)
         completed=True
         return {**meta,"output_path":str(output)}
     except (OSError,subprocess.SubprocessError,UnicodeError) as exc:
@@ -582,6 +582,8 @@ def _render_tsx(source,options,workspace,progress):
         if process:
             _kill_tree(process)
             process.wait()
+            if process.stdout and not process.stdout.closed:
+                process.stdout.close()
         if not completed:
             shutil.rmtree(folder,ignore_errors=True)
 
