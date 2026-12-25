@@ -65,7 +65,7 @@ class Contract(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/FFprobe are required.")
 class RealRender(unittest.TestCase):
-    def verify(self,path,meta):
+    def verify(self,path,meta,label=None):
         result=subprocess.run(["ffprobe","-v","error","-show_streams","-of","json",str(path)],
                               capture_output=True,text=True,check=True,timeout=20)
         streams=json.loads(result.stdout)["streams"]
@@ -86,10 +86,11 @@ class RealRender(unittest.TestCase):
         if evidence:
             out=Path(evidence)
             out.mkdir(parents=True,exist_ok=True)
-            dest=out/(meta["renderer"]+"-demo.mp4")
+            label=label or meta["renderer"]
+            dest=out/(label+"-demo.mp4")
             shutil.copyfile(path,dest)
             subprocess.run(["ffmpeg","-v","error","-ss","1.5","-i",str(dest),"-frames:v","1","-y",
-                str(out/(meta["renderer"]+"-frame.png"))],check=True,timeout=20)
+                str(out/(label+"-frame.png"))],check=True,timeout=20)
 
     def test_compatible_render(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -99,6 +100,20 @@ class RealRender(unittest.TestCase):
             self.assertEqual(meta["renderer"],"compatible")
             self.assertEqual(progress[-1],(144,144))
             self.verify(meta["output_path"],meta)
+
+    @unittest.skipUnless(os.environ.get("RUN_REAL_REMOTION")=="1","Opt-in real installed Chromium/Remotion render.")
+    def test_remotion_deep_workspace(self):
+        # Same dimensions/timing as the actual Studio UI test; the project
+        # folder is intentionally long enough to exceed Unix socket limits.
+        with tempfile.TemporaryDirectory() as temp:
+            workspace=Path(temp)/("studio-workspace-"+"x"*30)/("project-"+"x"*32)/("trial-"+"x"*32)
+            workspace.mkdir(parents=True)
+            meta=a.render_authored_project(a.EXAMPLE_TSX,dict(renderer="remotion",trusted_code=True,width=720,
+                    height=1280,fps=30,duration_seconds=2),workspace)
+            output=Path(meta["output_path"])
+            self.assertTrue(output.is_relative_to(workspace))
+            self.verify(output,meta,label="remotion-deep")
+            self.assertEqual(list(output.parent.iterdir()),[output])
 
     @unittest.skipUnless(os.environ.get("RUN_REAL_REMOTION")=="1","Opt-in real installed Chromium/Remotion render.")
     def test_remotion_render(self):

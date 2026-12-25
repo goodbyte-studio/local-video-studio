@@ -26,6 +26,7 @@ jobs:
         env:
           AUTHORED_EVIDENCE: authored-evidence
           RUN_REAL_REMOTION: "1"
+          AUTHORED_TEST_DIAGNOSTICS: "1"
           REMOTION_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
         run: python -u -m unittest discover -s tests -v -p test_remotion_adapter.py
       - uses: actions/upload-artifact@v4
