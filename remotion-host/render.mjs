@@ -1,11 +1,38 @@
 // Reviewed host: never import/eval Visual.tsx in Node. It is transpiled by
 // the fixed Remotion bundler only after structural validation.
 import path from 'node:path';
+import net from 'node:net';
 import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {bundle} from '@remotion/bundler';
 import {selectComposition, renderMedia} from '@remotion/renderer';
 import {validateSource} from './validate.mjs';
+
+// Remotion 4.0.409's temporary HTTP proxy defaults to an all-interface
+// listener. Limit every TCP server in this dedicated trusted Node process to
+// loopback so the transient creator bundle is not served on the LAN. This is
+// not OS network isolation or a general JavaScript sandbox.
+const nativeListen=net.Server.prototype.listen;
+net.Server.prototype.listen=function(...args) {
+  const first=args[0];
+  if (first && typeof first==='object' && Number.isInteger(first.port)) {
+    if ('fd' in first || 'handle' in first || 'path' in first) throw new Error('Unsupported server listener.');
+    args[0]={...first,host:'127.0.0.1'};
+  } else if (Number.isInteger(first)) {
+    if (typeof args[1]==='string') args[1]='127.0.0.1';
+    else args.splice(1,0,'127.0.0.1');
+  } else {
+    throw new Error('Renderer permits local TCP listeners only.');
+  }
+  this.once("listening",()=> {
+    const address=this.address();
+    if (!address || typeof address!=="object" || address.address!=="127.0.0.1") {
+      this.close();
+      throw new Error("Renderer refused a non-loopback listener.");
+    }
+  });
+  return nativeListen.apply(this,args);
+};
 
 const own=path.dirname(fileURLToPath(import.meta.url));
 const job=process.cwd();
