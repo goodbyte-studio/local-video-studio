@@ -111,7 +111,7 @@ class RealRender(unittest.TestCase):
             meta=a.render_authored_project(a.EXAMPLE_TSX,dict(renderer="remotion",trusted_code=True,width=720,
                     height=1280,fps=30,duration_seconds=2),workspace)
             output=Path(meta["output_path"])
-            self.assertTrue(output.is_relative_to(workspace))
+            self.assertTrue(output.resolve().is_relative_to(workspace.resolve()))
             self.verify(output,meta,label="remotion-deep")
             self.assertEqual(list(output.parent.iterdir()),[output])
 
