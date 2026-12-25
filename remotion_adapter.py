@@ -82,7 +82,9 @@ def parse_source(source: str) -> dict:
         spec = json.loads(data_text, object_pairs_hook=_unique_pairs,
                           parse_constant=lambda val: (_ for _ in ()).throw(
                               AuthoredCompositionError(f"Non-finite number {val} is not allowed.")))
-    except (json.JSONDecodeError, RecursionError, OverflowError) as exc:
+    except AuthoredCompositionError:
+        raise
+    except (ValueError, RecursionError, OverflowError) as exc:
         raise AuthoredCompositionError(
             "Paste valid JSON or export const composition = { ... }; with JSON values. "
             "Arbitrary JSX, imports, functions, expressions, file and network access are not supported."
@@ -558,7 +560,9 @@ def _render_tsx(source,options,workspace,progress):
         _require(code==0 and (folder/"raw.mp4").is_file(),
                  "Remotion could not compile or render this reviewed component. Check the supported template and local browser/runtime setup.")
         r=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-nostdin","-i",str(folder/"raw.mp4"),
-            "-map","0:v:0","-an","-c:v","copy","-movflags","+faststart","-n",str(output)],
+            "-map","0:v:0","-an","-vf","scale=out_range=tv,format=yuv420p",
+            "-c:v","libx264","-threads","2","-preset","veryfast","-crf","18",
+            "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart","-n",str(output)],
             cwd=folder,env=env,capture_output=True,timeout=60,check=False)
         _require(r.returncode==0 and output.stat().st_size>0,"Could not finalize the silent Remotion MP4.")
         (folder/"raw.mp4").unlink()
@@ -583,24 +587,25 @@ def _render_tsx(source,options,workspace,progress):
 
 
 EXAMPLE_TSX = '''import React from "react";
-import {AbsoluteFill, useCurrentFrame, interpolate} from "remotion";
+import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate} from "remotion";
 
 export const Visual: React.FC = () => {
   const frame = useCurrentFrame();
+  const {width} = useVideoConfig();
   const reveal = interpolate(frame, [0, 30], [0, 1], {extrapolateRight: "clamp"});
   const offset = interpolate(frame, [0, 30], [70, 0], {extrapolateRight: "clamp"});
 
   return (
     <AbsoluteFill style={{backgroundColor: "#111827", color: "#F3E9D2", alignItems: "center",
-      justifyContent: "center", fontFamily: "Arial", padding: 72}}>
-      <div style={{fontSize: 40, letterSpacing: 5, fontWeight: "bold"}}>THE FIRST LIGHT</div>
-      <svg width="520" height="520" viewBox="0 0 520 520">
+      justifyContent: "center", fontFamily: "Arial", padding: width * 0.07}}>
+      <div style={{fontSize: width * 0.055, letterSpacing: width * 0.006, fontWeight: "bold"}}>THE FIRST LIGHT</div>
+      <svg width={width * 0.72} height={width * 0.72} viewBox="0 0 520 520">
         <circle cx="260" cy="260" r="210" fill="#273449" />
         <circle cx="260" cy={260 + offset} r="105" fill="#E5B95F" opacity={reveal} />
         <path d="M90 365 L430 365" stroke="#F3E9D2" strokeWidth="4" />
       </svg>
-      <div style={{fontSize: 46, fontWeight: "bold", opacity: reveal}}>A tiny study in motion.</div>
-      <div style={{fontSize: 26, marginTop: 28, color: "#D1D5DB"}}>Light. Shape. Time.</div>
+      <div style={{fontSize: width * 0.062, fontWeight: "bold", opacity: reveal}}>A tiny study in motion.</div>
+      <div style={{fontSize: width * 0.036, marginTop: width * 0.04, color: "#D1D5DB"}}>Light. Shape. Time.</div>
     </AbsoluteFill>
   );
 };'''

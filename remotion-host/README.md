@@ -32,8 +32,8 @@ use requires a Remotion license at https://www.remotion.dev/license.
 ## Security boundary
 
 Only render code that **you authored or reviewed**. Explicit confirmation is
-required for every reviewed TSX render. Static syntax restrictions and browser
-CSP are defence in depth: they do not constitute a complete sandbox against an
+required for every reviewed TSX render. The pinned Remotion runtime launches its own automation browser with Chromium
+OS sandbox disabled. Static syntax restrictions and browser CSP are defence in depth: they do not constitute a complete sandbox against an
 adversarial program. The Node host is fixed, never executes pasted code itself,
 uses a disposable workspace, and starts subprocesses without studio gateway
 credentials. The renderer uses only the permitted visual import/tag subset.

@@ -24,7 +24,7 @@ registerRoot(Root);
 `,{flag:'wx'});
 await fs.mkdir(path.join(job,'public'));
 const serveUrl=await bundle({
-  entryPoint:entry, publicDir:path.join(job,'public'), outDir:path.join(job,'bundle'),
+  entryPoint:entry, rootDir:job, enableCaching:false, publicDir:path.join(job,'public'), outDir:path.join(job,'bundle'),
   webpackOverride: config => ({...config, resolve:{...config.resolve,
     modules:[path.join(own,'node_modules')]}}),
 });
@@ -33,7 +33,7 @@ const serveUrl=await bundle({
 // This is defence in depth, NOT an adversarial JavaScript sandbox.
 const htmlPath=path.join(serveUrl,'index.html');
 const html=await fs.readFile(htmlPath,'utf8');
-const policy="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+const policy="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 if (!/<head[^>]*>/i.test(html)) throw new Error('Remotion bundle is missing its HTML head.');
 await fs.writeFile(htmlPath,html.replace(/<head[^>]*>/i,m=>m+'<meta http-equiv="Content-Security-Policy" content="'+policy+'">'));
 const common={serveUrl,browserExecutable:browser,chromeMode:'chrome-for-testing',
