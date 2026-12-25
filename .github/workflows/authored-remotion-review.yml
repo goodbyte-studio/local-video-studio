@@ -1,0 +1,36 @@
+name: Authored visual adapter review
+on:
+  push:
+    branches: [review/authored-remotion-adapter]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Fixed reviewed Remotion host
+        run: npm ci --ignore-scripts --prefix remotion-host
+      - name: Locate installed runner Chrome
+        run: google-chrome --version
+      - name: Parser and full video tests
+        env:
+          AUTHORED_EVIDENCE: authored-evidence
+          RUN_REAL_REMOTION: "1"
+          REMOTION_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+        run: python -u -m unittest discover -s tests -v -p test_remotion_adapter.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authored-visual-evidence
+          path: authored-evidence/
+          if-no-files-found: warn

@@ -1,0 +1,1 @@
+{"name":"local-video-studio-authored-host","version":"1.0.0","private":true,"type":"module","dependencies":{"@remotion/bundler":"4.0.409","@remotion/renderer":"4.0.409","react":"19.1.0","react-dom":"19.1.0","remotion":"4.0.409","typescript":"5.8.3"}}
