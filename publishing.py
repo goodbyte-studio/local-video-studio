@@ -128,9 +128,47 @@ def hash_file(path):
         for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
     return h.hexdigest()
 
+def authored_preview(folder,edits=None):
+    """Metadata comes exclusively from the completed local authored render."""
+    edits=edits or {}
+    story=json.loads((folder/"authored.json").read_text(encoding="utf-8"))
+    review=json.loads((folder/"audio-rights.json").read_text(encoding="utf-8"))
+    mode=review.get("mode")
+    if mode not in ("normal","kids") or story.get("mode")!=mode:
+        raise ValueError("Invalid completed audience record")
+    if mode=="kids" and review.get("adult_review") is not True:
+        raise ValueError("Kids render requires recorded adult review")
+    title=bounded(edits.get("title",story.get("title","Untitled video")),100,"Title",True)
+    description=bounded(edits.get("description",""),5000,"Description")
+    keywords=list(dict.fromkeys(x.strip() for x in bounded(edits.get("keywords",""),500,"Tags").split(",") if x.strip()))[:12]
+    headline=bounded(edits.get("thumbnail_title",title[:70]),70,"Thumbnail headline",True)
+    if "\n" in title or "\n" in headline:raise ValueError("Use a single-line title and headline")
+    audience=edits.get("audience","made-for-kids" if mode=="kids" else "review-required")
+    if audience not in ("review-required","general","made-for-kids") or (mode=="kids" and audience!="made-for-kids"):
+        raise ValueError("Kids renders must retain made-for-kids audience")
+    warnings=["Verify factual claims and recording rights/attribution before sharing.",
+              "Review captions, title, thumbnail and audience; tags are manually provided, not measured search volume.",
+              "Local review only: no account connected, no upload, no generated SEO claims."]
+    if audience=="review-required":warnings.append("Audience designation is unresolved.")
+    if mode=="kids":warnings.append("Adult review remains required; respect child-directed publishing restrictions.")
+    jpg,when,seconds,w,h=thumbnail(folder,headline,edits.get("frame_seconds"),"kids" if mode=="kids" else "general")
+    draft={"title":title,"description":description,"keywords":keywords,"thumbnail_title":headline,
+           "edition":mode,"audience":audience,"adult_review":review.get("adult_review",False),
+           "visibility":"private (proposed only)","approval":"not-approved","upload_status":"not-uploaded",
+           "keyword_basis":"creator-entered, no measured search demand","warnings":warnings,
+           "frame_seconds":round(when,3),"duration_seconds":round(seconds,3),"width":w,"height":h}
+    return draft,jpg
+
+def authored_package(folder,edits=None):
+    draft,jpg=authored_preview(folder,edits)
+    # Do not package the authored source or original recording automatically.
+    return pack(folder,draft,jpg,("video.mp4","captions.srt","audio-rights.json"))
+
 def make_package(folder,edits=None,edition="general"):
     draft,jpg=preview(folder,edits,edition)
-    files=("video.mp4","captions.srt","audio-rights.json","media-manifest.json")
+    return pack(folder,draft,jpg,("video.mp4","captions.srt","audio-rights.json","media-manifest.json"))
+
+def pack(folder,draft,jpg,files):
     draft["sha256"]={name:hash_file(folder/name) for name in files}
     draft["sha256"]["thumbnail.jpg"]=hashlib.sha256(jpg).hexdigest()
     ident=uuid.uuid4().hex;path=folder/("review-"+ident+".zip");tmp=folder/("review-"+ident+".tmp")

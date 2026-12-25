@@ -6,6 +6,8 @@ on:
       - 'authored.py'
       - 'authoring.html'
       - 'studio.py'
+      - 'publishing.py'
+      - 'README.md'
       - 'remotion_adapter.py'
       - 'remotion-host/**'
       - 'tests/*authored*'
@@ -55,5 +57,48 @@ jobs:
         with:
           name: unified-authored-video-evidence
           path: authored-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  windows-native:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare dependencies using documented setup
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements.txt playwright==1.51.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm ci --ignore-scripts --prefix remotion-host
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Command ffmpeg -ErrorAction Stop
+          Get-Command ffprobe -ErrorAction Stop
+          ffmpeg -version
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          if (!(Test-Path $chrome)) { throw 'Preinstalled Chrome not found' }
+          "REMOTION_CHROMIUM_EXECUTABLE=$chrome" | Out-File $env:GITHUB_ENV -Append
+          "CHROMIUM_EXECUTABLE=$chrome" | Out-File $env:GITHUB_ENV -Append
+      - name: Native renderer and browser workflow
+        env:
+          RUN_REAL_REMOTION: '1'
+          AUTHORED_TEST_DIAGNOSTICS: '1'
+          AUTHORED_UI_ARTIFACTS: authored-win-evidence
+        run: |
+          python -u -m unittest tests.test_remotion_adapter tests.test_authored_workflow -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -u -m tests.run_authored_ui
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unified-authored-windows-evidence
+          path: authored-win-evidence/
           if-no-files-found: warn
           retention-days: 14

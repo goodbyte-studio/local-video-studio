@@ -1,7 +1,7 @@
 """Actual UI/HTTP adapter integration; no music/voice generation or live gateway.
 Requires Playwright Chromium and setup of the pinned Remotion runtime.
 """
-import json, os, tempfile, threading, wave, time
+import json, os, tempfile, threading, wave, time, zipfile, io, hashlib
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 from unittest.mock import patch
@@ -66,6 +66,28 @@ def main():
                     expect(page.locator("#authorized")).not_to_be_checked()
                     expect(page.locator("#adult")).not_to_be_checked()
                     expect(page.locator("#video")).to_be_visible()
+                    page.get_by_text("Optional offline publishing review",exact=True).click()
+                    expect(page.locator("#pubAudience")).to_have_value("made-for-kids")
+                    expect(page.locator("#pubAudience")).to_be_disabled()
+                    page.locator("#pubTitle").fill("A tiny seed")
+                    page.locator("#pubDescription").fill("Original creator description")
+                    page.locator("#pubTags").fill("seed, garden")
+                    page.locator("#pubFrame").fill("1")
+                    page.locator("#pubPackage").click()
+                    expect(page.locator("#pubDownload a")).to_be_visible(timeout=30000)
+                    data=page.request.get(base+page.locator("#pubDownload a").get_attribute("href"))
+                    assert data.ok
+                    with zipfile.ZipFile(io.BytesIO(data.body())) as z:
+                        assert z.testzip() is None
+                        draft=json.loads(z.read("publishing-draft.json"))
+                        assert draft["audience"]=="made-for-kids" and draft["adult_review"] is True
+                        assert draft["approval"]=="not-approved" and draft["upload_status"]=="not-uploaded"
+                        assert draft["keywords"]==["seed","garden"]
+                        for name,digest in draft["sha256"].items():assert hashlib.sha256(z.read(name)).hexdigest()==digest
+                        assert "authored.json" not in z.namelist()
+                    parts=mp4.split("/")
+                    invalid=page.request.post(base+"/authored/publishing/preview",data={"project":parts[3],"job":parts[4],"edits":{"audience":"general"}})
+                    assert invalid.status==400
                     page.set_viewport_size({"width":390,"height":844})
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                     page.locator("#new").click()

@@ -671,7 +671,8 @@ class Handler(BaseHTTPRequestHandler):
             if end<start:
                 self.send_response(416);self.send_header("Content-Range",f"bytes */{length}");self.end_headers();return
         self.send_response(206 if value else 200)
-        self.send_header("Content-Type",{"video.mp4":"video/mp4","captions.srt":"application/x-subrip","audio-rights.json":"application/json","authored.json":"application/json"}[item.name])
+        self.send_header("Content-Type",{"video.mp4":"video/mp4","captions.srt":"application/x-subrip","audio-rights.json":"application/json","authored.json":"application/json"}.get(item.name,"application/zip"))
+        if item.suffix==".zip":self.send_header("Content-Disposition",'attachment; filename="publishing-review.zip"')
         self.send_header("Accept-Ranges","bytes")
         if value:self.send_header("Content-Range",f"bytes {start}-{end}/{length}")
         self.send_header("Content-Length",str(end-start+1));self.end_headers()
@@ -689,7 +690,7 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path in ("/","/storyboard"):
             raw=(ROOT/("authoring.html" if path=="/" else "index.html")).read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw);return
-        authored_output=re.fullmatch(r"/authored/output/([a-f0-9]{32})/([a-f0-9]{32})/(video\.mp4|captions\.srt|audio-rights\.json|authored\.json)",path)
+        authored_output=re.fullmatch(r"/authored/output/([a-f0-9]{32})/([a-f0-9]{32})/(video\.mp4|captions\.srt|audio-rights\.json|authored\.json|review-[a-f0-9]{32}\.zip)",path)
         if authored_output:
             try:
                 folder=authored.project_path(PROJECTS,authored_output[1])/"final-production"
@@ -760,6 +761,20 @@ class Handler(BaseHTTPRequestHandler):
                 JOBS[job]={"status":"queued","project_id":record["id"]}
                 threading.Thread(target=authored.render_job,args=(job,record,folder,authored.project_path(PROJECTS,record["id"]),recording,spans,JOBS),daemon=True).start()
                 return self.reply({"job":job,"project":record})
+            if self.path in ("/authored/publishing/preview","/authored/publishing/package"):
+                project=authored.project_path(PROJECTS,obj.get("project"))
+                job=obj.get("job")
+                if not isinstance(job,str) or not authored.ID.fullmatch(job):raise ValueError("Select a completed render")
+                parent=project/"final-production";folder=parent/job
+                if parent.is_symlink() or folder.is_symlink() or any(not (folder/n).is_file() or (folder/n).is_symlink() for n in ("video.mp4","captions.srt","audio-rights.json","authored.json")):
+                    raise ValueError("Completed render unavailable")
+                edits=obj.get("edits") or {}
+                if not isinstance(edits,dict):raise ValueError("Invalid draft metadata")
+                if self.path.endswith("/package"):
+                    path,draft,jpg=publishing.authored_package(folder,edits)
+                    return self.reply({"draft":draft,"thumbnail":"data:image/jpeg;base64,"+base64.b64encode(jpg).decode(),"download":f"/authored/output/{project.name}/{job}/{path.name}"})
+                draft,jpg=publishing.authored_preview(folder,edits)
+                return self.reply({"draft":draft,"thumbnail":"data:image/jpeg;base64,"+base64.b64encode(jpg).decode()})
             if self.path in ("/publishing/preview","/publishing/package"):
                 job=obj.get("job")
                 if not isinstance(job,str) or JOBS.get(job,{}).get("status")!="complete":raise ValueError("Select a completed render")

@@ -27,7 +27,7 @@ Install Python 3.11+ and FFmpeg (including ffprobe), add both to PATH. Open Powe
 
 Or run `start.bat`. To opt in to the prior storyboard narrator runtime, run `start-with-voice.bat` with **64-bit Python 3.12**. Its first run needs internet access to prepare about 354 MB of verified model assets plus Python package wheels. Subsequent runs reuse the cache. See [built-in narration setup](speech/README.md). For the optional advanced storyboard, open http://127.0.0.1:8765/storyboard and enter your local gateway's OpenAI-compatible base URL, API key (when required) and model in **Story**. The adapter expects a chat-completions compatible API; gateways with another protocol need an adapter. The API key is never stored in projects or exports. Do not publish the localhost app over the internet.
 
-## What's implemented
+## Current capabilities: optional legacy storyboard
 
 - Optional SearXNG last-month search, reviewed source notes and import of Last30Days reports.
 - Gateway-generated, editable storyboard with headlines, narration, visual prompts, source links and durations.
@@ -35,17 +35,23 @@ Or run `start.bat`. To opt in to the prior storyboard narrator runtime, run `sta
 - Visual motion cards, optional uploaded pictures, imported narration for each scene, and an optional user-configured local speech endpoint supporting /audio/speech (WAV).
 - Local FFmpeg H.264 MP4 with optional licensed background audio, plus SRT captions, optional burned-in subtitles and JSON project.
 - Actual phrase timing in the first build is estimated, not forced alignment. Review before upload.
-- No automatic publishing, paid calls, automatic music generation, model downloads or bundled media.
+- No automatic publishing, paid calls or original music generation. The lean authored startup does not download voice weights; the optional voice launcher prepares its pinned local model assets.
 
-## Research and production roadmap
+## Historical research and production roadmap (see implemented updates below)
 
-1. Research topic demand, competing videos, questions and primary sources. Use [Last30Days](https://github.com/mvanhorn/last30days-skill) as a separate research workflow and import its reports; [SearXNG](https://docs.searxng.org/dev/search_api.html) locally can return JSON after enabling that output. Search APIs, feeds and permitted crawling are preferable to bypassing access controls. Cross-check facts and dates; search snippets do not establish a fact. Add optional YouTube Data API for relevant recent searches and verified metrics, not blindly ranked trends.
+1. Research topic demand, competing videos, questions and primary sources. Use [Last30Days](https://github.com/mvanhorn/last30days-skill) as a separate research workflow and import its reports; [SearXNG](https://docs.searxng.org/dev/search_api.html) locally can return JSON after enabling that output. Search APIs, feeds and permitted crawling are preferable to bypassing access controls. Cross-check facts and dates; search snippets do not establish a fact. The optional YouTube Data API adapter below supports recent searches and reported metrics; live configuration/validation is still required.
 2. Produce a source-linked script with a specific angle and original commentary; apply a fact-checking and rights review. Optimize for honest hooks, genuine retention and worthwhile information instead of repetitive output. [YouTube monetization policies](https://support.google.com/youtube/answer/1311392) disallow mass-produced generic content without original value.
 3. High-quality animation: scene composition, charts, diagrams, vector motion, kinetic text, transitions, shot lists and a consistent palette. Use [ComfyUI](https://github.com/Comfy-Org/ComfyUI) as an optional visual workflow backend when configured locally, rather than requiring generative video for every shot. Wan2.1's 1.3B model has a documented standard VRAM requirement of 8.19 GB; 8 GB machines should use a lightweight workflow or offloading and test before committing to it. [Wan documentation](https://github.com/Wan-Video/Wan2.1).
 4. Narration: prioritize energetic, persuasive, natural US-English male delivery, with auditionable voice options, pronunciation control and pacing. Import authorized generated or recorded speech. Configure your own local speech server in the Production panel; voice auditions and per-scene regeneration remain next milestones. Avoid voice impersonation without authorization.
 5. Add [faster-whisper](https://github.com/SYSTRAN/faster-whisper) word timestamps for alignment and styled captions; subtitle correction and accessible subtitle exports.
 6. Add multiple licensed sound-effects tracks and background-music controls, automatic ducking and loudness monitoring. Respect source rights and silence. Music import only in this starter; original generation is not bundled.
 7. Add scene-quality scoring, thumbnail/title variants, description with references, 1080p exports, a full media asset library, and a timeline. Leave virtual host / lip sync and heavy realistic video generation optional until core quality is proven.
+
+## Update or migrate manually
+This is a source download, not an auto-updating installer. Stop Studio before updating. Back up your entire existing Studio folder, especially `workspace/` (private projects, media and renders). Download the new main ZIP from the [official repository](https://github.com/goodbyte-studio/local-video-studio), extract into a new folder, and copy only your backed-up workspace into it. Keep the old folder until you have opened a project and tested an export. Run `setup-remotion.bat` again if using TSX; run `start.bat` for the lean workflow. Do not copy an old virtual environment or node_modules. The separate Kids storyboard edition remains available and uses its own workspace; there is no automatic migration.
+
+## Optional authored publishing review
+After the final MP4 appears, expand **Optional offline publishing review**. Enter your own title, description, tags and audience, select a thumbnail time or leave it blank, then preview the real frame and prepare the review ZIP. The package contains the actual completed MP4, SRT, rights/timing record, thumbnail and draft metadata/hashes. Kids mode retains the recorded adult-review requirement and made-for-kids designation. It is private-proposed, unapproved and not uploaded. No keyword-volume claim or account connection is made; review rights notes for private information before sharing.
 
 ## Limits
 
@@ -56,7 +62,7 @@ This is a working starter, not a finished AI video generator. It can request spe
 See AGENTS.md, docs/PROJECT_STATE.md and docs/CODE_MAP.md for working instructions and current state. Research, plot, storyboarding, assets, trials, references, tests and final-production each have dedicated folders and guidelines. Actual project media stays in local gitignored workspace/. The upstream Unslop and Ponytail references informed the design and simplicity guidelines; third-party skills are not installed or bundled in this starter.
 
 ### Updated project workflow
-Save and reopen projects, with private per-project directories under workspace/projects. Research requests reuse a 12-hour on-disk cache unless you choose Refresh search. Each scene has selectable push, pull, pan or static camera motion. Completed exports and render metadata are copied to the saved project's final-production and trials folders. Media selected in an individual browser session is not yet restored on reopening.
+Save and reopen projects, with private per-project directories under workspace/projects. Research requests reuse a 12-hour on-disk cache unless you choose Refresh search. Each scene has selectable push, pull, pan or static camera motion. Completed exports and render metadata are copied to the saved project's final-production and trials folders. Project-scoped media is persisted and can be reopened; audio permission must be reconfirmed before rendering.
 
 In the development workspace, Unslop and Ponytail were installed project-locally from pinned upstream snapshots after inspecting their advertised purpose and text/helper paths. They are not distributed in this public repository. See docs/DEVELOPMENT_TOOLS.md for reproducible sources.
 
