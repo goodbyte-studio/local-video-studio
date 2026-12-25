@@ -39,11 +39,15 @@ jobs:
           test -n "$browser"
           "$browser" --version
           echo "REMOTION_CHROMIUM_EXECUTABLE=$browser" >> "$GITHUB_ENV"
-      - name: Full unit regressions
-        run: python -m unittest discover -s tests -v
+      - name: Full regressions including actual Remotion
+        env:
+          RUN_REAL_REMOTION: '1'
+          AUTHORED_TEST_DIAGNOSTICS: '1'
+        run: python -u -m unittest discover -s tests -v
       - name: Actual local browser + Remotion video workflow
         env:
           AUTHORED_UI_ARTIFACTS: authored-evidence
+          AUTHORED_TEST_DIAGNOSTICS: '1'
         run: python -u -m tests.run_authored_ui
       - uses: actions/upload-artifact@v4
         if: always()

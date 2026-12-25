@@ -528,8 +528,10 @@ def _render_tsx(source,options,workspace,progress):
     _require(workspace.is_dir() and not workspace.is_symlink(),"Render workspace must be a real folder.")
     folder=Path(tempfile.mkdtemp(prefix="authored-",dir=workspace.resolve()))
     output=folder/"authored.mp4"
-    job=folder/"job"
-    job.mkdir()
+    # Browsers use Unix socket paths, and deep project trees exceed platform
+    # limits. The unique runtime is kept in the OS temp root, separately from
+    # the project-local final video; no other project or user file is mounted.
+    job=Path(tempfile.mkdtemp(prefix="lvs-remotion-"))
     process=None
     timer=None
     timed_out=threading.Event()
@@ -560,6 +562,15 @@ def _render_tsx(source,options,workspace,progress):
             process.stdout.close()
             code=process.wait(timeout=15)
         _require(not timed_out.is_set(),"Remotion timed out. Shorten or simplify the composition.")
+        if code != 0 and os.environ.get("AUTHORED_TEST_DIAGNOSTICS") == "1" and source == EXAMPLE_TSX:
+            # Only the public synthetic fixture, opt-in CI diagnostics. Never
+            # print logs for pasted creator code or normal Studio operation.
+            try:
+                detail=(job/"render.log").read_text(encoding="utf-8",errors="replace")[-3000:]
+                detail=detail.replace(str(job),"<job>").replace(str(HOST),"<host>").replace(str(workspace),"<workspace>")
+                print("Synthetic Remotion diagnostic:",detail,file=sys.stderr)
+            except OSError:
+                pass
         _require(code==0 and (job/"raw.mp4").is_file(),
                  "Remotion could not compile or render this reviewed component. Check the supported template and local browser/runtime setup.")
         r=subprocess.run([ffmpeg,"-hide_banner","-loglevel","error","-nostdin","-i",str(job/"raw.mp4"),
@@ -585,6 +596,7 @@ def _render_tsx(source,options,workspace,progress):
             if process.stdout and not process.stdout.closed:
                 process.stdout.close()
         if not completed:
+            shutil.rmtree(job,ignore_errors=True)
             shutil.rmtree(folder,ignore_errors=True)
 
 
