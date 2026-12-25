@@ -14,3 +14,6 @@ trials/*
 !trials/README.md
 
 .agents/skills/
+
+# Optional pinned authoring runtime (install explicitly).
+remotion-host/node_modules/

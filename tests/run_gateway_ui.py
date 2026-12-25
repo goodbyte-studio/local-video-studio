@@ -26,7 +26,7 @@ def main():
                     if os.environ.get("CHROMIUM_EXECUTABLE"):launch["executable_path"]=os.environ["CHROMIUM_EXECUTABLE"]
                     browser=pw.chromium.launch(**launch)
                     page=browser.new_page(viewport={"width":1280,"height":800},accept_downloads=True)
-                    page.goto(base)
+                    page.goto(base+"/storyboard")
                     expect(page.locator("#detectGateway")).to_be_enabled(timeout=15000)
                     expect(page.locator("#gatewayKey")).to_have_attribute("type","password")
                     expect(page.locator("#gatewayKey")).to_have_value("")

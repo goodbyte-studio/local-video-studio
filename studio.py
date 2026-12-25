@@ -12,6 +12,7 @@ import motion
 import trends
 import world
 import audio_edit
+import authored
 import music_sync
 import media_store
 import publishing
@@ -656,11 +657,59 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code);self.send_header("Content-Type","application/json");self.send_header("Cache-Control","no-store");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw)
     def local_host(self):
         return self.headers.get("Host") in (f"127.0.0.1:{PORT}",f"localhost:{PORT}")
+    def send_authored_file(self,item):
+        # A local MP4 can be sought without downloading the whole file. Only
+        # fixed names beneath a validated authored project are exposed.
+        length=item.stat().st_size
+        start,end=0,length-1
+        value=self.headers.get("Range")
+        if value:
+            match=re.fullmatch(r"bytes=(\d+)-(\d*)",value)
+            if not match or int(match[1])>=length:
+                self.send_response(416);self.send_header("Content-Range",f"bytes */{length}");self.end_headers();return
+            start=int(match[1]);end=min(end,int(match[2])) if match[2] else end
+            if end<start:
+                self.send_response(416);self.send_header("Content-Range",f"bytes */{length}");self.end_headers();return
+        self.send_response(206 if value else 200)
+        self.send_header("Content-Type",{"video.mp4":"video/mp4","captions.srt":"application/x-subrip","audio-rights.json":"application/json","authored.json":"application/json"}[item.name])
+        self.send_header("Accept-Ranges","bytes")
+        if value:self.send_header("Content-Range",f"bytes {start}-{end}/{length}")
+        self.send_header("Content-Length",str(end-start+1));self.end_headers()
+        with item.open("rb") as stream:
+            stream.seek(start);remaining=end-start+1
+            while remaining:
+                block=stream.read(min(1024*1024,remaining))
+                if not block:break
+                try:self.wfile.write(block)
+                except (BrokenPipeError,ConnectionResetError):break
+                remaining-=len(block)
+
     def do_GET(self):
         if not self.local_host(): return self.reply({"error":"Local host required"},403)
         path=urlsplit(self.path).path
-        if path=="/":
-            raw=(ROOT/"index.html").read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw);return
+        if path in ("/","/storyboard"):
+            raw=(ROOT/("authoring.html" if path=="/" else "index.html")).read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw);return
+        authored_output=re.fullmatch(r"/authored/output/([a-f0-9]{32})/([a-f0-9]{32})/(video\.mp4|captions\.srt|audio-rights\.json|authored\.json)",path)
+        if authored_output:
+            try:
+                folder=authored.project_path(PROJECTS,authored_output[1])/"final-production"
+                trial=folder/authored_output[2];item=trial/authored_output[3]
+                if folder.is_symlink() or trial.is_symlink() or item.is_symlink() or not item.is_file():
+                    return self.reply({"error":"Output not found"},404)
+                return self.send_authored_file(item)
+            except (OSError,ValueError):return self.reply({"error":"Output not found"},404)
+        if path=="/authored/projects":
+            return self.reply(authored.list_projects(PROJECTS))
+        if path=="/authored/template":
+            try:
+                from urllib.parse import parse_qs
+                kind=parse_qs(urlsplit(self.path).query).get("kind",["compatible"])[0]
+                source=authored.adapter().EXAMPLE_TSX if kind=="remotion" else authored.adapter().EXAMPLE_SOURCE
+                return self.reply({"source":source})
+            except (ImportError,AttributeError):return self.reply({"error":"Authored renderer is not installed"},503)
+        if path.startswith("/authored/project/"):
+            try:return self.reply(authored.load(PROJECTS,path.rsplit("/",1)[-1]))
+            except (ValueError,OSError):return self.reply({"error":"Authored project not found"},404)
         if path=="/gateway/credential":
             try:return self.reply(GATEWAY_VAULT.status())
             except VaultError as ex:return self.reply({"error":str(ex),"available":GATEWAY_VAULT.available},400)
@@ -680,11 +729,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_response(200);self.send_header("Content-Type","application/zip");self.send_header("Content-Disposition",'attachment; filename="publishing-review.zip"');self.send_header("Content-Length",str(item.stat().st_size));self.end_headers()
                 with item.open("rb") as f:shutil.copyfileobj(f,self.wfile)
                 return
-        match=re.fullmatch(r"/output/([a-f0-9]{32})/(video\.mp4|captions\.srt|storyboard\.json|audio-rights\.json|media-manifest\.json)",path)
+        match=re.fullmatch(r"/output/([a-f0-9]{32})/(video\.mp4|captions\.srt|storyboard\.json|audio-rights\.json|media-manifest\.json|authored\.json)",path)
         if match:
             item=WORK/match[1]/match[2]
             if item.is_file():
-                self.send_response(200);self.send_header("Content-Type",{"video.mp4":"video/mp4","captions.srt":"application/x-subrip","storyboard.json":"application/json","audio-rights.json":"application/json","media-manifest.json":"application/json"}[match[2]]);self.send_header("Content-Length",str(item.stat().st_size));self.end_headers()
+                self.send_response(200);self.send_header("Content-Type",{"video.mp4":"video/mp4","captions.srt":"application/x-subrip","storyboard.json":"application/json","audio-rights.json":"application/json","media-manifest.json":"application/json","authored.json":"application/json"}[match[2]]);self.send_header("Content-Length",str(item.stat().st_size));self.end_headers()
                 with item.open("rb") as f: shutil.copyfileobj(f,self.wfile)
                 return
         self.reply({"error":"Not found"},404)
@@ -695,6 +744,22 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get("Content-Length","0"))
             if n<=0 or n>MAX_BODY: return self.reply({"error":"Request too large or empty"},413)
             obj=json.loads(self.rfile.read(n))
+            if self.path in ("/authored/save","/authored/check","/authored/render"):
+                if self.headers.get("Content-Type","").split(";")[0].strip().lower()!="application/json":
+                    return self.reply({"error":"JSON request required"},415)
+                if self.path=="/authored/check":
+                    spec,metadata,spans=authored.clean(obj)
+                    return self.reply({"composition":metadata,"caption_cues":len(spans),"mode":spec["mode"]})
+                if self.path=="/authored/render":
+                    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):raise ValueError("Install FFmpeg and FFprobe")
+                    if any(x["status"] not in ("complete","error") for x in JOBS.values()):raise ValueError("A render is already running")
+                record,metadata,spans=authored.save(PROJECTS,obj,for_render=self.path=="/authored/render")
+                if self.path=="/authored/save":return self.reply({"project":record,"composition":metadata})
+                job=uuid.uuid4().hex;folder=WORK/job;folder.mkdir()
+                recording=authored.snapshot_audio(PROJECTS,record,folder)
+                JOBS[job]={"status":"queued","project_id":record["id"]}
+                threading.Thread(target=authored.render_job,args=(job,record,folder,authored.project_path(PROJECTS,record["id"]),recording,spans,JOBS),daemon=True).start()
+                return self.reply({"job":job,"project":record})
             if self.path in ("/publishing/preview","/publishing/package"):
                 job=obj.get("job")
                 if not isinstance(job,str) or JOBS.get(job,{}).get("status")!="complete":raise ValueError("Select a completed render")

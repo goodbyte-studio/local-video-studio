@@ -1,0 +1,54 @@
+name: Authored video render and browser review
+on:
+  push:
+    branches: [review/unified-authoring, main]
+    paths:
+      - 'authored.py'
+      - 'authoring.html'
+      - 'studio.py'
+      - 'remotion_adapter.py'
+      - 'remotion-host/**'
+      - 'tests/*authored*'
+      - 'tests/test_remotion_adapter.py'
+      - '.github/workflows/authored-video-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install fixed Python and Node dependencies
+        run: |
+          python -m pip install -r requirements.txt playwright==1.51.0
+          npm ci --ignore-scripts --prefix remotion-host
+          python -m playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          command -v ffprobe
+      - name: Resolve actual preinstalled Chrome for Remotion
+        run: |
+          browser=$(command -v google-chrome || command -v chromium)
+          test -n "$browser"
+          "$browser" --version
+          echo "REMOTION_CHROMIUM_EXECUTABLE=$browser" >> "$GITHUB_ENV"
+      - name: Full unit regressions
+        run: python -m unittest discover -s tests -v
+      - name: Actual local browser + Remotion video workflow
+        env:
+          AUTHORED_UI_ARTIFACTS: authored-evidence
+        run: python -m tests.run_authored_ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unified-authored-video-evidence
+          path: authored-evidence/
+          if-no-files-found: warn
+          retention-days: 14
