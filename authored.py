@@ -74,8 +74,8 @@ def render_options(obj):
         raise ValueError("Choose a supported authored composition canvas")
     if type(fps) is not int or fps not in (24,25,30,60):
         raise ValueError("Choose a supported frame rate")
-    if isinstance(duration,bool) or not isinstance(duration,(int,float)) or not math.isfinite(duration) or not 1<=duration<=MAX_DURATION:
-        raise ValueError("Enter an authored composition duration of 1–180 seconds")
+    if isinstance(duration,bool) or not isinstance(duration,(int,float)) or not math.isfinite(duration) or not 1<=duration<=120:
+        raise ValueError("Enter an authored composition duration of 1–120 seconds; high resolution/frame rates have a lower render budget")
     if abs(round(duration*fps)-duration*fps)>1e-5:
         raise ValueError("Composition duration must correspond to a whole frame")
     return {"renderer":"remotion","trusted_code":True,"width":width,"height":height,"fps":fps,"duration_seconds":duration}

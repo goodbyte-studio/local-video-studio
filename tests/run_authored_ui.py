@@ -8,6 +8,14 @@ from unittest.mock import patch
 from playwright.sync_api import sync_playwright, expect
 import studio
 
+def wait_render(page,timeout):
+    page.wait_for_function("""() => {
+      const s=document.getElementById('status');
+      return s.textContent.startsWith('Complete') || s.classList.contains('error');
+    }""",timeout=timeout)
+    status=page.locator("#status").inner_text()
+    assert status.startswith("Complete"),status
+
 def main():
     with tempfile.TemporaryDirectory(dir=studio.WORK) as tmp:
         work=Path(tmp);projects=work/"projects";projects.mkdir()
@@ -26,6 +34,7 @@ def main():
                     page=browser.new_page(viewport={"width":1440,"height":900})
                     errors=[];page.on("pageerror",lambda exc:errors.append(str(exc)))
                     page.goto(base)
+                    print('Opened authored home',flush=True)
                     expect(page.locator("h1")).to_have_text("Make the video you wrote.")
                     page.locator("#kind").select_option("compatible")
                     page.locator("#template").click()
@@ -40,7 +49,9 @@ def main():
                     page.get_by_text("Use exact caption timings instead",exact=True).click()
                     page.locator("#srt").fill("1\n00:00:00,000 --> 00:00:01,000\nA little seed.")
                     page.locator("#render").click()
-                    expect(page.locator("#status")).to_contain_text("Complete",timeout=180000)
+                    print('Started render',flush=True)
+                    wait_render(page,180000)
+                    print('Compatible Kids render complete',flush=True)
                     expect(page.locator("#review")).to_contain_text("made for kids")
                     mp4=page.locator("#video").get_attribute("src")
                     response=page.request.get(base+mp4,headers={"Range":"bytes=0-31"})
@@ -50,6 +61,7 @@ def main():
                     page.reload()
                     page.locator("#projects").select_option(identity)
                     page.locator("#open").click()
+                    print('Reopening saved project',flush=True)
                     expect(page.locator("#review")).to_contain_text("Previous completed render")
                     expect(page.locator("#authorized")).not_to_be_checked()
                     expect(page.locator("#adult")).not_to_be_checked()
@@ -57,6 +69,7 @@ def main():
                     page.set_viewport_size({"width":390,"height":844})
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                     page.locator("#new").click()
+                    print('Starting trusted TSX mode',flush=True)
                     page.locator("#kind").select_option("remotion")
                     page.locator("#template").click()
                     expect(page.locator("#source")).not_to_have_value("")
@@ -65,8 +78,10 @@ def main():
                     page.locator("#verify").click()
                     expect(page.locator("#compositionState")).to_contain_text("Confirm")
                     page.locator("#trusted").check()
+                    print('Trust confirmed for reviewed TSX',flush=True)
                     page.locator("#render").click()
-                    expect(page.locator("#status")).to_contain_text("Complete",timeout=300000)
+                    wait_render(page,300000)
+                    print('Actual Remotion render complete',flush=True)
                     expect(page.locator("#review")).to_contain_text("Silent export")
                     assert '"remotion"' in page.locator("#details").inner_text().lower(),page.locator("#details").inner_text()
                     assert not errors,errors

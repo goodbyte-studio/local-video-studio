@@ -44,7 +44,7 @@ jobs:
       - name: Actual local browser + Remotion video workflow
         env:
           AUTHORED_UI_ARTIFACTS: authored-evidence
-        run: python -m tests.run_authored_ui
+        run: python -u -m tests.run_authored_ui
       - uses: actions/upload-artifact@v4
         if: always()
         with:
