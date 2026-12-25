@@ -78,6 +78,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm ci --ignore-scripts --prefix remotion-host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Hosted Windows images do not necessarily include FFmpeg.
+          choco install ffmpeg --version=7.1.1 --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:Path = "$env:ChocolateyInstall\bin;$env:Path"
+          "$env:ChocolateyInstall\bin" | Out-File $env:GITHUB_PATH -Append
           Get-Command ffmpeg -ErrorAction Stop
           Get-Command ffprobe -ErrorAction Stop
           ffmpeg -version
