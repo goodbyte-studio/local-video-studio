@@ -82,6 +82,8 @@ def main():
                     page.locator("#render").click()
                     wait_render(page,300000)
                     print('Actual Remotion render complete',flush=True)
+                    expect(page.locator("#compositionState")).to_have_text("Validated and rendered · remotion")
+                    assert "error" not in (page.locator("#compositionState").get_attribute("class") or "")
                     expect(page.locator("#review")).to_contain_text("Silent export")
                     page.get_by_text("Render details",exact=True).click()
                     expect(page.locator("#details")).to_be_visible()
