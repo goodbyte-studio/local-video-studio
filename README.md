@@ -4,6 +4,18 @@
 
 One local application for **Normal** videos and **Kids** videos, aimed at creators who bring their own visual composition, optional transcript or timed SRT, and authorized recording. No gateway, background model download, or account is required for the authored workflow. The earlier AI research/storyboard editor remains available as an optional advanced workspace.
 
+## Choose your workflow
+
+Run `start-studio.bat` on Windows or `python launch_studio.py` in your existing Python environment to select one of three local workflows:
+
+- **General / authored Kids**: the normal editor at `http://127.0.0.1:8765`, including the built-in authored Kids mode and existing advanced storyboard.
+- **Kids advanced storybook**: the preserved standalone storybook engine at `http://127.0.0.1:8766`. Original age-specific examples, adult review, and storyboard workflows are included under `workspaces/kids`.
+- **Advanced Manim**: the preserved web animation editor at `http://127.0.0.1:3000`. Install Node 24 and Bun 1.4.4, then run `bun install --frozen-lockfile --ignore-scripts` inside `workspaces/manim` once before launching. This is an experimental browser interpreter, not full Python Manim or an untrusted-code sandbox.
+
+The menu starts only the chosen app, leaves its files and credentials separate, and has no automatic model downloads or paid requests. The old `start.bat` still opens General directly. Use `python launch_studio.py --mode general|kids|manim` for explicit selection, with `--inherit-provider-env` only when intentionally passing configured provider keys to the chosen workspace.
+
+See [migration and provenance](docs/PREFIXED_WORKSPACE_MIGRATION.md) before moving projects from earlier installations.
+
 ## Authored video: start here
 
 1. Install Python 3.11+ and FFmpeg/ffprobe. Run `start.bat` or the manual commands below.
@@ -15,7 +27,7 @@ One local application for **Normal** videos and **Kids** videos, aimed at creato
 
 The included Remotion template and dependencies have separate licensing terms; check the Remotion license for your usage. There is no automatic dependency installation at render time.
 
-For the existing storyboard workflow choose **Advanced storyboard workspace** or open http://127.0.0.1:8765/storyboard. It still supports your own gateway, optional narration and authorized tracks. The earlier separate Kids repository is preserved as a fallback for its original storyboard examples; no existing history or project data is migrated or deleted.
+For the existing storyboard workflow choose **Advanced storyboard workspace** or open http://127.0.0.1:8765/storyboard. It still supports your own gateway, optional narration and authorized tracks. The earlier separate Kids edition is imported intact in `workspaces/kids`; original project data is not automatically migrated or deleted.
 
 ## Run on Windows
 
