@@ -1,0 +1,1051 @@
+{
+  "title": "The mystery of Bunny's shadow",
+  "description": "A calm illustrated science story. Simplified outdoor shadow geometry, original code-native art; silent creator preview. Source notes: Smithsonian Science in Pre-K and Smithsonian shadow activities. Portrait framing preserves the shadow and rabbit's relative geometry.",
+  "format": "short",
+  "age_group": "6-9",
+  "content_mode": "learn",
+  "bookends": true,
+  "scenes": [
+    {
+      "headline": "Bunny's mysterious shadow",
+      "narration": "Bunny hopped. A dark shape followed him! What was it?",
+      "duration": 6,
+      "arc_role": "hook",
+      "layout": "world",
+      "environment": "stage",
+      "shot_type": "mixed",
+      "presenter": true,
+      "visual_style": "storybook",
+      "citation": "https://scienceinprek.si.edu/science-light-and-shadows",
+      "world": {
+        "background": "#dbedf0",
+        "items": [
+          {
+            "name": "The sunny meadow",
+            "asset": "canvas",
+            "ref": "the-sunny-meadow-4a97fe3f49"
+          },
+          {
+            "name": "Sunlight",
+            "asset": "vector",
+            "x": 0.19,
+            "y": 0.38375,
+            "size": 0.19,
+            "keyframes": [],
+            "ref": "sunlight-6afb7f33c7"
+          },
+          {
+            "name": "Bunny's cast shadow",
+            "asset": "mascot_shadow",
+            "x": 0.52,
+            "y": 0.6115625,
+            "size": 0.43,
+            "opacity": 0.8,
+            "keyframes": [
+              {
+                "t": 0,
+                "x": 0.52
+              },
+              {
+                "t": 1,
+                "x": 0.52
+              },
+              {
+                "t": 1.8,
+                "x": 0.585
+              },
+              {
+                "t": 2.6,
+                "x": 0.61
+              }
+            ],
+            "acting": [
+              {
+                "t": 0,
+                "pose": "notice"
+              },
+              {
+                "t": 2.6,
+                "pose": "curious"
+              },
+              {
+                "t": 4.5,
+                "pose": "wait"
+              }
+            ]
+          },
+          {
+            "name": "Bunny",
+            "asset": "mascot",
+            "x": 0.3,
+            "y": 0.51875,
+            "size": 0.34,
+            "keyframes": [
+              {
+                "t": 0,
+                "x": 0.3,
+                "y": 0.51875
+              },
+              {
+                "t": 1,
+                "x": 0.3,
+                "y": 0.51875
+              },
+              {
+                "t": 1.8,
+                "x": 0.345,
+                "y": 0.479375
+              },
+              {
+                "t": 2.6,
+                "x": 0.39,
+                "y": 0.51875
+              }
+            ],
+            "acting": [
+              {
+                "t": 0,
+                "pose": "notice"
+              },
+              {
+                "t": 2.6,
+                "pose": "curious"
+              },
+              {
+                "t": 4.5,
+                "pose": "wait"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "x": 0.5,
+            "y": 0.485,
+            "zoom": 1.1
+          }
+        ],
+        "intent": "Bunny hops once, and the matching shadow moves across the ground with him. Establish a curious question.",
+        "frame_format": "short"
+      }
+    },
+    {
+      "headline": "Bunny blocks the light",
+      "narration": "Sunlight falls on Bunny. His body blocks the light. The shadow is on the ground.",
+      "duration": 7,
+      "arc_role": "build",
+      "layout": "world",
+      "environment": "stage",
+      "shot_type": "mixed",
+      "presenter": true,
+      "visual_style": "storybook",
+      "citation": "https://scienceinprek.si.edu/science-light-and-shadows",
+      "world": {
+        "background": "#dbedf0",
+        "items": [
+          {
+            "name": "The sunny meadow",
+            "asset": "canvas",
+            "ref": "the-sunny-meadow-4a97fe3f49"
+          },
+          {
+            "name": "Sunlight",
+            "asset": "vector",
+            "x": 0.19,
+            "y": 0.38375,
+            "size": 0.19,
+            "keyframes": [],
+            "ref": "sunlight-6afb7f33c7"
+          },
+          {
+            "name": "Bunny's cast shadow",
+            "asset": "mascot_shadow",
+            "x": 0.61,
+            "y": 0.6115625,
+            "size": 0.43,
+            "opacity": 0.8,
+            "keyframes": [],
+            "acting": [
+              {
+                "t": 0,
+                "pose": "wait"
+              },
+              {
+                "t": 2,
+                "pose": "notice"
+              },
+              {
+                "t": 4.6,
+                "pose": "curious"
+              }
+            ]
+          },
+          {
+            "name": "Illustrative rays of sunlight",
+            "asset": "vector",
+            "x": 0.5,
+            "y": 0.485,
+            "size": 1,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 0,
+                "opacity": 0
+              },
+              {
+                "t": 1.3,
+                "opacity": 0.85
+              },
+              {
+                "t": 5.7,
+                "opacity": 0.85
+              }
+            ],
+            "ref": "illustrative-rays-of-sunlight-e8879ab049"
+          },
+          {
+            "name": "Bunny",
+            "asset": "mascot",
+            "x": 0.39,
+            "y": 0.51875,
+            "size": 0.34,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "wait"
+              },
+              {
+                "t": 2,
+                "pose": "notice"
+              },
+              {
+                "t": 4.6,
+                "pose": "curious"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "x": 0.5,
+            "y": 0.485,
+            "zoom": 1.1
+          },
+          {
+            "t": 5,
+            "x": 0.48,
+            "y": 0.535625,
+            "zoom": 1.25
+          }
+        ],
+        "intent": "Show light reaching Bunny and shadow on opposite side; illustrative rays, not a literal light beam.",
+        "frame_format": "short"
+      }
+    },
+    {
+      "headline": "The shadow gets shorter",
+      "narration": "Later in the day, the Sun appears higher. Bunny's shadow becomes shorter.",
+      "duration": 7,
+      "arc_role": "payoff",
+      "layout": "world",
+      "environment": "stage",
+      "shot_type": "mixed",
+      "presenter": true,
+      "visual_style": "storybook",
+      "citation": "https://hte.si.edu/Activities/shadows_activities.pdf",
+      "world": {
+        "background": "#dbedf0",
+        "items": [
+          {
+            "name": "The sunny meadow",
+            "asset": "canvas",
+            "ref": "the-sunny-meadow-4a97fe3f49"
+          },
+          {
+            "name": "Sunlight",
+            "asset": "vector",
+            "x": 0.19,
+            "y": 0.38375,
+            "size": 0.19,
+            "keyframes": [
+              {
+                "t": 0,
+                "x": 0.19,
+                "y": 0.38375
+              },
+              {
+                "t": 5.8,
+                "x": 0.35,
+                "y": 0.31625000000000003
+              }
+            ],
+            "ref": "sunlight-6afb7f33c7"
+          },
+          {
+            "name": "Bunny's cast shadow",
+            "asset": "mascot_shadow",
+            "x": 0.61,
+            "y": 0.6115625,
+            "size": 0.43,
+            "opacity": 0.8,
+            "keyframes": [
+              {
+                "t": 0,
+                "x": 0.61,
+                "size": 0.43
+              },
+              {
+                "t": 5.8,
+                "x": 0.51,
+                "size": 0.18
+              }
+            ],
+            "acting": [
+              {
+                "t": 0,
+                "pose": "curious"
+              },
+              {
+                "t": 3.5,
+                "pose": "notice"
+              },
+              {
+                "t": 5.8,
+                "pose": "wait"
+              }
+            ]
+          },
+          {
+            "name": "Bunny",
+            "asset": "mascot",
+            "x": 0.39,
+            "y": 0.51875,
+            "size": 0.34,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "curious"
+              },
+              {
+                "t": 3.5,
+                "pose": "notice"
+              },
+              {
+                "t": 5.8,
+                "pose": "wait"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "x": 0.5,
+            "y": 0.485,
+            "zoom": 1.1
+          }
+        ],
+        "intent": "Cut wider and hold the camera fixed so the Sun visibly rises relative to the meadow while the shadow shortens toward Bunny's feet. Illustrative time lapse, not actual speed.",
+        "frame_format": "short"
+      }
+    },
+    {
+      "headline": "A little light detective",
+      "narration": "Bunny solved the mystery. A shadow is made when something blocks light!",
+      "duration": 6,
+      "arc_role": "closing",
+      "layout": "world",
+      "environment": "stage",
+      "shot_type": "mixed",
+      "presenter": true,
+      "visual_style": "storybook",
+      "citation": "https://scienceinprek.si.edu/science-light-and-shadows",
+      "world": {
+        "background": "#dbedf0",
+        "items": [
+          {
+            "name": "The sunny meadow",
+            "asset": "canvas",
+            "ref": "the-sunny-meadow-4a97fe3f49"
+          },
+          {
+            "name": "Sunlight",
+            "asset": "vector",
+            "x": 0.35,
+            "y": 0.31625000000000003,
+            "size": 0.19,
+            "keyframes": [],
+            "ref": "sunlight-6afb7f33c7"
+          },
+          {
+            "name": "Bunny's cast shadow",
+            "asset": "mascot_shadow",
+            "x": 0.51,
+            "y": 0.6115625,
+            "size": 0.18,
+            "opacity": 0.8,
+            "keyframes": [],
+            "acting": [
+              {
+                "t": 0,
+                "pose": "wait"
+              },
+              {
+                "t": 2.2,
+                "pose": "delighted"
+              },
+              {
+                "t": 4.8,
+                "pose": "rest"
+              }
+            ]
+          },
+          {
+            "name": "Bunny",
+            "asset": "mascot",
+            "x": 0.39,
+            "y": 0.51875,
+            "size": 0.34,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "wait"
+              },
+              {
+                "t": 2.2,
+                "pose": "delighted"
+              },
+              {
+                "t": 4.8,
+                "pose": "rest"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "x": 0.5,
+            "y": 0.485,
+            "zoom": 1.1
+          }
+        ],
+        "intent": "Return to the same meadow and preserve the final state.",
+        "frame_format": "short"
+      }
+    }
+  ],
+  "artwork": {
+    "the-sunny-meadow-4a97fe3f49": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1,
+          "fill": "#dbedf0"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.08,
+          "y": 0.165,
+          "w": 0.18,
+          "h": 0.045,
+          "fill": "#eef5ed"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.13,
+          "y": 0.145,
+          "w": 0.1,
+          "h": 0.06,
+          "fill": "#eef5ed"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.71,
+          "y": 0.19,
+          "w": 0.2,
+          "h": 0.042,
+          "fill": "#eef5ed"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.75,
+          "y": 0.17,
+          "w": 0.1,
+          "h": 0.06,
+          "fill": "#eef5ed"
+        },
+        {
+          "kind": "ellipse",
+          "x": -0.18,
+          "y": 0.36125,
+          "w": 0.81,
+          "h": 0.275625,
+          "fill": "#d1e4c0",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.4,
+          "y": 0.38375,
+          "w": 0.84,
+          "h": 0.2475,
+          "fill": "#c2d9b1",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0.5243749999999999,
+          "w": 1,
+          "h": 0.4756250000000001,
+          "fill": "#a3c58e"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0,
+              0.693125
+            ],
+            [
+              0.18,
+              0.6481250000000001
+            ],
+            [
+              0.46,
+              0.636875
+            ],
+            [
+              0.72,
+              0.5974999999999999
+            ],
+            [
+              1,
+              0.5974999999999999
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "fill": "#dce1ae"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0,
+              0.715625
+            ],
+            [
+              0.22,
+              0.67625
+            ],
+            [
+              0.52,
+              0.6649999999999999
+            ],
+            [
+              0.7,
+              0.63125
+            ],
+            [
+              1,
+              0.63125
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "fill": "#e7dfbe"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.081,
+              0.5823125
+            ],
+            [
+              0.09,
+              0.575
+            ],
+            [
+              0.09899999999999999,
+              0.58175
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.161,
+              0.6329374999999999
+            ],
+            [
+              0.17,
+              0.625625
+            ],
+            [
+              0.17900000000000002,
+              0.632375
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.871,
+              0.5598125
+            ],
+            [
+              0.88,
+              0.5525
+            ],
+            [
+              0.889,
+              0.55925
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.941,
+              0.5935625
+            ],
+            [
+              0.95,
+              0.58625
+            ],
+            [
+              0.959,
+              0.593
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.101,
+              0.7398125
+            ],
+            [
+              0.11,
+              0.7324999999999999
+            ],
+            [
+              0.119,
+              0.73925
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.801,
+              0.7116875
+            ],
+            [
+              0.81,
+              0.704375
+            ],
+            [
+              0.8190000000000001,
+              0.711125
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.09,
+              0.569375
+            ],
+            [
+              0.09,
+              0.5840000000000001
+            ]
+          ],
+          "stroke": "#4f8866",
+          "stroke_width": 0.005,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.078,
+          "y": 0.5615,
+          "w": 0.024,
+          "h": 0.0135,
+          "fill": "#f8ce7d",
+          "stroke": "#b38e71",
+          "stroke_width": 0.003
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.95,
+              0.575
+            ],
+            [
+              0.95,
+              0.5896250000000001
+            ]
+          ],
+          "stroke": "#4f8866",
+          "stroke_width": 0.005,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.938,
+          "y": 0.567125,
+          "w": 0.024,
+          "h": 0.0135,
+          "fill": "#efaca7",
+          "stroke": "#b38e71",
+          "stroke_width": 0.003
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.81,
+              0.69875
+            ],
+            [
+              0.81,
+              0.713375
+            ]
+          ],
+          "stroke": "#4f8866",
+          "stroke_width": 0.005,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.798,
+          "y": 0.690875,
+          "w": 0.024,
+          "h": 0.0135,
+          "fill": "#f8ce7d",
+          "stroke": "#b38e71",
+          "stroke_width": 0.003
+        }
+      ]
+    },
+    "sunlight-6afb7f33c7": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.81,
+              0.5
+            ],
+            [
+              0.96,
+              0.5
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.7684678751731759,
+              0.655
+            ],
+            [
+              0.8983716857408418,
+              0.73
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.655,
+              0.7684678751731759
+            ],
+            [
+              0.7300000000000001,
+              0.8983716857408417
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.5,
+              0.81
+            ],
+            [
+              0.5,
+              0.96
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.3450000000000001,
+              0.7684678751731759
+            ],
+            [
+              0.27000000000000013,
+              0.8983716857408418
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.231532124826824,
+              0.655
+            ],
+            [
+              0.10162831425915819,
+              0.73
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.19,
+              0.5
+            ],
+            [
+              0.03999999999999998,
+              0.5000000000000001
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.23153212482682395,
+              0.3450000000000001
+            ],
+            [
+              0.10162831425915814,
+              0.27000000000000013
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.34499999999999986,
+              0.23153212482682411
+            ],
+            [
+              0.2699999999999998,
+              0.1016283142591583
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.49999999999999994,
+              0.19
+            ],
+            [
+              0.4999999999999999,
+              0.03999999999999998
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.655,
+              0.23153212482682406
+            ],
+            [
+              0.7300000000000001,
+              0.10162831425915825
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.7684678751731759,
+              0.34499999999999986
+            ],
+            [
+              0.8983716857408417,
+              0.2699999999999998
+            ]
+          ],
+          "stroke": "#dfad57",
+          "stroke_width": 0.025,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.2,
+          "y": 0.2,
+          "w": 0.6,
+          "h": 0.6,
+          "fill": "#ffdd7f",
+          "stroke": "#dfad57",
+          "stroke_width": 0.018
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.32,
+          "y": 0.3,
+          "w": 0.18,
+          "h": 0.1,
+          "fill": "#ffedaa",
+          "stroke": "none",
+          "stroke_width": 0.008
+        }
+      ]
+    },
+    "illustrative-rays-of-sunlight-e8879ab049": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.18,
+              0.36
+            ],
+            [
+              0.32,
+              0.48
+            ]
+          ],
+          "stroke": "#f0c472",
+          "stroke_width": 0.011,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.23,
+              0.33
+            ],
+            [
+              0.36,
+              0.45
+            ]
+          ],
+          "stroke": "#f0c472",
+          "stroke_width": 0.011,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.13,
+              0.39
+            ],
+            [
+              0.31,
+              0.55
+            ]
+          ],
+          "stroke": "#f0c472",
+          "stroke_width": 0.011,
+          "fill": "none"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Manim Studio",
+  "description": "Interactive web animation engine for explanatory math videos, ported from Manim Community Edition.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
