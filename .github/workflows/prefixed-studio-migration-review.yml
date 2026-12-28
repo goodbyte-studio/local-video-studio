@@ -140,7 +140,7 @@ jobs:
               page.get_by_role("button", name="Export Video", exact=True).click()
               with page.expect_download(timeout=30000) as frame:
                   page.get_by_role("button",name="Export PNG Frame").click()
-              assert Path(frame.value.path()).read_bytes().startswith(b"\\x89PNG\\r\\n\\x1a\\n"), "PNG export invalid"
+              assert Path(frame.value.path()).read_bytes().startswith(bytes.fromhex("89504e470d0a1a0a")), "PNG export invalid"
               page.get_by_role("button",name=re.compile("Active Scene Only")).click()
               page.get_by_role("button",name="720p").click()
               audio=page.get_by_label(re.compile("Mux audio track"))
