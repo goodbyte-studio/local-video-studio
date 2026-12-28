@@ -156,3 +156,33 @@ jobs:
               browser.close()
           print("PASS: Manim launched editor, PNG and silent WebM export")
           PY
+  windows-entrypoints:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Verify imported source snapshots
+        shell: pwsh
+        run: |
+          if ((git rev-parse 'HEAD:workspaces/kids') -ne '9c6e1866178551475d96b945d40dfaafb90f639b') { throw 'Kids tree mismatch' }
+          if ((git rev-parse 'HEAD:workspaces/manim') -ne '0a1fc266a7e1328148fa3bb6b559d81b439ae2a4') { throw 'Manim tree mismatch' }
+      - name: Windows batch startup and General/Kids local launch
+        run: python tests/windows_launcher_smoke.py
+      - name: Optional Manim fixed dependency installation on Windows
+        working-directory: workspaces/manim
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Windows Manim actual launcher check
+        shell: pwsh
+        run: |
+          .venv\Scripts\python.exe -c "import sys; sys.path.insert(0,'tests'); import windows_launcher_smoke as s; s.check_http(s.ROOT/'.venv'/'Scripts'/'python.exe','manim',3000,'Manim')"
