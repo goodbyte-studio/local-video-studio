@@ -1,0 +1,89 @@
+name: Prefixed studio migration review
+on:
+  push:
+    branches: [review/prefixed-kids-manim-consolidation]
+  pull_request:
+    paths:
+      - scripts/stage_workspace_consolidation.py
+      - 'workspaces/**'
+      - .github/workflows/prefixed-studio-migration-review.yml
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Stage exact workspace trees
+        run: python scripts/stage_workspace_consolidation.py
+      - name: Install browser and local render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install -r requirements.txt -r workspaces/kids/requirements.txt playwright==1.55.0
+          python -m playwright install --with-deps chromium
+      - name: Canonical regression suite
+        run: python -m unittest discover -s tests -v
+        env:
+          VIDEO_LLM_KEY: ''
+          VIDEO_SPEECH_KEY: ''
+      - name: Preserved Kids unit and browser workflows
+        working-directory: workspaces/kids
+        run: |
+          python -m unittest discover -s tests -v
+          python -m tests.run_gateway_ui
+        env:
+          VIDEO_LLM_KEY: ''
+          VIDEO_SPEECH_KEY: ''
+      - name: Build and check isolated Manim web edition
+        working-directory: workspaces/manim
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          npm run lint
+          npm run build
+      - name: Manim browser entry point
+        working-directory: workspaces/manim
+        run: |
+          npm run preview > /tmp/studio-manim-preview.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import time
+          from urllib.request import urlopen
+          from playwright.sync_api import sync_playwright
+          url="http://127.0.0.1:3000/"
+          for attempt in range(60):
+              try:
+                  with urlopen(url, timeout=2) as response:
+                      assert response.status == 200
+                  break
+              except OSError:
+                  time.sleep(1)
+          else:
+              raise RuntimeError("Manim preview did not start")
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(viewport={"width":1440,"height":900})
+              errors=[]
+              page.on("pageerror", lambda error: errors.append(str(error)))
+              page.route("**/*", lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1:3000/") else route.abort())
+              page.goto(url, wait_until="domcontentloaded")
+              page.get_by_role("navigation", name="Primary studio navigation").wait_for(timeout=30000)
+              page.get_by_label("Project title").wait_for()
+              page.locator("canvas").first.wait_for(timeout=30000)
+              assert not errors, errors
+              browser.close()
+          print("PASS: Manim browser editor, navigation and stage render")
+          PY
