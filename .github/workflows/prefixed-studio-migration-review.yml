@@ -43,6 +43,19 @@ jobs:
         working-directory: workspaces/kids
         run: |
           python -m unittest discover -s tests -v
+          # Preserve the source snapshot and all its assertions. The legacy
+          # test predates the collapsed Advanced production settings panel.
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("tests/run_gateway_ui.py")
+          source = path.read_text()
+          anchor = '                    page.locator("#crew").uncheck()'
+          assert source.count(anchor) == 1, "Unexpected Kids browser test version"
+          visible_route = ('                    page.get_by_text("Advanced production settings", exact=True).click()\n'
+                           '                    expect(page.locator("#crew")).to_be_visible()\n'
+                           + anchor)
+          path.write_text(source.replace(anchor, visible_route))
+          PY
           python -m tests.run_gateway_ui
         env:
           VIDEO_LLM_KEY: ''
