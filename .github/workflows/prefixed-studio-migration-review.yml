@@ -75,11 +75,11 @@ jobs:
       - name: Launch actual General and Kids entry points
         run: |
           python - <<'PY'
-          import subprocess,sys,time
+          import os,signal,subprocess,sys,time
           from urllib.request import urlopen
           from playwright.sync_api import sync_playwright
           for mode, port in [('general',8765),('kids',8766)]:
-              child=subprocess.Popen([sys.executable,'launch_studio.py','--mode',mode])
+              child=subprocess.Popen([sys.executable,'launch_studio.py','--mode',mode],start_new_session=True)
               try:
                   url=f'http://127.0.0.1:{port}/'
                   for attempt in range(30):
@@ -100,16 +100,18 @@ jobs:
                       assert page.title()
                       browser.close()
               finally:
-                  child.terminate()
+                  try: os.killpg(child.pid,signal.SIGTERM)
+                  except ProcessLookupError: pass
                   try: child.wait(timeout=10)
-                  except subprocess.TimeoutExpired: child.kill(); child.wait()
+                  except subprocess.TimeoutExpired:
+                      os.killpg(child.pid,signal.SIGKILL); child.wait()
           PY
       - name: Manim browser entry point and export
         working-directory: workspaces/manim
         run: |
-          python ../../launch_studio.py --mode manim > /tmp/studio-manim-preview.log 2>&1 &
+          setsid python ../../launch_studio.py --mode manim > /tmp/studio-manim-preview.log 2>&1 &
           pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          trap 'kill -- -"$pid" 2>/dev/null || true' EXIT
           python - <<'PY'
           import time,re,json,subprocess
           from pathlib import Path
