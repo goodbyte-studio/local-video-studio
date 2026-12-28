@@ -6,6 +6,9 @@ on:
     paths:
       - scripts/stage_workspace_consolidation.py
       - 'workspaces/**'
+      - launch_studio.py
+      - start-studio.bat
+      - 'tests/**'
       - .github/workflows/prefixed-studio-migration-review.yml
 permissions:
   contents: read
@@ -26,8 +29,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.4'
-      - name: Stage exact workspace trees
-        run: python scripts/stage_workspace_consolidation.py
+      - name: Verify committed workspace trees (no legacy repository access)
+        run: |
+          test "$(git rev-parse HEAD:workspaces/kids)" = 9c6e1866178551475d96b945d40dfaafb90f639b
+          test "$(git rev-parse HEAD:workspaces/manim)" = 0a1fc266a7e1328148fa3bb6b559d81b439ae2a4
       - name: Install browser and local render dependencies
         run: |
           sudo apt-get update
@@ -57,6 +62,7 @@ jobs:
           path.write_text(source.replace(anchor, visible_route))
           PY
           python -m tests.run_gateway_ui
+          python -m tests.run_oneclick_smoke
         env:
           VIDEO_LLM_KEY: ''
           VIDEO_SPEECH_KEY: ''
@@ -66,14 +72,47 @@ jobs:
           bun install --frozen-lockfile --ignore-scripts
           npm run lint
           npm run build
-      - name: Manim browser entry point
+      - name: Launch actual General and Kids entry points
+        run: |
+          python - <<'PY'
+          import subprocess,sys,time
+          from urllib.request import urlopen
+          from playwright.sync_api import sync_playwright
+          for mode, port in [('general',8765),('kids',8766)]:
+              child=subprocess.Popen([sys.executable,'launch_studio.py','--mode',mode])
+              try:
+                  url=f'http://127.0.0.1:{port}/'
+                  for attempt in range(30):
+                      try:
+                          with urlopen(url,timeout=2) as response:
+                              assert response.status==200
+                          break
+                      except OSError:
+                          if child.poll() is not None:
+                              raise RuntimeError(f'{mode} launcher exited: {child.returncode}')
+                          time.sleep(1)
+                  else:
+                      raise RuntimeError(f'{mode} did not open')
+                  with sync_playwright() as p:
+                      browser=p.chromium.launch()
+                      page=browser.new_page(viewport={'width':1280,'height':800})
+                      page.goto(url)
+                      assert page.title()
+                      browser.close()
+              finally:
+                  child.terminate()
+                  try: child.wait(timeout=10)
+                  except subprocess.TimeoutExpired: child.kill(); child.wait()
+          PY
+      - name: Manim browser entry point and export
         working-directory: workspaces/manim
         run: |
-          npm run preview > /tmp/studio-manim-preview.log 2>&1 &
+          python ../../launch_studio.py --mode manim > /tmp/studio-manim-preview.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           python - <<'PY'
-          import time
+          import time,re,json,subprocess
+          from pathlib import Path
           from urllib.request import urlopen
           from playwright.sync_api import sync_playwright
           url="http://127.0.0.1:3000/"
@@ -88,7 +127,7 @@ jobs:
               raise RuntimeError("Manim preview did not start")
           with sync_playwright() as p:
               browser=p.chromium.launch()
-              page=browser.new_page(viewport={"width":1440,"height":900})
+              page=browser.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
               errors=[]
               page.on("pageerror", lambda error: errors.append(str(error)))
               page.route("**/*", lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1:3000/") else route.abort())
@@ -96,7 +135,22 @@ jobs:
               page.get_by_role("navigation", name="Primary studio navigation").wait_for(timeout=30000)
               page.get_by_label("Project title").wait_for()
               page.locator("canvas").first.wait_for(timeout=30000)
+              page.get_by_role("button", name="Export Video", exact=True).click()
+              with page.expect_download(timeout=30000) as frame:
+                  page.get_by_role("button",name="Export PNG Frame").click()
+              assert Path(frame.value.path()).read_bytes().startswith(b"\\x89PNG\\r\\n\\x1a\\n"), "PNG export invalid"
+              page.get_by_role("button",name=re.compile("Active Scene Only")).click()
+              page.get_by_role("button",name="720p").click()
+              audio=page.get_by_label(re.compile("Mux audio track"))
+              if audio.is_enabled() and audio.is_checked(): audio.uncheck()
+              with page.expect_download(timeout=120000) as video:
+                  page.get_by_role("button",name="Render WebM Video").click()
+              path=Path(video.value.path())
+              assert path.stat().st_size>1000, "Empty export"
+              data=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(path)]))
+              assert any(stream["codec_type"]=="video" for stream in data["streams"]), data
+              assert not any(stream["codec_type"]=="audio" for stream in data["streams"]), "Unexpected audio track"
               assert not errors, errors
               browser.close()
-          print("PASS: Manim browser editor, navigation and stage render")
+          print("PASS: Manim launched editor, PNG and silent WebM export")
           PY
