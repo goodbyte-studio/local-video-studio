@@ -1,3 +1,4 @@
+import importlib.util
 import os
 from pathlib import Path
 import sys
@@ -5,7 +6,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import launch_studio as launch
+# Some historical speech tests import speech/launch_studio.py under the same
+# module name. Load the root menu explicitly, independent of test import order.
+spec = importlib.util.spec_from_file_location("unified_studio_launcher", Path(__file__).resolve().parents[1] / "launch_studio.py")
+assert spec is not None and spec.loader is not None
+launch = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(launch)
 
 class LaunchTests(unittest.TestCase):
     def setUp(self):
@@ -36,7 +42,7 @@ class LaunchTests(unittest.TestCase):
             self.assertNotIn("GEMINI_API_KEY",env)
 
     def test_manim_command_is_fixed_and_does_not_use_shell(self):
-        with patch("launch_studio.shutil.which",return_value="/fixture/node"):
+        with patch.object(launch.shutil,"which",return_value="/fixture/node"):
             command,cwd,env=launch.prepare("manim",self.root)
         self.assertEqual(cwd,self.root/"workspaces/manim")
         self.assertEqual(command,["/fixture/node",str(cwd/"node_modules/tsx/dist/cli.mjs"),str(cwd/"server.ts")])
@@ -46,7 +52,7 @@ class LaunchTests(unittest.TestCase):
         with patch.dict(os.environ, {"VIDEO_LLM_KEY":"synthetic"}):
             _,_,env=launch.prepare("general",self.root,inherit_provider_env=True)
             self.assertEqual(env["VIDEO_LLM_KEY"],"synthetic")
-        with patch("launch_studio.shutil.which",return_value=None):
+        with patch.object(launch.shutil,"which",return_value=None):
             with self.assertRaises(FileNotFoundError): launch.prepare("manim",self.root)
         with self.assertRaises(ValueError): launch.prepare("../arbitrary",self.root)
 
