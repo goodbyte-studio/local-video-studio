@@ -40,6 +40,19 @@ class Contract(unittest.TestCase):
         tiles=[a._layer_image(l,.5) for l in spec["layers"]]
         self.assertNotEqual(a._frame(spec,meta,tiles,0).tobytes(),a._frame(spec,meta,tiles,80).tobytes())
 
+    def test_title_font_metrics_allow_fractional_bounds(self):
+        for size in (46,64,82):
+            for weight in ("normal","bold"):
+                with self.subTest(size=size,weight=weight):
+                    data={"width":720,"height":720,"fps":30,"durationInFrames":60,"background":"#21443a",
+                          "layers":[{"type":"text","x":360,"y":360,"text":"An original title",
+                                     "font_size":size,"font_weight":weight,"fill":"#ffffff","max_width":576}]}
+                    spec=a.parse_source(json.dumps(data))
+                    tile=a._layer_image(spec["layers"][0],1)
+                    self.assertGreater(tile.width,0)
+                    self.assertGreater(tile.height,0)
+                    self.assertIsNotNone(tile.getbbox())
+
     def test_trusted_confirmation_without_runtime(self):
         with self.assertRaisesRegex(a.AuthoredCompositionError,"Confirm"):
             a.validate_source(a.EXAMPLE_TSX,dict(renderer="remotion",width=720,height=1280,fps=24,duration_seconds=6))
