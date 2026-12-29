@@ -91,6 +91,53 @@ def main():
                     page.set_viewport_size({"width":390,"height":844})
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                     page.locator("#new").click()
+                    page.locator("#titleComposer summary").click()
+                    page.locator("#cardText").fill("A new beginning")
+                    page.locator("#cardDuration").fill("2")
+                    page.locator("#cardBackground").fill("#21443a")
+                    page.locator("#cardColor").fill("#ffffff")
+                    cases=[("fade","720x1280"),("rise","1280x720"),("slide","720x720"),("pop","1280x720")]
+                    for n,(motion,aspect) in enumerate(cases):
+                        page.locator("#cardMotion").select_option(motion)
+                        page.locator("#cardAspect").select_option(aspect)
+                        if n:page.once("dialog",lambda dialog:dialog.accept())
+                        page.locator("#buildTitle").click()
+                        expect(page.locator("#kind")).to_have_value("compatible")
+                        expect(page.locator("#trusted")).not_to_be_checked()
+                        title_spec=json.loads(page.locator("#source").input_value())
+                        assert (title_spec["width"],title_spec["height"])==tuple(map(int,aspect.split("x")))
+                        assert title_spec["durationInFrames"]==60 and title_spec["background"]=="#21443a"
+                        title_layer=title_spec["layers"][0]
+                        assert title_layer["text"]=="A new beginning" and title_layer["opacity"]==0
+                        assert title_layer["keyframes"][-1]["scale"]==1
+                        assert (title_layer["x"]!=title_spec["width"]/2)==(motion=="slide")
+                        assert (title_layer["y"]!=title_spec["height"]/2)==(motion=="rise")
+                        assert (title_layer["scale"]!=1)==(motion=="pop")
+                        page.locator("#verify").click()
+                        expect(page.locator("#compositionState")).to_contain_text("Valid composition")
+                    prior=page.locator("#source").input_value()
+                    page.locator("#cardText").fill("New title")
+                    page.once("dialog",lambda dialog:dialog.dismiss())
+                    page.locator("#buildTitle").click()
+                    expect(page.locator("#source")).to_have_value(prior)
+                    page.locator("#render").click()
+                    wait_render(page,180000)
+                    expect(page.locator("#compositionState")).to_have_text("Validated and rendered · compatible")
+                    expect(page.locator("#review")).to_contain_text("Silent export")
+                    page.wait_for_function("() => {const v=document.getElementById('video'); return v.readyState>=2 && v.videoWidth===1280 && v.videoHeight===720;}",timeout=20000)
+                    page.get_by_text("Render details",exact=True).click()
+                    title_review=json.loads(page.locator("#details").inner_text())
+                    assert (title_review["width"],title_review["height"])==(1280,720),title_review
+                    assert abs(title_review["final_seconds"]-2)<.1,title_review
+                    # Frame comparisons use browser-decoded actual MP4 pixels, not a mock preview.
+                    def frame_bytes(at):
+                        page.locator("#video").evaluate("(v,t) => {v.currentTime=t;}",at)
+                        page.wait_for_function("(t) => {const v=document.getElementById('video');return !v.seeking && Math.abs(v.currentTime-t)<.1 && v.readyState>=2;}",arg=at,timeout=15000)
+                        return page.locator("#video").evaluate("""v=>{const c=document.createElement('canvas');c.width=320;c.height=180;const ctx=c.getContext('2d');ctx.drawImage(v,0,0,320,180);return c.toDataURL();}""")
+                    assert frame_bytes(.05)!=frame_bytes(1.5)
+                    page.get_by_text("Render details",exact=True).click()
+                    print("Quick title composer: all four presets checked, replacement cancellation verified, real MP4 decoded at two times",flush=True)
+                    page.locator("#new").click()
                     print('Starting trusted TSX mode',flush=True)
                     page.locator("#kind").select_option("remotion")
                     page.locator("#template").click()
