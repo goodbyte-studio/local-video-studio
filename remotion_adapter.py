@@ -264,7 +264,8 @@ def _layer_image(layer, factor):
         value = _wrap_text(layer["text"], font, layer["max_width"] * factor)
         d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
         box = d.multiline_textbbox((0, 0), value, font=font, align="center", spacing=5)
-        width, height = box[2] - box[0] + 6, box[3] - box[1] + 6
+        # Pillow may report fractional glyph bounds for some font/size combinations.
+        width, height = math.ceil(box[2] - box[0] + 6), math.ceil(box[3] - box[1] + 6)
         _require(width * height <= MAX_PIXELS * 3, "Text layout is too large; use shorter text or smaller type.")
         tile = Image.new("RGBA", (max(width, 1), max(height, 1)))
         ImageDraw.Draw(tile).multiline_text((3-box[0], 3-box[1]), value, font=font,
