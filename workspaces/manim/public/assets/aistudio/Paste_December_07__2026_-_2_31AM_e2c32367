@@ -1,0 +1,866 @@
+The biggest issue to solve is not simply adding more animation effects. It's making the output look like it was produced by a professional motion graphics designer, with excellent composition, typography, pacing, transitions, visual storytelling, sound design, and consistent visual identity.
+
+I recommend building it around one central idea:
+
+<box gap={2}> <title size="2xl">Manim Studio X</title> <title size="lg" color="secondary" weight="medium">From mathematical ideas to cinematic videos.</title> <AsyncImageGroup query={["premium dark motion graphics animation software interface timeline video editor UI","cinematic mathematical motion graphics glowing equations dark background","premium educational explainer animation geometric motion design typography","professional video editing software dark interface timeline preview"]} aspectRatio="16:9" layout="bento"/> **The goal:** You describe what you want to teach, and the studio helps create a visually stunning, professionally animated, narrated, edited, and export-ready video. </box>
+
+1. Features I would add
+Here are the features that would make the biggest difference.
+
+A. AI-powered video creation
+<badge color="success">Highest priority</badge>
+
+<AsyncImage query="AI storyboard visual scenes cinematic explainer video production storyboard dark interface" aspectRatio="16:9" width="100%"/>
+
+Add a completely new section called AI Video Director.
+
+Instead of forcing users to write Python scripts for everything, let them describe the video they want.
+
+Features:
+
+Text-to-animation: Describe a concept and generate a complete Manim scene.
+Topic-to-video: Enter a topic and generate a structured educational video.
+AI storyboard: Automatically divide the topic into scenes.
+AI scene designer: Suggest animations, diagrams, mathematical visualizations, and transitions.
+AI scriptwriter: Write the narration and match it to animations.
+AI visual polish: Improve spacing, colors, typography, transitions, and timing.
+AI code fixer: Detect rendering errors and repair scripts.
+AI animation enhancer: Improve existing animations without changing their educational meaning.
+AI continuation: Generate the next scene while maintaining the previous scene's visual style.
+Important: The AI should generate a storyboard first, then the user should be able to approve and edit it before rendering.
+
+B. Professional motion graphics engine
+<badge color="success">Critical for video quality</badge>
+
+This is where I would invest the most effort.
+
+<AsyncImageGroup query={["cinematic motion graphics glowing typography dark navy background","minimalist premium 3D geometric motion graphics animation","professional educational kinetic typography animation","cinematic abstract mathematical visualization particles light trails"]} aspectRatio="5:4"/>
+
+Your current animation engine has basic Manim effects. Add a dedicated motion design system.
+
+
+Feature	What it improves
+Advanced easing	Natural animation movement
+Motion blur	Cinematic movement
+Depth and parallax	Sense of depth
+Glow effects	Highlights and emphasis
+Particle systems	Visual energy
+Dynamic camera	Professional framing
+3D camera movements	Immersive explanations
+Smooth morphing	Better mathematical transitions
+Animated gradients	Modern visual identity
+Shadow and lighting	Visual separation
+Depth of field	Cinematic focus
+Procedural backgrounds	Richer compositions
+I would also add a transition library:
+
+Smooth zoom transitions
+Camera pan transitions
+Morph transitions
+Wipe transitions
+Blur transitions
+Shape transformations
+Perspective transitions
+Scene-to-scene match cuts
+Cinematic reveal transitions
+One important detail: these should be optimized and selectively applied. Too many effects can make educational videos look cluttered.
+
+C. Advanced mathematical visualization
+<AsyncImageGroup query={["3D mathematical surface visualization colorful mesh","Fourier series mathematical visualization sine waves","complex mathematical fractal visualization cinematic","3D vector field visualization mathematical animation"]} aspectRatio="5:4"/>
+
+Add a dedicated Mathematical Visualization Lab.
+
+Missing capabilities worth adding:
+
+3D surfaces and parametric surfaces.
+Vector fields and flow fields.
+Complex numbers and complex planes.
+Fourier series visualizations.
+Calculus and derivative visualizations.
+Integral area animations.
+Differential equations.
+Probability distributions.
+Matrix transformations.
+Eigenvectors and eigenvalues.
+Fractals and recursive geometry.
+Graph theory.
+Coordinate transformations.
+Animated function plotting.
+Interactive mathematical objects.
+Also add a graphing engine with support for:
+
+Function plotting.
+Live parameter changes.
+Animated graphs.
+Multiple function comparisons.
+Tangent and secant lines.
+Riemann sums.
+Parametric curves.
+D. Professional typography system
+<AsyncImage query="premium kinetic typography motion graphics design editorial typography animation black background" aspectRatio="16:9" width="100%"/>
+
+Text is one of the biggest factors separating amateur explainer videos from professional ones.
+
+Add:
+
+Font library with modern fonts.
+Font pairing recommendations.
+Automatic text hierarchy.
+Word-by-word kinetic typography.
+Character-by-character animation.
+Animated text highlighting.
+Gradient text.
+Outline and shadow text.
+Automatic line wrapping.
+Smart text positioning.
+Equation typography presets.
+Mathematical notation styling.
+Dynamic subtitle animations.
+Include typography presets:
+
+Apple keynote style.
+Modern documentary.
+Minimal academic.
+Cinematic science.
+Premium tech explainer.
+Editorial magazine.
+E. Audio and sound design studio
+<badge color="success">Major missing feature</badge>
+
+<AsyncImage query="professional audio editing digital audio workstation multitrack timeline dark interface" aspectRatio="16:9" width="100%"/>
+
+A professional video needs more than visuals.
+
+Add:
+
+AI voiceover generation.
+Multiple narration voices.
+Voice cloning only with appropriate consent.
+Automatic narration timing.
+Background music library.
+Sound effect library.
+Scene-specific sound effects.
+Automatic audio ducking.
+Music beat synchronization.
+Audio waveform timeline.
+Fade-in and fade-out.
+Noise reduction.
+Volume automation.
+Subtitle generation.
+Word-level subtitle synchronization.
+The AI should understand the scene and recommend subtle sounds, rather than adding random sound effects.
+
+F. Visual asset and design library
+<AsyncImageGroup query={["premium motion graphics icon library 3D illustrations","modern educational infographic design vector illustrations","minimalist isometric technology illustrations blue purple"]} aspectRatio="5:4"/>
+
+Expand the existing asset library with:
+
+SVG illustrations.
+Animated SVGs.
+Lottie animations.
+3D models.
+Icons.
+Infographic elements.
+Device mockups.
+Scientific illustrations.
+Character illustrations.
+Background textures.
+Gradient backgrounds.
+Particle overlays.
+Mathematical diagram templates.
+Add an asset search system and categories.
+
+Also include an automatic image optimizer so uploaded images don't unnecessarily slow down rendering.
+
+2. Make the videos look significantly more polished
+This deserves its own dedicated system.
+
+I would introduce a feature called Cinematic Quality Engine.
+
+<AsyncImageGroup query={["premium cinematic educational science explainer video motion design","beautiful dark mathematical animation glowing equations and geometric shapes","professional documentary motion graphics scientific visualization","minimal modern explainer animation smooth typography and diagrams"]} aspectRatio="16:9"/>
+
+The engine should analyze every scene and identify visual problems.
+
+The quality checklist
+
+Quality factor	What the AI should check
+Composition	Is everything positioned correctly?
+Spacing	Are objects overcrowded?
+Typography	Is text readable and consistent?
+Hierarchy	Is the important information obvious?
+Timing	Are animations too fast or too slow?
+Transitions	Do scenes connect naturally?
+Color	Are colors consistent?
+Motion	Does movement feel smooth?
+Storytelling	Does every scene communicate something?
+Audio	Does narration match the animation?
+Introduce automatic visual refinement
+Before exporting, the AI should offer:
+
+Fix composition: Automatically reposition overlapping objects.
+Improve typography: Fix font sizes, spacing, alignment, and hierarchy.
+Improve animation: Replace abrupt movements with smoother transitions.
+Improve pacing: Adjust scene durations and pauses.
+Improve color: Make colors consistent throughout the video.
+Improve storytelling: Remove unnecessary visual elements and strengthen scene transitions.
+Improve audio: Align narration, music, and sound effects.
+Add quality presets
+<box gap={3}> <row align=start gap={3}> <AsyncImage query="minimalist clean white educational explainer animation design" aspectRatio="5:4" maxWidth="112px"/> <box flex="1" gap={1}> **Minimal Clean**
+
+
+  White backgrounds, elegant typography, thin lines, subtle motion, clean diagrams.
+</box>
+</row> <divider color="subtle"/> <row align=start gap={3}> <AsyncImage query="cinematic dark blue purple science motion graphics glowing equations" aspectRatio="5:4" maxWidth="112px"/> <box flex="1" gap={1}> **Cinematic Science**
+
+
+  Dark backgrounds, glowing mathematical objects, depth, dramatic reveals.
+</box>
+</row> <divider color="subtle"/> <row align=start gap={3}> <AsyncImage query="premium Apple keynote inspired minimal presentation motion graphics" aspectRatio="5:4" maxWidth="112px"/> <box flex="1" gap={1}> **Keynote Premium**
+
+
+  Minimal compositions, precise spacing, elegant typography, sophisticated transitions.
+</box>
+</row> <divider color="subtle"/> <row align=start gap={3}> <AsyncImage query="modern colorful educational infographic animation design" aspectRatio="5:4" maxWidth="112px"/> <box flex="1" gap={1}> **Modern Explainer**
+
+
+  Bright colors, infographic layouts, diagrams, animated labels and callouts.
+</box>
+</row> <divider color="subtle"/> <row align=start gap={3}> <AsyncImage query="premium futuristic technology documentary motion graphics dark interface" aspectRatio="5:4" maxWidth="112px"/> <box flex="1" gap={1}> **Tech Documentary**
+
+
+  Sophisticated charts, cinematic transitions, atmospheric backgrounds and data visualization.
+</box>
+</row> </box>
+
+3. Completely redesign the UI
+I would move away from a conventional code editor interface and build something that feels like a combination of After Effects, a professional video editor, and a modern AI creative tool.
+
+Proposed studio interface
+<AsyncImage query="premium dark professional motion graphics video editing software UI interface three panels timeline preview inspector modern sleek design" aspectRatio="16:9" width="100%"/>
+
+Main layout
+<box border radius="2xl" clip gap={0}> <box background="#10131D" theme="dark" padding={3} gap={2}> <row align="center"> <row align="center" gap={2}> <box background="#7867FF" radius="md" size="30px" align="center" justify="center"> <icon name="aperture" color="#FFFFFF" size="lg"/> </box> **MANIM STUDIO** </row> <spacer/> <badge color="success">Autosaved</badge> <icon name="settings" color="#A7ADC1"/> <icon name="circle-user-round" color="#A7ADC1"/> </row> <divider color="#303548"/> <row align="center"> <text color="#A7ADC1" size="xs">PROJECT / Untitled Explainer</text> <spacer/> <badge color="info">1080p</badge> <badge color="secondary">30 FPS</badge> </row> </box> <grid columns={["minmax(0, 0.85fr)","minmax(0, 2fr)","minmax(0, 0.85fr)"]} gap={0}> <grid-item> <box background="#171B29" theme="dark" padding={2} gap={3}> <text color="#A9B1CA" weight="semibold" size="xs">PROJECT</text> <row align="center" gap={2}> <icon name="layers" color="#9E8AFF"/> <text color="#FFFFFF" size="xs">Scenes</text> </row> <row align="center" gap={2}> <icon name="image" color="#9E8AFF"/> <text color="#FFFFFF" size="xs">Assets</text> </row> <row align="center" gap={2}> <icon name="shapes" color="#9E8AFF"/> <text color="#FFFFFF" size="xs">Elements</text> </row> <row align="center" gap={2}> <icon name="audio-lines" color="#9E8AFF"/> <text color="#FFFFFF" size="xs">Audio</text> </row> <divider color="#303548"/> <text color="#A9B1CA" size="xs" weight="semibold">SCENES</text> {#each ["Introduction","Main Concept","Visualization","Conclusion"] as scene,i} <box background={i===1?"#34304E":"#202638"} radius="md" padding={2}> <text color="#FFFFFF" size="xs">{i+1}. {scene}</text> </box> {/each} </box> </grid-item> <grid-item> <box background="#0D1019" theme="dark" padding={2} gap={2}> <row justify="between"> <text color="#C4C9DA" size="xs">VIDEO CANVAS</text> <icon name="maximize-2" color="#A7ADC1"/> </row> <box background="#161C30" aspectRatio="16 / 9" radius="lg" align="center" justify="center" padding={3} gap={2}> <title color="#FFFFFF" size="xl">The Beauty of Mathematics</title> <title color="#A997FF" size="2xl">E = mc²</title> <text color="#B4BBD0" size="xs">A cinematic mathematical journey</text> <icon name="play-circle" color="#FFFFFF" size="2xl"/> </box> <row justify="center" gap={4}> <icon name="skip-back" color="#B9BFD0"/> <icon name="play" color="#FFFFFF"/> <icon name="skip-forward" color="#B9BFD0"/> </row> <text color="#A9B1CA" size="xs" textAlign="center">00:12 / 02:45</text> </box> </grid-item> <grid-item> <box background="#171B29" theme="dark" padding={2} gap={3}> <text color="#A9B1CA" size="xs" weight="semibold">INSPECTOR</text> <text color="#FFFFFF" size="xs">Scene Properties</text> <text color="#A9B1CA" size="xs">Animation</text> <badge color="info">Smooth</badge> <text color="#A9B1CA" size="xs">Duration</text> <title color="#FFFFFF" size="lg">4.5s</title> <divider color="#303548"/> <text color="#A9B1CA" size="xs">AI DESIGN ASSISTANT</text> <box background="#27213E" radius="md" padding={2}> <text color="#FFFFFF" size="xs">Improve scene composition and typography</text> </box> </box> </grid-item> </grid> <box background="#131725" theme="dark" padding={3} gap={2}> <row align="center"> **TIMELINE** <spacer/> <icon name="zoom-out" color="#A9B1CA"/> <icon name="zoom-in" color="#A9B1CA"/> </row> <row gap={1}> {#each [{n:"Intro",c:"#6654BB"},{n:"Concept",c:"#267EAC"},{n:"Graph",c:"#218C7B"},{n:"Conclusion",c:"#9B6C37"}] as item} <box background={item.c} radius="sm" flex="1" padding={2}> <text color="#FFFFFF" size="xs">{item.n}</text> </box> {/each} </row> <text color="#A9B1CA" size="xs">SCENE TRACK • AUDIO TRACK • NARRATION TRACK</text> </box> </box> <caption>Conceptual interface mockup, showing the proposed layout rather than a working studio.</caption>
+
+UI changes I strongly recommend
+Left sidebar: Scenes, assets, templates, elements and audio.
+Center: Large video canvas with live preview.
+Right sidebar: Context-aware property inspector.
+Bottom: Multi-track timeline with scene and audio tracks.
+Top bar: Project controls, aspect ratio, resolution, render and export.
+AI assistant: Floating panel accessible from anywhere.
+Add a new AI command bar
+A command bar that lets you type instructions like:
+
+"Make this animation more cinematic."
+"Change the background to dark navy."
+"Make the equation appear word by word."
+"Add a camera zoom toward the graph."
+"Make all transitions smoother."
+"Create a 3D version of this diagram."
+"Synchronize the animation with narration."
+This is much more intuitive than manually changing dozens of settings.
+
+4. Features that would make Manim Studio stand out
+These are additional capabilities I would consider beyond your current feature list.
+
+
+Feature	Why it matters
+Scene graph editor	Visually select and organize objects
+Keyframe editor	Precise control over animation
+Multi-track timeline	Professional editing workflow
+Camera path editor	Cinematic camera movement
+3D viewport	More sophisticated visualizations
+SVG path animation	Beautiful vector motion
+Masking and clipping	Advanced visual compositions
+Dynamic charts	Animated data storytelling
+Reusable components	Consistent scenes
+Brand kits	Consistent fonts and colors
+Version history	Restore previous projects
+Collaborative editing	Work with others
+Project templates	Faster production
+Auto-save	Prevent lost work
+Render queue	Manage multiple exports
+Render recovery	Recover interrupted jobs
+Preview quality modes	Faster iteration
+Custom transitions	Better scene continuity
+Caption editor	Professional subtitles
+Export presets	YouTube, Shorts, Reels and more
+One particularly useful feature would be Global Style Control.
+
+Set a visual identity once, and all scenes automatically follow it:
+
+Primary and secondary colors.
+Font families.
+Heading sizes.
+Equation styles.
+Stroke widths.
+Backgrounds.
+Transition style.
+Animation speed.
+5. My recommended feature priorities
+Don't try to build everything simultaneously. Build in stages.
+
+<box border radius="lg" gap={3} padding={3}> <box gap={1}> <row align="center" justify="between"> **Phase 1 – Video quality** <badge color="success">First</badge> </row> - Cinematic Quality Engine - Typography system - Better transitions and easing - Composition analyzer - Professional visual presets - Improved scene pacing </box> <divider color="subtle"/> <box gap={1}> **Phase 2 – AI creation** - AI Video Director - Script-to-storyboard - Automatic scene generation - AI voiceovers - AI code repair - Automatic subtitles </box> <divider color="subtle"/> <box gap={1}> **Phase 3 – Professional editing** - Multi-track timeline - Keyframe editor - Scene graph - Audio mixing - Camera controls - SVG and vector animation </box> <divider color="subtle"/> <box gap={1}> **Phase 4 – Advanced capabilities** - 3D animation - Advanced mathematical visualizations - Particle engine - Motion blur - Collaborative projects - Render farm and cloud rendering </box> </box>
+
+6. The master prompt for your AI developer
+This is the prompt I would actually give to your AI coding agent. It is designed to make the AI improve your existing application rather than simply generate a completely different application or a pretty but nonfunctional UI.
+
+<badge color="success">Recommended – Copy the complete prompt</badge>
+
+<WritingBlock id="83192" variant="document"># MASTER DEVELOPMENT PROMPT: TRANSFORM MANIM STUDIO INTO A PREMIUM AI-POWERED CINEMATIC ANIMATION STUDIO
+
+You are a world-class full-stack engineer, creative technologist, motion graphics designer, animation engineer, UI/UX architect, and AI product developer.
+
+Your task is to transform my existing Manim Studio application into an exceptionally polished, professional, AI-powered mathematical animation and explainer video production platform.
+
+Do not treat this as a simple code editor upgrade. Build a complete creative production environment that combines the best aspects of professional motion graphics software, video editing applications, mathematical visualization tools, and modern AI creative platforms.
+
+The finished product should feel premium, futuristic, elegant, intuitive, and exceptionally well engineered.
+
+1. IMPORTANT DEVELOPMENT RULES
+Before making changes:
+
+Inspect the entire existing codebase.
+Understand the current frontend, rendering engine, component architecture, and export pipeline.
+Identify existing features that work and preserve them.
+Identify incomplete, broken, placeholder, and poorly implemented features.
+Create an implementation plan.
+Upgrade the existing application instead of unnecessarily rebuilding it from scratch.
+Do not remove existing functionality.
+Do not replace working functionality with fake demonstrations.
+Every visible button and control must perform its advertised function.
+Do not hardcode fake AI responses, fake rendering progress, or fake export results.
+Build reusable, modular components.
+Keep the application responsive and performant.
+Handle errors, rendering failures, and interrupted exports gracefully.
+Implement changes in manageable stages and test each stage.
+
+2. NEW PRODUCT IDENTITY
+Transform the application into:
+
+MANIM STUDIO X
+
+Tagline: "Turn ideas into cinematic explanations."
+
+The application should be an advanced creative environment for producing:
+
+Mathematical animations.
+Scientific explainers.
+Educational documentaries.
+Technology explainers.
+Animated diagrams.
+Data visualizations.
+Graph animations.
+2D and 3D mathematical visualizations.
+Cinematic educational content.
+3. COMPLETE UI REDESIGN
+Create an elegant, dark-first interface inspired by premium creative applications.
+
+Design requirements:
+
+Deep charcoal and midnight backgrounds.
+Sophisticated purple, electric blue, and cyan accent colors.
+Subtle gradients.
+Soft shadows.
+Refined borders.
+Beautiful typography.
+Smooth transitions.
+Minimal visual clutter.
+Consistent spacing.
+Carefully designed icons.
+High-quality empty states.
+Elegant tooltips.
+Contextual settings panels.
+Avoid excessive glassmorphism, excessive gradients, oversized controls, and unnecessary decoration.
+
+The interface must prioritize usability.
+
+Main workspace
+Create a professional workspace with five main areas:
+
+A. TOP TOOLBAR
+
+Project name.
+Autosave indicator.
+Undo and redo.
+Preview.
+Render.
+Export.
+Aspect ratio.
+Resolution.
+Frame rate.
+Project settings.
+B. LEFT SIDEBAR
+
+Scene explorer.
+Asset library.
+Templates.
+Elements.
+Shapes.
+Mathematical objects.
+Audio.
+Project files.
+C. CENTER CANVAS
+
+Large live video preview.
+16:9, 9:16, and 1:1 aspect ratios.
+Zoom controls.
+Fit-to-screen.
+Safe-area guides.
+Grid and snapping.
+Coordinate inspection.
+Full-screen preview.
+Playback controls.
+D. RIGHT INSPECTOR
+
+Selected object properties.
+Position and scale.
+Rotation.
+Fill and stroke.
+Opacity.
+Typography.
+Animation properties.
+Timing.
+Easing.
+Effects.
+Camera settings.
+E. BOTTOM TIMELINE
+
+Scene tracks.
+Object tracks.
+Animation tracks.
+Audio tracks.
+Narration tracks.
+Subtitle tracks.
+Keyframes.
+Timeline zoom.
+Playhead.
+Scene markers.
+Duration controls.
+Make panels resizable and collapsible.
+
+4. AI VIDEO DIRECTOR
+Create a powerful AI Video Director.
+
+Users should be able to enter:
+
+"Create a 90-second cinematic explanation of Fourier transforms."
+
+The AI should:
+
+Understand the subject.
+Determine the target audience.
+Generate an educational narrative.
+Divide the narrative into scenes.
+Create a storyboard.
+Suggest visual metaphors.
+Generate mathematical visualizations where appropriate.
+Write Manim scene code.
+Add narration.
+Synchronize animations with narration.
+Recommend transitions.
+Apply a consistent visual style.
+Generate a preview.
+Allow users to edit individual scenes.
+Produce the final video.
+Never automatically finalize an entire project without allowing the user to review and edit the storyboard.
+
+Add AI commands:
+
+Improve this scene.
+Make this more cinematic.
+Fix overlapping objects.
+Improve typography.
+Simplify this visualization.
+Add a mathematical diagram.
+Create a 3D visualization.
+Improve animation timing.
+Add narration.
+Make this more engaging.
+Continue the animation.
+Rewrite this scene.
+5. CINEMATIC QUALITY ENGINE
+This is one of the most important features.
+
+Build a quality analysis and refinement engine.
+
+It must inspect scenes for:
+
+Poor composition.
+Overlapping objects.
+Inconsistent margins.
+Incorrect text sizing.
+Poor contrast.
+Inconsistent color palettes.
+Abrupt transitions.
+Excessive animation speed.
+Insufficient pauses.
+Unbalanced layouts.
+Text extending outside the canvas.
+Unnecessary visual elements.
+Inconsistent animation styles.
+Provide separate refinement actions:
+
+Improve composition.
+Improve typography.
+Improve motion.
+Improve transitions.
+Improve pacing.
+Improve color.
+Improve readability.
+Improve storytelling.
+Improve audio synchronization.
+Show meaningful warnings and recommendations.
+
+Do not modify the mathematical meaning or correctness of the original animation.
+
+Allow users to preview and accept or reject suggested changes.
+
+6. ADVANCED MOTION GRAPHICS ENGINE
+Upgrade the visual animation capabilities.
+
+Implement or integrate support for:
+
+Smooth easing curves.
+Custom easing curves.
+Motion blur.
+Glow.
+Shadows.
+Gradients.
+Masks.
+Clipping.
+SVG path animation.
+Shape morphing.
+Camera movement.
+Zoom and pan.
+Parallax.
+Particle systems.
+Animated backgrounds.
+Motion trails.
+Dynamic lighting.
+Depth effects.
+Animated highlights.
+Kinetic typography.
+Add a reusable transition library:
+
+Zoom.
+Pan.
+Morph.
+Wipe.
+Dissolve.
+Blur.
+Fade.
+Perspective.
+Shape reveal.
+Match cut.
+Keep effects configurable and avoid overusing them.
+
+7. MATHEMATICAL VISUALIZATION LAB
+Expand mathematical capabilities with:
+
+3D surfaces.
+Parametric curves.
+Vector fields.
+Complex planes.
+Fourier series.
+Calculus.
+Derivatives.
+Integrals.
+Riemann sums.
+Differential equations.
+Probability distributions.
+Matrix transformations.
+Eigenvectors.
+Fractals.
+Graph theory.
+Number theory.
+Animated coordinate systems.
+Dynamic function graphs.
+Create interactive parameter controls wherever practical.
+
+Preserve mathematical precision and ensure equations render correctly.
+
+8. PROFESSIONAL TYPOGRAPHY SYSTEM
+Create a centralized typography engine.
+
+Include:
+
+Font selection.
+Font pairing.
+Font weights.
+Letter spacing.
+Line height.
+Automatic text wrapping.
+Text alignment.
+Animated highlights.
+Word-by-word reveals.
+Character-by-character reveals.
+Gradient text.
+Equation styling.
+Subtitle styling.
+Provide professional typography presets:
+
+Cinematic documentary.
+Minimal academic.
+Premium technology.
+Modern explainer.
+Editorial.
+Keynote-inspired.
+Ensure fonts are loaded correctly and included or embedded where licensing permits.
+
+9. AUDIO STUDIO
+Add a professional audio environment.
+
+Features:
+
+AI narration integration.
+Multiple voice options.
+User-uploaded audio.
+Background music.
+Sound effects.
+Audio waveform.
+Multi-track audio editing.
+Volume automation.
+Fade in and fade out.
+Audio ducking.
+Narration synchronization.
+Subtitle generation.
+Word-level timing.
+Music beat markers.
+Use actual audio provider integrations where configured. Do not simulate voice generation.
+
+Respect consent requirements for voice cloning.
+
+10. ADVANCED ASSET LIBRARY
+Expand the asset library with:
+
+SVG.
+PNG.
+JPG.
+WebP.
+Lottie.
+3D assets.
+Icons.
+Scientific illustrations.
+Mathematical diagrams.
+Infographics.
+Background textures.
+Animated overlays.
+Device mockups.
+Add:
+
+Search.
+Categories.
+Favorites.
+Upload.
+Asset previews.
+Asset replacement.
+Asset optimization.
+Reusable project assets.
+11. GLOBAL DESIGN SYSTEM
+Add a global style manager.
+
+Allow users to configure:
+
+Primary color.
+Secondary color.
+Accent color.
+Background.
+Heading font.
+Body font.
+Mathematical font.
+Stroke width.
+Corner radius.
+Shadows.
+Animation speed.
+Transition style.
+Default spacing.
+All scenes should inherit the global design system unless explicitly overridden.
+
+12. PROFESSIONAL VIDEO EDITING
+Improve the timeline with:
+
+Multiple tracks.
+Drag-and-drop scene ordering.
+Scene trimming.
+Keyframe editing.
+Animation timing controls.
+Audio tracks.
+Subtitle tracks.
+Track visibility.
+Track locking.
+Timeline snapping.
+Timeline zoom.
+Playhead scrubbing.
+Scene markers.
+Undo and redo.
+Allow individual scenes to be rendered independently for faster iteration.
+
+13. RENDERING AND EXPORT
+Improve the entire rendering pipeline.
+
+Support:
+
+720p.
+1080p.
+1440p.
+4K where the rendering backend supports it.
+24 FPS.
+30 FPS.
+60 FPS.
+Landscape.
+Portrait.
+Square.
+PNG sequences.
+WebM.
+MP4 when supported by the backend.
+Add:
+
+Render queue.
+Render progress.
+Estimated completion time where measurable.
+Cancel render.
+Retry failed render.
+Recover interrupted jobs.
+Export presets.
+Quality settings.
+Audio encoding settings.
+Final output preview.
+Clearly distinguish preview rendering from final rendering.
+
+Never report successful exports unless a valid downloadable file has actually been generated.
+
+14. PROJECT MANAGEMENT
+Implement:
+
+Autosave.
+Project history.
+Version snapshots.
+Duplicate project.
+Rename.
+Import.
+Export project.
+Asset management.
+Reusable scene templates.
+Render history.
+If cloud storage is available, integrate it through a proper backend and authentication system.
+
+15. PERFORMANCE AND ARCHITECTURE
+The application must remain responsive.
+
+Use:
+
+Modular architecture.
+Efficient rendering.
+Lazy loading.
+Asset caching.
+Preview quality modes.
+Background rendering where supported.
+Memory management.
+Proper cleanup of animation objects.
+Render job isolation.
+Error boundaries.
+Efficient timeline updates.
+Do not run untrusted Python scripts directly on the main application server without isolation.
+
+Use a secure, resource-limited rendering environment.
+
+16. QUALITY ASSURANCE
+Test the application systematically.
+
+Verify:
+
+Existing Manim scripts still work.
+All existing starter templates work.
+Mathematical equations render correctly.
+Animations complete successfully.
+Scene transitions work.
+Uploaded assets work.
+Timeline controls work.
+Audio synchronization works.
+Aspect ratio changes work.
+Exported videos are valid.
+Downloaded files open correctly.
+UI remains responsive.
+Errors are communicated clearly.
+Do not leave placeholder buttons or decorative controls pretending to be functional features.
+
+17. FINAL PRODUCT EXPECTATION
+The final result should feel like a premium professional creative application, not a basic browser-based Python editor.
+
+The most important outcome is video quality.
+
+A user should be able to create a complete educational explainer with:
+
+Excellent composition.
+Beautiful typography.
+Sophisticated animations.
+Consistent colors.
+Natural pacing.
+Seamless transitions.
+Accurate mathematics.
+Professional narration.
+Proper sound design.
+High-quality export.
+Prioritize genuine functionality over feature count.
+
+Build the application incrementally, preserve existing working capabilities, and provide a clear summary of completed features, remaining work, and any external services or API keys required.
+
+The ultimate objective:
+
+MAKE MANIM STUDIO X A PLACE WHERE USERS CAN CREATE EDUCATIONAL VIDEOS THAT LOOK AND FEEL LIKE THEY WERE PRODUCED BY A PROFESSIONAL MOTION DESIGN STUDIO.</WritingBlock>
+
+7. Three more ideas that could make this exceptional
+These are the features I think could give Manim Studio a real competitive advantage.
+
+1. AI Visual Storytelling
+Instead of simply animating equations, the AI should explain concepts visually.
+
+For example, if someone enters "Explain how neural networks learn," the AI might produce:
+
+<AsyncImageGroup query={["neural network educational animation glowing connected nodes dark background","artificial neural network forward propagation motion graphics visualization","gradient descent loss landscape mathematical visualization cinematic"]} aspectRatio="5:4"/>
+
+Scene 1: Introduce a neural network.
+Scene 2: Show information flowing through neurons.
+Scene 3: Visualize predictions.
+Scene 4: Show the error.
+Scene 5: Animate gradient descent.
+Scene 6: Show the network improving.
+Every scene should communicate a concept rather than just look attractive.
+
+2. Reference Video Style Analyzer
+Let users upload a video or provide a reference video link.
+
+The AI analyzes its broad visual characteristics:
+
+Color palette.
+Typography.
+Animation speed.
+Transition types.
+Camera movement.
+Composition.
+Scene pacing.
+Then it creates an original style preset inspired by those characteristics, without copying protected footage or exact creative assets.
+
+3. One-Click Video Makeover
+This could become your signature feature.
+
+A user uploads an existing Manim project and clicks:
+
+<box border radius="xl" padding={3} gap={3}> <row align="center"> <box background="#25213D" radius="lg" size="44px" align="center" justify="center"> <icon name="wand-sparkles" color="#B9A3FF" size="2xl"/> </box> <box flex="1" gap={1}> **AI Cinematic Makeover** <text color="secondary" size="xs">Upgrade an existing animation into a professional explainer.</text> </box> </row> <divider color="subtle"/> <row align="center" justify="between"> <text color="secondary" size="sm">Composition</text> <badge color="success">Optimized</badge> </row> <row align="center" justify="between"> <text color="secondary" size="sm">Typography</text> <badge color="success">Improved</badge> </row> <row align="center" justify="between"> <text color="secondary" size="sm">Transitions</text> <badge color="success">Enhanced</badge> </row> <row align="center" justify="between"> <text color="secondary" size="sm">Sound design</text> <badge color="info">Suggested</badge> </row> <button block onClick={() => GenUI.issueNewTurn("Design a detailed technical implementation plan for the AI Cinematic Makeover feature in Manim Studio X, including scene analysis, safe code transformation, preview comparison, and rendering.")}> Design this feature <icon name="arrow-right" size="sm"/> </button> </box>
+
+It should preserve the original mathematical content while upgrading the presentation.
+
+My final recommendation
+If I were building this product, I would focus on these five things above everything else:
+
+AI Video Director – Turn a topic into a complete editable video.
+Cinematic Quality Engine – Make every scene look professionally designed.
+Professional timeline and keyframe editor – Give users precise creative control.
+Audio and narration studio – Make the videos feel like complete productions.
+Premium UI redesign – Make the entire experience feel like professional creative software.
+One architectural recommendation: don't try to turn Manim itself into a complete After Effects replacement. Keep Manim as the mathematical animation engine, then build a separate, well-integrated motion graphics, compositing, audio, and editing layer around it. That will give you much more flexibility without sacrificing mathematical accuracy.
+
+The ultimate vision: A user types a topic, the AI understands it, creates a storyboard, generates the mathematics, designs the visuals, animates the scenes, adds narration and sound, checks quality, and produces a beautiful finished video. The user remains the creative director throughout.
+
+

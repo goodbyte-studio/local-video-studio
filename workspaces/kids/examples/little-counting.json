@@ -1,0 +1,977 @@
+{
+  "title": "Bunny counts three flowers",
+  "description": "An original counting exercise for adult-reviewed ages 3–5. Caption gaps are intentional. No generated speech or music.",
+  "format": "square",
+  "age_group": "3-5",
+  "content_mode": "learn",
+  "bookends": true,
+  "artwork": {
+    "meadow": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1,
+          "fill": "#dbedf0"
+        },
+        {
+          "kind": "ellipse",
+          "x": -0.18,
+          "y": 0.28,
+          "w": 0.81,
+          "h": 0.49,
+          "fill": "#d1e4c0",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.4,
+          "y": 0.32,
+          "w": 0.84,
+          "h": 0.44,
+          "fill": "#c2d9b1",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0.57,
+          "w": 1,
+          "h": 0.43,
+          "fill": "#a3c58e"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0,
+              0.87
+            ],
+            [
+              0.18,
+              0.79
+            ],
+            [
+              0.46,
+              0.77
+            ],
+            [
+              0.72,
+              0.7
+            ],
+            [
+              1,
+              0.7
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "fill": "#dce1ae"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0,
+              0.91
+            ],
+            [
+              0.22,
+              0.84
+            ],
+            [
+              0.52,
+              0.82
+            ],
+            [
+              0.7,
+              0.76
+            ],
+            [
+              1,
+              0.76
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "fill": "#e7dfbe"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.081,
+              0.673
+            ],
+            [
+              0.09,
+              0.66
+            ],
+            [
+              0.09899999999999999,
+              0.672
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.161,
+              0.763
+            ],
+            [
+              0.17,
+              0.75
+            ],
+            [
+              0.17900000000000002,
+              0.762
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.871,
+              0.633
+            ],
+            [
+              0.88,
+              0.62
+            ],
+            [
+              0.889,
+              0.632
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.941,
+              0.6930000000000001
+            ],
+            [
+              0.95,
+              0.68
+            ],
+            [
+              0.959,
+              0.6920000000000001
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.101,
+              0.953
+            ],
+            [
+              0.11,
+              0.94
+            ],
+            [
+              0.119,
+              0.952
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.801,
+              0.903
+            ],
+            [
+              0.81,
+              0.89
+            ],
+            [
+              0.8190000000000001,
+              0.902
+            ]
+          ],
+          "stroke": "#6d996f",
+          "stroke_width": 0.006,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.09,
+              0.65
+            ],
+            [
+              0.09,
+              0.676
+            ]
+          ],
+          "stroke": "#4f8866",
+          "stroke_width": 0.005,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.078,
+          "y": 0.636,
+          "w": 0.024,
+          "h": 0.024,
+          "fill": "#f8ce7d",
+          "stroke": "#b38e71",
+          "stroke_width": 0.003
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.95,
+              0.66
+            ],
+            [
+              0.95,
+              0.686
+            ]
+          ],
+          "stroke": "#4f8866",
+          "stroke_width": 0.005,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.938,
+          "y": 0.646,
+          "w": 0.024,
+          "h": 0.024,
+          "fill": "#efaca7",
+          "stroke": "#b38e71",
+          "stroke_width": 0.003
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.81,
+              0.88
+            ],
+            [
+              0.81,
+              0.906
+            ]
+          ],
+          "stroke": "#4f8866",
+          "stroke_width": 0.005,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.798,
+          "y": 0.866,
+          "w": 0.024,
+          "h": 0.024,
+          "fill": "#f8ce7d",
+          "stroke": "#b38e71",
+          "stroke_width": 0.003
+        }
+      ]
+    },
+    "flower-1": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.5,
+              0.94
+            ],
+            [
+              0.5,
+              0.35
+            ]
+          ],
+          "stroke": "#528660",
+          "stroke_width": 0.045,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.24,
+          "y": 0.57,
+          "w": 0.28,
+          "h": 0.12,
+          "fill": "#7aad73"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.48,
+          "y": 0.48,
+          "w": 0.27,
+          "h": 0.12,
+          "fill": "#7aad73"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.38,
+          "y": 0.13,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#eda4ac",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.2,
+          "y": 0.26,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#eda4ac",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.55,
+          "y": 0.26,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#eda4ac",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.28,
+          "y": 0.41,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#eda4ac",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.47,
+          "y": 0.41,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#eda4ac",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.38,
+          "y": 0.3,
+          "w": 0.24,
+          "h": 0.26,
+          "fill": "#f8d87f",
+          "stroke": "#b79560",
+          "stroke_width": 0.008
+        }
+      ]
+    },
+    "number-1": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "ellipse",
+          "x": 0.26,
+          "y": 0.26,
+          "w": 0.48,
+          "h": 0.48,
+          "fill": "#fff3d8",
+          "stroke": "#75966f",
+          "stroke_width": 0.04
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "1",
+          "font_size": 0.18,
+          "fill": "#345b45"
+        }
+      ]
+    },
+    "flower-2": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.5,
+              0.94
+            ],
+            [
+              0.5,
+              0.35
+            ]
+          ],
+          "stroke": "#528660",
+          "stroke_width": 0.045,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.24,
+          "y": 0.57,
+          "w": 0.28,
+          "h": 0.12,
+          "fill": "#7aad73"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.48,
+          "y": 0.48,
+          "w": 0.27,
+          "h": 0.12,
+          "fill": "#7aad73"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.38,
+          "y": 0.13,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#e9a566",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.2,
+          "y": 0.26,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#e9a566",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.55,
+          "y": 0.26,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#e9a566",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.28,
+          "y": 0.41,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#e9a566",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.47,
+          "y": 0.41,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#e9a566",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.38,
+          "y": 0.3,
+          "w": 0.24,
+          "h": 0.26,
+          "fill": "#f8d87f",
+          "stroke": "#b79560",
+          "stroke_width": 0.008
+        }
+      ]
+    },
+    "number-2": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "ellipse",
+          "x": 0.26,
+          "y": 0.26,
+          "w": 0.48,
+          "h": 0.48,
+          "fill": "#fff3d8",
+          "stroke": "#75966f",
+          "stroke_width": 0.04
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "2",
+          "font_size": 0.18,
+          "fill": "#345b45"
+        }
+      ]
+    },
+    "flower-3": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.5,
+              0.94
+            ],
+            [
+              0.5,
+              0.35
+            ]
+          ],
+          "stroke": "#528660",
+          "stroke_width": 0.045,
+          "fill": "none"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.24,
+          "y": 0.57,
+          "w": 0.28,
+          "h": 0.12,
+          "fill": "#7aad73"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.48,
+          "y": 0.48,
+          "w": 0.27,
+          "h": 0.12,
+          "fill": "#7aad73"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.38,
+          "y": 0.13,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#a7acd7",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.2,
+          "y": 0.26,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#a7acd7",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.55,
+          "y": 0.26,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#a7acd7",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.28,
+          "y": 0.41,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#a7acd7",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.47,
+          "y": 0.41,
+          "w": 0.24,
+          "h": 0.23,
+          "fill": "#a7acd7",
+          "stroke": "#bd8876",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.38,
+          "y": 0.3,
+          "w": 0.24,
+          "h": 0.26,
+          "fill": "#f8d87f",
+          "stroke": "#b79560",
+          "stroke_width": 0.008
+        }
+      ]
+    },
+    "number-3": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "ellipse",
+          "x": 0.26,
+          "y": 0.26,
+          "w": 0.48,
+          "h": 0.48,
+          "fill": "#fff3d8",
+          "stroke": "#75966f",
+          "stroke_width": 0.04
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.5,
+          "text": "3",
+          "font_size": 0.18,
+          "fill": "#345b45"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "headline": "Let's count",
+      "narration": "Let's count the flowers. One!",
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 1.65,
+          "text": "Let's count the flowers."
+        },
+        {
+          "start": 2.0,
+          "end": 3.05,
+          "text": "One!"
+        }
+      ],
+      "duration": 5,
+      "arc_role": "hook",
+      "layout": "world",
+      "visual_style": "storybook",
+      "shot_type": "mixed",
+      "presenter": false,
+      "world": {
+        "background": "#dbedf0",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "meadow"
+          },
+          {
+            "ref": "flower-1",
+            "x": 0.44,
+            "y": 0.55,
+            "size": 0.27
+          },
+          {
+            "ref": "flower-2",
+            "x": 0.63,
+            "y": 0.55,
+            "size": 0.27
+          },
+          {
+            "ref": "flower-3",
+            "x": 0.82,
+            "y": 0.55,
+            "size": 0.27
+          },
+          {
+            "ref": "number-1",
+            "x": 0.44,
+            "y": 0.375,
+            "size": 0.14,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 1.1,
+                "opacity": 0
+              },
+              {
+                "t": 2.35,
+                "opacity": 1,
+                "size": 0.3
+              }
+            ]
+          },
+          {
+            "asset": "mascot",
+            "name": "Bunny",
+            "x": 0.17,
+            "y": 0.56,
+            "size": 0.31,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "rest"
+              },
+              {
+                "t": 1.3,
+                "pose": "notice"
+              },
+              {
+                "t": 2.7,
+                "pose": "notice"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep the flowers in place. Add the next number above the corresponding flower and let the caption hold, then leave thinking space."
+      }
+    },
+    {
+      "headline": "One more",
+      "narration": "Here comes number two.",
+      "captions": [
+        {
+          "start": 0.25,
+          "end": 2.9,
+          "text": "Here comes number two."
+        }
+      ],
+      "duration": 5,
+      "arc_role": "build",
+      "layout": "world",
+      "visual_style": "storybook",
+      "shot_type": "mixed",
+      "presenter": false,
+      "world": {
+        "background": "#dbedf0",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "meadow"
+          },
+          {
+            "ref": "flower-1",
+            "x": 0.44,
+            "y": 0.55,
+            "size": 0.27
+          },
+          {
+            "ref": "flower-2",
+            "x": 0.63,
+            "y": 0.55,
+            "size": 0.27
+          },
+          {
+            "ref": "flower-3",
+            "x": 0.82,
+            "y": 0.55,
+            "size": 0.27
+          },
+          {
+            "ref": "number-1",
+            "x": 0.44,
+            "y": 0.375,
+            "size": 0.3
+          },
+          {
+            "ref": "number-2",
+            "x": 0.63,
+            "y": 0.375,
+            "size": 0.14,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 1.1,
+                "opacity": 0
+              },
+              {
+                "t": 2.35,
+                "opacity": 1,
+                "size": 0.3
+              }
+            ]
+          },
+          {
+            "asset": "mascot",
+            "name": "Bunny",
+            "x": 0.17,
+            "y": 0.56,
+            "size": 0.31,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "notice"
+              },
+              {
+                "t": 1.3,
+                "pose": "notice"
+              },
+              {
+                "t": 2.7,
+                "pose": "notice"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep the flowers in place. Add the next number above the corresponding flower and let the caption hold, then leave thinking space."
+      }
+    },
+    {
+      "headline": "Three flowers",
+      "narration": "Three! We counted all the flowers.",
+      "captions": [
+        {
+          "start": 1.55,
+          "end": 2.5,
+          "text": "Three!"
+        },
+        {
+          "start": 2.5,
+          "end": 3.9,
+          "text": "We counted all the flowers."
+        }
+      ],
+      "duration": 5,
+      "arc_role": "closing",
+      "layout": "world",
+      "visual_style": "storybook",
+      "shot_type": "mixed",
+      "presenter": false,
+      "world": {
+        "background": "#dbedf0",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "meadow"
+          },
+          {
+            "ref": "flower-1",
+            "x": 0.44,
+            "y": 0.55,
+            "size": 0.27
+          },
+          {
+            "ref": "flower-2",
+            "x": 0.63,
+            "y": 0.55,
+            "size": 0.27
+          },
+          {
+            "ref": "flower-3",
+            "x": 0.82,
+            "y": 0.55,
+            "size": 0.27
+          },
+          {
+            "ref": "number-1",
+            "x": 0.44,
+            "y": 0.375,
+            "size": 0.3
+          },
+          {
+            "ref": "number-2",
+            "x": 0.63,
+            "y": 0.375,
+            "size": 0.3
+          },
+          {
+            "ref": "number-3",
+            "x": 0.82,
+            "y": 0.375,
+            "size": 0.14,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 1.1,
+                "opacity": 0
+              },
+              {
+                "t": 2.35,
+                "opacity": 1,
+                "size": 0.3
+              }
+            ]
+          },
+          {
+            "asset": "mascot",
+            "name": "Bunny",
+            "x": 0.17,
+            "y": 0.56,
+            "size": 0.31,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "notice"
+              },
+              {
+                "t": 1.3,
+                "pose": "notice"
+              },
+              {
+                "t": 2.7,
+                "pose": "delighted"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep the flowers in place. Add the next number above the corresponding flower and let the caption hold, then leave thinking space."
+      }
+    }
+  ]
+}

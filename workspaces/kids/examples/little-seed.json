@@ -1,0 +1,79 @@
+{
+  "title": "Will the little seed ever grow?",
+  "description": "Bunny wonders how a tiny seed becomes a plant. A continuous garden story with a close-up of water reaching the seed, growing roots, and a flower reveal. Silent creator review draft.",
+  "format": "wide",
+  "age_group": "6-9",
+  "content_mode": "learn",
+  "scenes": [
+    {
+      "headline": "A tiny seed, a big question",
+      "narration": "Bunny found a tiny seed. Could it really become a flower?",
+      "duration": 5,
+      "environment": "garden",
+      "action": "seed",
+      "shot_type": "a-roll",
+      "presenter": true,
+      "arc_role": "hook",
+      "citation": "https://extension.wvu.edu/lawn-gardening-pests/news/2021/02/01/germinating-seeds",
+      "garden_framing": "auto",
+      "motion": "static",
+      "objects": []
+    },
+    {
+      "headline": "Water reaches the seed",
+      "narration": "Rain sinks into the soil. The seed absorbs water. It begins to swell.",
+      "duration": 6,
+      "environment": "garden",
+      "action": "rain",
+      "shot_type": "b-roll",
+      "presenter": false,
+      "arc_role": "build",
+      "citation": "https://extension.wvu.edu/lawn-gardening-pests/news/2021/02/01/germinating-seeds",
+      "garden_framing": "auto",
+      "motion": "static",
+      "objects": []
+    },
+    {
+      "headline": "Look beneath the soil",
+      "narration": "Look closely! A tiny root grows down into the damp soil.",
+      "duration": 5,
+      "environment": "garden",
+      "action": "root",
+      "shot_type": "detail",
+      "presenter": false,
+      "arc_role": "build",
+      "citation": "https://extension.psu.edu/growing-gardeners-mighty-seed-activity",
+      "garden_framing": "auto",
+      "motion": "static",
+      "objects": []
+    },
+    {
+      "headline": "Up toward the sunshine",
+      "narration": "Now a green shoot grows up. New leaves reach the light.",
+      "duration": 6,
+      "environment": "garden",
+      "action": "sprout",
+      "shot_type": "b-roll",
+      "presenter": false,
+      "arc_role": "payoff",
+      "citation": "https://extension.psu.edu/growing-gardeners-mighty-seed-activity",
+      "garden_framing": "auto",
+      "motion": "static",
+      "objects": []
+    },
+    {
+      "headline": "A flower at last!",
+      "narration": "With time, water and light, the little plant grows a flower. Bunny's patience paid off!",
+      "duration": 7,
+      "environment": "garden",
+      "action": "bloom",
+      "shot_type": "a-roll",
+      "presenter": true,
+      "arc_role": "closing",
+      "citation": "https://extension.wvu.edu/lawn-gardening-pests/news/2021/02/01/germinating-seeds",
+      "garden_framing": "auto",
+      "motion": "static",
+      "objects": []
+    }
+  ]
+}

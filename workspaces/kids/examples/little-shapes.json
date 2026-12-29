@@ -1,0 +1,634 @@
+{
+  "title": "Bunny matches shapes",
+  "description": "Original adult-reviewed shape-matching lesson for ages 3–5. Match circle, square and triangle in order, then review.",
+  "format": "square",
+  "age_group": "3-5",
+  "content_mode": "learn",
+  "bookends": true,
+  "artwork": {
+    "board": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0.72,
+          "w": 1,
+          "h": 0.28,
+          "fill": "#e4dccb"
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.27,
+          "y": 0.28,
+          "w": 0.67,
+          "h": 0.43,
+          "radius": 0.035,
+          "fill": "#d3b69a",
+          "stroke": "#b78f71",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.29,
+          "y": 0.3,
+          "w": 0.63,
+          "h": 0.36,
+          "radius": 0.022,
+          "fill": "#f8eee0"
+        }
+      ]
+    },
+    "circle": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "fill": "#de967e",
+          "stroke": "#785e52",
+          "stroke_width": 0.025,
+          "kind": "ellipse",
+          "x": 0.15,
+          "y": 0.15,
+          "w": 0.7,
+          "h": 0.7
+        }
+      ]
+    },
+    "circle-slot": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "fill": "#e9dbca",
+          "stroke": "#ae9783",
+          "stroke_width": 0.025,
+          "kind": "ellipse",
+          "x": 0.15,
+          "y": 0.15,
+          "w": 0.7,
+          "h": 0.7
+        }
+      ]
+    },
+    "square": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "fill": "#88adcc",
+          "stroke": "#785e52",
+          "stroke_width": 0.025,
+          "kind": "rect",
+          "x": 0.15,
+          "y": 0.15,
+          "w": 0.7,
+          "h": 0.7
+        }
+      ]
+    },
+    "square-slot": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "fill": "#e9dbca",
+          "stroke": "#ae9783",
+          "stroke_width": 0.025,
+          "kind": "rect",
+          "x": 0.15,
+          "y": 0.15,
+          "w": 0.7,
+          "h": 0.7
+        }
+      ]
+    },
+    "triangle": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "fill": "#e5c26c",
+          "stroke": "#785e52",
+          "stroke_width": 0.025,
+          "kind": "polygon",
+          "points": [
+            [
+              0.5,
+              0.12
+            ],
+            [
+              0.1,
+              0.84
+            ],
+            [
+              0.9,
+              0.84
+            ]
+          ]
+        }
+      ]
+    },
+    "triangle-slot": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "fill": "#e9dbca",
+          "stroke": "#ae9783",
+          "stroke_width": 0.025,
+          "kind": "polygon",
+          "points": [
+            [
+              0.5,
+              0.12
+            ],
+            [
+              0.1,
+              0.84
+            ],
+            [
+              0.9,
+              0.84
+            ]
+          ]
+        }
+      ]
+    },
+    "board-review": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0.72,
+          "w": 1,
+          "h": 0.28,
+          "fill": "#e4dccb"
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.27,
+          "y": 0.28,
+          "w": 0.67,
+          "h": 0.43,
+          "radius": 0.035,
+          "fill": "#d3b69a",
+          "stroke": "#b78f71",
+          "stroke_width": 0.006
+        },
+        {
+          "kind": "roundrect",
+          "x": 0.29,
+          "y": 0.3,
+          "w": 0.63,
+          "h": 0.36,
+          "radius": 0.022,
+          "fill": "#f8eee0"
+        },
+        {
+          "kind": "text",
+          "x": 0.4,
+          "y": 0.59,
+          "text": "Circle",
+          "font_size": 0.032,
+          "fill": "#514b3b"
+        },
+        {
+          "kind": "text",
+          "x": 0.6000000000000001,
+          "y": 0.59,
+          "text": "Square",
+          "font_size": 0.032,
+          "fill": "#514b3b"
+        },
+        {
+          "kind": "text",
+          "x": 0.8,
+          "y": 0.59,
+          "text": "Triangle",
+          "font_size": 0.032,
+          "fill": "#514b3b"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 2.05,
+          "text": "Can you find the circle?"
+        },
+        {
+          "start": 2.2,
+          "end": 5.1,
+          "text": "Round goes here."
+        }
+      ],
+      "headline": "Find the circle",
+      "narration": "Can you find the circle? Round goes here.",
+      "arc_role": "hook",
+      "duration": 6,
+      "layout": "world",
+      "visual_style": "storybook",
+      "shot_type": "mixed",
+      "presenter": false,
+      "world": {
+        "background": "#e4efe7",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "board"
+          },
+          {
+            "ref": "circle-slot",
+            "x": 0.4,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "square-slot",
+            "x": 0.6000000000000001,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "triangle-slot",
+            "x": 0.8,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "circle",
+            "x": 0.4,
+            "y": 0.59,
+            "size": 0.18,
+            "keyframes": [
+              {
+                "t": 0,
+                "y": 0.59
+              },
+              {
+                "t": 2.1,
+                "y": 0.59
+              },
+              {
+                "t": 4.15,
+                "y": 0.4
+              }
+            ]
+          },
+          {
+            "ref": "square",
+            "x": 0.6000000000000001,
+            "y": 0.59,
+            "size": 0.18
+          },
+          {
+            "ref": "triangle",
+            "x": 0.8,
+            "y": 0.59,
+            "size": 0.18
+          },
+          {
+            "asset": "mascot",
+            "name": "Bunny",
+            "x": 0.145,
+            "y": 0.57,
+            "size": 0.27,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "curious"
+              },
+              {
+                "t": 2.0,
+                "pose": "reach"
+              },
+              {
+                "t": 4,
+                "pose": "notice"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Match the same colored shape to its outline, retain previous matches; no repeated fades."
+      }
+    },
+    {
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 2.05,
+          "text": "Four equal sides, four square corners."
+        },
+        {
+          "start": 2.2,
+          "end": 5.1,
+          "text": "It fits here."
+        }
+      ],
+      "headline": "Find the square",
+      "narration": "Four equal sides, four square corners. It fits here.",
+      "arc_role": "build",
+      "duration": 6,
+      "layout": "world",
+      "visual_style": "storybook",
+      "shot_type": "mixed",
+      "presenter": false,
+      "world": {
+        "background": "#e4efe7",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "board"
+          },
+          {
+            "ref": "circle-slot",
+            "x": 0.4,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "square-slot",
+            "x": 0.6000000000000001,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "triangle-slot",
+            "x": 0.8,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "circle",
+            "x": 0.4,
+            "y": 0.4,
+            "size": 0.18
+          },
+          {
+            "ref": "square",
+            "x": 0.6000000000000001,
+            "y": 0.59,
+            "size": 0.18,
+            "keyframes": [
+              {
+                "t": 0,
+                "y": 0.59
+              },
+              {
+                "t": 2.1,
+                "y": 0.59
+              },
+              {
+                "t": 4.15,
+                "y": 0.4
+              }
+            ]
+          },
+          {
+            "ref": "triangle",
+            "x": 0.8,
+            "y": 0.59,
+            "size": 0.18
+          },
+          {
+            "asset": "mascot",
+            "name": "Bunny",
+            "x": 0.145,
+            "y": 0.57,
+            "size": 0.27,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "notice"
+              },
+              {
+                "t": 2.0,
+                "pose": "reach"
+              },
+              {
+                "t": 4,
+                "pose": "notice"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Match the same colored shape to its outline, retain previous matches; no repeated fades."
+      }
+    },
+    {
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 2.05,
+          "text": "A triangle has three sides."
+        },
+        {
+          "start": 2.2,
+          "end": 5.1,
+          "text": "Match it here."
+        }
+      ],
+      "headline": "Find the triangle",
+      "narration": "A triangle has three sides. Match it here.",
+      "arc_role": "payoff",
+      "duration": 6,
+      "layout": "world",
+      "visual_style": "storybook",
+      "shot_type": "mixed",
+      "presenter": false,
+      "world": {
+        "background": "#e4efe7",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "board"
+          },
+          {
+            "ref": "circle-slot",
+            "x": 0.4,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "square-slot",
+            "x": 0.6000000000000001,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "triangle-slot",
+            "x": 0.8,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "circle",
+            "x": 0.4,
+            "y": 0.4,
+            "size": 0.18
+          },
+          {
+            "ref": "square",
+            "x": 0.6000000000000001,
+            "y": 0.4,
+            "size": 0.18
+          },
+          {
+            "ref": "triangle",
+            "x": 0.8,
+            "y": 0.59,
+            "size": 0.18,
+            "keyframes": [
+              {
+                "t": 0,
+                "y": 0.59
+              },
+              {
+                "t": 2.1,
+                "y": 0.59
+              },
+              {
+                "t": 4.15,
+                "y": 0.4
+              }
+            ]
+          },
+          {
+            "asset": "mascot",
+            "name": "Bunny",
+            "x": 0.145,
+            "y": 0.57,
+            "size": 0.27,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "notice"
+              },
+              {
+                "t": 2.0,
+                "pose": "reach"
+              },
+              {
+                "t": 4,
+                "pose": "notice"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Match the same colored shape to its outline, retain previous matches; no repeated fades."
+      }
+    },
+    {
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 2.05,
+          "text": "Circle, square, triangle."
+        },
+        {
+          "start": 2.2,
+          "end": 5.1,
+          "text": "We matched them all!"
+        }
+      ],
+      "headline": "All three fit!",
+      "narration": "Circle, square, triangle. We matched them all!",
+      "arc_role": "closing",
+      "duration": 6,
+      "layout": "world",
+      "visual_style": "storybook",
+      "shot_type": "mixed",
+      "presenter": false,
+      "world": {
+        "background": "#e4efe7",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "board-review"
+          },
+          {
+            "ref": "circle-slot",
+            "x": 0.4,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "square-slot",
+            "x": 0.6000000000000001,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "triangle-slot",
+            "x": 0.8,
+            "y": 0.4,
+            "size": 0.2
+          },
+          {
+            "ref": "circle",
+            "x": 0.4,
+            "y": 0.4,
+            "size": 0.18
+          },
+          {
+            "ref": "square",
+            "x": 0.6000000000000001,
+            "y": 0.4,
+            "size": 0.18
+          },
+          {
+            "ref": "triangle",
+            "x": 0.8,
+            "y": 0.4,
+            "size": 0.18
+          },
+          {
+            "asset": "mascot",
+            "name": "Bunny",
+            "x": 0.145,
+            "y": 0.57,
+            "size": 0.27,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "notice"
+              },
+              {
+                "t": 2.0,
+                "pose": "delighted"
+              },
+              {
+                "t": 4,
+                "pose": "goodbye"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Match the same colored shape to its outline, retain previous matches; no repeated fades."
+      }
+    }
+  ]
+}

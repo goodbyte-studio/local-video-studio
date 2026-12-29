@@ -1,0 +1,10 @@
+# Production director and cinematography
+Each project should have a treatment, a visual continuity guide, a shot list and an editorial review.
+1. **Director:** choose the narrative question, target audience, hook and payoff. Decide visual identity, consistent world scale, recurring character and emotional tone. Map each spoken beat to a visual action that actually teaches or advances the story.
+2. **Cinematographer:** establish spatial context with wide shots; use medium presenter frames when personal connection matters; cut to details for meaningful events. Use a moving camera only when the movement reveals information, clarifies a spatial relationship, or stresses a meaningful point. Maintain screen direction and stable visual landmarks.
+3. **Animator:** animate changes of state, not just appearance/disappearance: object relationships, growth, gestures, interactions and cause/effect. Use deliberate easing, relative sizes, matching color and continuity.
+4. **Editor:** inspect every scene against the script; detect wrong assets, incorrect scale, visual discontinuities, repetitive presentation, missing payoff, overlapping captions and flashing or abrupt audio. Preserve quiet moments and ensure the ending feels intentional.
+
+Current renderer supports 2D framing, camera panning, push/pull, tilt, cutaways and timed effects. Future shot plan should also encode focal subject, shot type/size, camera start/end focus position, distance/strength, easing, reason for movement, transition to next shot, visual action cue and continuity group. Do not represent metadata alone as a real render capability. A true 3D camera or lens simulation is optional, not the critical path.
+
+References: [Adobe shot types and angles](https://www.adobe.com/creativecloud/video/production/cinematography/camera-shots-and-angles.html), [Manim moving camera](https://docs.manim.community/en/stable/reference/manim.camera.moving_camera.MovingCamera.html), [Manim rate functions](https://docs.manim.community/en/stable/reference/manim.utils.rate_functions.html), [Remotion interpolation](https://www.remotion.dev/docs/interpolate).

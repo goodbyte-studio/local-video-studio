@@ -1,0 +1,16 @@
+workspace/
+.venv/
+__pycache__/
+.env
+.env.*
+*.mp4
+*.wav
+*.mp3
+assets/*
+!assets/README.md
+final-production/*
+!final-production/README.md
+trials/*
+!trials/README.md
+
+.agents/skills/

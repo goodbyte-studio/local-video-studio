@@ -1,0 +1,1321 @@
+{
+  "title": "Bunny and the changing Moon",
+  "description": "Original animated learning story for ages 6–9 about the Moon's phases. The Moon stays round; sunlight normally illuminates half, and its changing position around Earth changes the lit region we see. Illustrated phase orientations are schematic and correspond to a Northern Hemisphere-oriented view; the diagram is not to scale. Science reference: NASA Moon Phases.",
+  "tags": [
+    "Moon phases",
+    "Moon and sunlight",
+    "children's astronomy"
+  ],
+  "format": "square",
+  "age_group": "6-9",
+  "content_mode": "learn",
+  "bookends": true,
+  "artwork": {
+    "night": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1,
+          "fill": "#304c68"
+        },
+        {
+          "kind": "ellipse",
+          "x": -0.24,
+          "y": 0.41,
+          "w": 1.02,
+          "h": 0.5,
+          "fill": "#496d72",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.37,
+          "y": 0.43,
+          "w": 0.96,
+          "h": 0.48,
+          "fill": "#3c5e68",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "rect",
+          "x": 0,
+          "y": 0.68,
+          "w": 1,
+          "h": 0.32,
+          "fill": "#567b77"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0,
+              0.86
+            ],
+            [
+              0.3,
+              0.78
+            ],
+            [
+              0.7,
+              0.82
+            ],
+            [
+              1,
+              0.73
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "fill": "#789087"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.12,
+          "y": 0.24,
+          "w": 0.009,
+          "h": 0.009,
+          "fill": "#c2d9df",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.27,
+          "y": 0.18,
+          "w": 0.009,
+          "h": 0.009,
+          "fill": "#c2d9df",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.35,
+          "y": 0.31,
+          "w": 0.009,
+          "h": 0.009,
+          "fill": "#c2d9df",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.5,
+          "y": 0.19,
+          "w": 0.009,
+          "h": 0.009,
+          "fill": "#c2d9df",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.9,
+          "y": 0.24,
+          "w": 0.009,
+          "h": 0.009,
+          "fill": "#c2d9df",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.43,
+          "y": 0.41,
+          "w": 0.009,
+          "h": 0.009,
+          "fill": "#c2d9df",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.88,
+          "y": 0.48,
+          "w": 0.009,
+          "h": 0.009,
+          "fill": "#c2d9df",
+          "stroke": "none",
+          "stroke_width": 0.008
+        }
+      ]
+    },
+    "crescent": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "ellipse",
+          "x": 0.08,
+          "y": 0.08,
+          "w": 0.84,
+          "h": 0.84,
+          "fill": "#49617b",
+          "stroke": "#b4c3c9",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0.5,
+              0.08000000000000002
+            ],
+            [
+              0.6924115958621575,
+              0.1266666666666667
+            ],
+            [
+              0.7639865316429777,
+              0.17333333333333334
+            ],
+            [
+              0.8130495168499705,
+              0.22000000000000003
+            ],
+            [
+              0.8492213560989011,
+              0.26666666666666666
+            ],
+            [
+              0.8762386949205989,
+              0.31333333333333335
+            ],
+            [
+              0.8959797974644665,
+              0.36000000000000004
+            ],
+            [
+              0.909498338078299,
+              0.4066666666666667
+            ],
+            [
+              0.9173993557999607,
+              0.4533333333333333
+            ],
+            [
+              0.9199999999999999,
+              0.5
+            ],
+            [
+              0.9173993557999607,
+              0.5466666666666666
+            ],
+            [
+              0.909498338078299,
+              0.5933333333333333
+            ],
+            [
+              0.8959797974644665,
+              0.6400000000000001
+            ],
+            [
+              0.8762386949205989,
+              0.6866666666666668
+            ],
+            [
+              0.8492213560989011,
+              0.7333333333333334
+            ],
+            [
+              0.8130495168499705,
+              0.78
+            ],
+            [
+              0.7639865316429777,
+              0.8266666666666667
+            ],
+            [
+              0.6924115958621574,
+              0.8733333333333333
+            ],
+            [
+              0.5,
+              0.9199999999999999
+            ],
+            [
+              0.5,
+              0.9199999999999999
+            ],
+            [
+              0.6385363490207533,
+              0.8733333333333333
+            ],
+            [
+              0.690070302782944,
+              0.8266666666666667
+            ],
+            [
+              0.7253956521319788,
+              0.78
+            ],
+            [
+              0.7514393763912088,
+              0.7333333333333334
+            ],
+            [
+              0.7708918603428312,
+              0.6866666666666668
+            ],
+            [
+              0.7851054541744159,
+              0.6400000000000001
+            ],
+            [
+              0.7948388034163753,
+              0.5933333333333333
+            ],
+            [
+              0.8005275361759717,
+              0.5466666666666666
+            ],
+            [
+              0.8024,
+              0.5
+            ],
+            [
+              0.8005275361759717,
+              0.4533333333333333
+            ],
+            [
+              0.7948388034163753,
+              0.4066666666666667
+            ],
+            [
+              0.785105454174416,
+              0.36000000000000004
+            ],
+            [
+              0.7708918603428312,
+              0.31333333333333335
+            ],
+            [
+              0.7514393763912088,
+              0.26666666666666666
+            ],
+            [
+              0.7253956521319788,
+              0.22000000000000003
+            ],
+            [
+              0.6900703027829439,
+              0.17333333333333334
+            ],
+            [
+              0.6385363490207534,
+              0.1266666666666667
+            ],
+            [
+              0.5,
+              0.08000000000000002
+            ]
+          ],
+          "fill": "#f7e6b0"
+        }
+      ]
+    },
+    "half": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "ellipse",
+          "x": 0.08,
+          "y": 0.08,
+          "w": 0.84,
+          "h": 0.84,
+          "fill": "#49617b",
+          "stroke": "#b4c3c9",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0.5,
+              0.08000000000000002
+            ],
+            [
+              0.6924115958621575,
+              0.1266666666666667
+            ],
+            [
+              0.7639865316429777,
+              0.17333333333333334
+            ],
+            [
+              0.8130495168499705,
+              0.22000000000000003
+            ],
+            [
+              0.8492213560989011,
+              0.26666666666666666
+            ],
+            [
+              0.8762386949205989,
+              0.31333333333333335
+            ],
+            [
+              0.8959797974644665,
+              0.36000000000000004
+            ],
+            [
+              0.909498338078299,
+              0.4066666666666667
+            ],
+            [
+              0.9173993557999607,
+              0.4533333333333333
+            ],
+            [
+              0.9199999999999999,
+              0.5
+            ],
+            [
+              0.9173993557999607,
+              0.5466666666666666
+            ],
+            [
+              0.909498338078299,
+              0.5933333333333333
+            ],
+            [
+              0.8959797974644665,
+              0.6400000000000001
+            ],
+            [
+              0.8762386949205989,
+              0.6866666666666668
+            ],
+            [
+              0.8492213560989011,
+              0.7333333333333334
+            ],
+            [
+              0.8130495168499705,
+              0.78
+            ],
+            [
+              0.7639865316429777,
+              0.8266666666666667
+            ],
+            [
+              0.6924115958621574,
+              0.8733333333333333
+            ],
+            [
+              0.5,
+              0.9199999999999999
+            ],
+            [
+              0.5,
+              0.9199999999999999
+            ],
+            [
+              0.5,
+              0.8733333333333333
+            ],
+            [
+              0.5,
+              0.8266666666666667
+            ],
+            [
+              0.5,
+              0.78
+            ],
+            [
+              0.5,
+              0.7333333333333334
+            ],
+            [
+              0.5,
+              0.6866666666666668
+            ],
+            [
+              0.5,
+              0.6400000000000001
+            ],
+            [
+              0.5,
+              0.5933333333333333
+            ],
+            [
+              0.5,
+              0.5466666666666666
+            ],
+            [
+              0.5,
+              0.5
+            ],
+            [
+              0.5,
+              0.4533333333333333
+            ],
+            [
+              0.5,
+              0.4066666666666667
+            ],
+            [
+              0.5,
+              0.36000000000000004
+            ],
+            [
+              0.5,
+              0.31333333333333335
+            ],
+            [
+              0.5,
+              0.26666666666666666
+            ],
+            [
+              0.5,
+              0.22000000000000003
+            ],
+            [
+              0.5,
+              0.17333333333333334
+            ],
+            [
+              0.5,
+              0.1266666666666667
+            ],
+            [
+              0.5,
+              0.08000000000000002
+            ]
+          ],
+          "fill": "#f7e6b0"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.6749999999999999,
+          "y": 0.385,
+          "w": 0.09,
+          "h": 0.09,
+          "fill": "#d5c89a",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.752,
+          "y": 0.5419999999999999,
+          "w": 0.076,
+          "h": 0.076,
+          "fill": "#d5c89a",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.566,
+          "y": 0.646,
+          "w": 0.068,
+          "h": 0.068,
+          "fill": "#d5c89a",
+          "stroke": "none",
+          "stroke_width": 0.008
+        }
+      ]
+    },
+    "full": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "ellipse",
+          "x": 0.08,
+          "y": 0.08,
+          "w": 0.84,
+          "h": 0.84,
+          "fill": "#49617b",
+          "stroke": "#b4c3c9",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0.5,
+              0.08000000000000002
+            ],
+            [
+              0.6924115958621575,
+              0.1266666666666667
+            ],
+            [
+              0.7639865316429777,
+              0.17333333333333334
+            ],
+            [
+              0.8130495168499705,
+              0.22000000000000003
+            ],
+            [
+              0.8492213560989011,
+              0.26666666666666666
+            ],
+            [
+              0.8762386949205989,
+              0.31333333333333335
+            ],
+            [
+              0.8959797974644665,
+              0.36000000000000004
+            ],
+            [
+              0.909498338078299,
+              0.4066666666666667
+            ],
+            [
+              0.9173993557999607,
+              0.4533333333333333
+            ],
+            [
+              0.9199999999999999,
+              0.5
+            ],
+            [
+              0.9173993557999607,
+              0.5466666666666666
+            ],
+            [
+              0.909498338078299,
+              0.5933333333333333
+            ],
+            [
+              0.8959797974644665,
+              0.6400000000000001
+            ],
+            [
+              0.8762386949205989,
+              0.6866666666666668
+            ],
+            [
+              0.8492213560989011,
+              0.7333333333333334
+            ],
+            [
+              0.8130495168499705,
+              0.78
+            ],
+            [
+              0.7639865316429777,
+              0.8266666666666667
+            ],
+            [
+              0.6924115958621574,
+              0.8733333333333333
+            ],
+            [
+              0.5,
+              0.9199999999999999
+            ],
+            [
+              0.5,
+              0.9199999999999999
+            ],
+            [
+              0.3075884041378426,
+              0.8733333333333333
+            ],
+            [
+              0.23601346835702225,
+              0.8266666666666667
+            ],
+            [
+              0.18695048315002943,
+              0.78
+            ],
+            [
+              0.15077864390109885,
+              0.7333333333333334
+            ],
+            [
+              0.12376130507940108,
+              0.6866666666666668
+            ],
+            [
+              0.10402020253553346,
+              0.6400000000000001
+            ],
+            [
+              0.090501661921701,
+              0.5933333333333333
+            ],
+            [
+              0.08260064420003926,
+              0.5466666666666666
+            ],
+            [
+              0.08000000000000002,
+              0.5
+            ],
+            [
+              0.08260064420003926,
+              0.4533333333333333
+            ],
+            [
+              0.090501661921701,
+              0.4066666666666667
+            ],
+            [
+              0.1040202025355334,
+              0.36000000000000004
+            ],
+            [
+              0.12376130507940103,
+              0.31333333333333335
+            ],
+            [
+              0.15077864390109885,
+              0.26666666666666666
+            ],
+            [
+              0.18695048315002943,
+              0.22000000000000003
+            ],
+            [
+              0.2360134683570223,
+              0.17333333333333334
+            ],
+            [
+              0.3075884041378425,
+              0.1266666666666667
+            ],
+            [
+              0.5,
+              0.08000000000000002
+            ]
+          ],
+          "fill": "#f7e6b0"
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.6749999999999999,
+          "y": 0.385,
+          "w": 0.09,
+          "h": 0.09,
+          "fill": "#d5c89a",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.752,
+          "y": 0.5419999999999999,
+          "w": 0.076,
+          "h": 0.076,
+          "fill": "#d5c89a",
+          "stroke": "none",
+          "stroke_width": 0.008
+        },
+        {
+          "kind": "ellipse",
+          "x": 0.566,
+          "y": 0.646,
+          "w": 0.068,
+          "h": 0.068,
+          "fill": "#d5c89a",
+          "stroke": "none",
+          "stroke_width": 0.008
+        }
+      ]
+    },
+    "sun": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "ellipse",
+          "x": 0.12,
+          "y": 0.12,
+          "w": 0.76,
+          "h": 0.76,
+          "fill": "#f4c96b",
+          "stroke": "#e5b15f",
+          "stroke_width": 0.008
+        }
+      ]
+    },
+    "side-board": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.22,
+          "text": "Sunlight reaches one half",
+          "font_size": 0.043,
+          "fill": "#c0d4dc"
+        },
+        {
+          "kind": "text",
+          "x": 0.73,
+          "y": 0.72,
+          "text": "Sun",
+          "font_size": 0.04,
+          "fill": "#f7e6b0"
+        },
+        {
+          "kind": "text",
+          "x": 0.3,
+          "y": 0.72,
+          "text": "Moon",
+          "font_size": 0.04,
+          "fill": "#f7e6b0"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.78,
+          "text": "Illustration • not to scale",
+          "font_size": 0.035,
+          "fill": "#c0d4dc"
+        }
+      ]
+    },
+    "rays": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.05,
+              0.31
+            ],
+            [
+              0.95,
+              0.31
+            ]
+          ],
+          "stroke": "#e3c77c",
+          "stroke_width": 0.016,
+          "fill": "none"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0.05,
+              0.31
+            ],
+            [
+              0.17,
+              0.25
+            ],
+            [
+              0.17,
+              0.37
+            ]
+          ],
+          "fill": "#e3c77c"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.05,
+              0.5
+            ],
+            [
+              0.95,
+              0.5
+            ]
+          ],
+          "stroke": "#e3c77c",
+          "stroke_width": 0.016,
+          "fill": "none"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0.05,
+              0.5
+            ],
+            [
+              0.17,
+              0.44
+            ],
+            [
+              0.17,
+              0.56
+            ]
+          ],
+          "fill": "#e3c77c"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.05,
+              0.69
+            ],
+            [
+              0.95,
+              0.69
+            ]
+          ],
+          "stroke": "#e3c77c",
+          "stroke_width": 0.016,
+          "fill": "none"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            [
+              0.05,
+              0.69
+            ],
+            [
+              0.17,
+              0.6299999999999999
+            ],
+            [
+              0.17,
+              0.75
+            ]
+          ],
+          "fill": "#e3c77c"
+        }
+      ]
+    },
+    "phase-ring": {
+      "asset": "vector",
+      "shapes": [
+        {
+          "kind": "ellipse",
+          "x": 0.05,
+          "y": 0.05,
+          "w": 0.9,
+          "h": 0.9,
+          "fill": "none",
+          "stroke": "#f4d69a",
+          "stroke_width": 0.008
+        }
+      ]
+    },
+    "phase-board": {
+      "asset": "canvas",
+      "shapes": [
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.22,
+          "text": "Across many days",
+          "font_size": 0.044,
+          "fill": "#c0d4dc"
+        },
+        {
+          "kind": "text",
+          "x": 0.21,
+          "y": 0.62,
+          "text": "Crescent",
+          "font_size": 0.035,
+          "fill": "#f7e6b0"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.62,
+          "text": "Half",
+          "font_size": 0.035,
+          "fill": "#f7e6b0"
+        },
+        {
+          "kind": "text",
+          "x": 0.79,
+          "y": 0.62,
+          "text": "Full",
+          "font_size": 0.035,
+          "fill": "#f7e6b0"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.31,
+              0.46
+            ],
+            [
+              0.39,
+              0.46
+            ]
+          ],
+          "stroke": "#c0d4dc",
+          "stroke_width": 0.004,
+          "fill": "none"
+        },
+        {
+          "kind": "line",
+          "points": [
+            [
+              0.6,
+              0.46
+            ],
+            [
+              0.68,
+              0.46
+            ]
+          ],
+          "stroke": "#c0d4dc",
+          "stroke_width": 0.004,
+          "fill": "none"
+        },
+        {
+          "kind": "text",
+          "x": 0.5,
+          "y": 0.75,
+          "text": "Same round Moon",
+          "font_size": 0.05,
+          "fill": "#f7e6b0"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "headline": "A crescent Moon",
+      "narration": "One evening, Bunny saw a thin crescent Moon. Why does it look like that?",
+      "duration": 7.5,
+      "arc_role": "hook",
+      "layout": "world",
+      "environment": "stage",
+      "shot_type": "mixed",
+      "visual_style": "storybook",
+      "presenter": false,
+      "citation": "https://science.nasa.gov/moon/moon-phases/",
+      "captions": [
+        {
+          "start": 0.2,
+          "end": 2.6,
+          "text": "One evening, Bunny saw"
+        },
+        {
+          "start": 2.7,
+          "end": 4.4,
+          "text": "a thin crescent Moon."
+        },
+        {
+          "start": 4.5,
+          "end": 7.0,
+          "text": "Why does it look like that?"
+        }
+      ],
+      "world": {
+        "background": "#253c52",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "night",
+            "x": 0.5,
+            "y": 0.5,
+            "size": 1
+          },
+          {
+            "ref": "crescent",
+            "x": 0.7,
+            "y": 0.36,
+            "size": 0.31
+          },
+          {
+            "asset": "mascot",
+            "name": "Bunny",
+            "x": 0.29,
+            "y": 0.6,
+            "size": 0.37,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "rest"
+              },
+              {
+                "t": 2,
+                "pose": "notice"
+              },
+              {
+                "t": 4.2,
+                "pose": "curious"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Establish the illustrated evening garden, crescent and Bunny's curiosity."
+      }
+    },
+    {
+      "headline": "Many days later",
+      "narration": "Many days later, the Moon looked full and round. Did it grow? No!",
+      "duration": 7.5,
+      "arc_role": "build",
+      "layout": "world",
+      "environment": "stage",
+      "shot_type": "mixed",
+      "visual_style": "storybook",
+      "presenter": false,
+      "citation": "https://science.nasa.gov/moon/moon-phases/",
+      "captions": [
+        {
+          "start": 0.2,
+          "end": 2.0,
+          "text": "Many days later,"
+        },
+        {
+          "start": 2.1,
+          "end": 4.8,
+          "text": "the Moon looked full and round."
+        },
+        {
+          "start": 4.9,
+          "end": 6.2,
+          "text": "Did it grow?"
+        },
+        {
+          "start": 6.3,
+          "end": 7.3,
+          "text": "No!"
+        }
+      ],
+      "world": {
+        "background": "#253c52",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "night",
+            "x": 0.5,
+            "y": 0.5,
+            "size": 1
+          },
+          {
+            "ref": "full",
+            "x": 0.7,
+            "y": 0.36,
+            "size": 0.31
+          },
+          {
+            "asset": "mascot",
+            "name": "Bunny",
+            "x": 0.29,
+            "y": 0.6,
+            "size": 0.37,
+            "acting": [
+              {
+                "t": 0,
+                "pose": "curious"
+              },
+              {
+                "t": 2.2,
+                "pose": "notice"
+              },
+              {
+                "t": 4.8,
+                "pose": "delighted"
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Keep the same landscape and Moon diameter; an explicit many-days-later cut avoids depicting a sudden physical change."
+      }
+    },
+    {
+      "headline": "The Sun lights the Moon",
+      "narration": "The Moon stays round. Sunlight normally lights one half of it.",
+      "duration": 8,
+      "arc_role": "payoff",
+      "layout": "world",
+      "environment": "stage",
+      "shot_type": "b-roll",
+      "visual_style": "storybook",
+      "presenter": false,
+      "citation": "https://science.nasa.gov/moon/moon-phases/",
+      "captions": [
+        {
+          "start": 0.2,
+          "end": 2.9,
+          "text": "The Moon stays round."
+        },
+        {
+          "start": 3.1,
+          "end": 5.4,
+          "text": "Sunlight normally lights"
+        },
+        {
+          "start": 5.5,
+          "end": 7.6,
+          "text": "one half of it."
+        }
+      ],
+      "world": {
+        "background": "#253c52",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "side-board",
+            "x": 0.5,
+            "y": 0.5,
+            "size": 1
+          },
+          {
+            "ref": "half",
+            "x": 0.3,
+            "y": 0.485,
+            "size": 0.23
+          },
+          {
+            "ref": "rays",
+            "x": 0.57,
+            "y": 0.485,
+            "size": 0.34,
+            "opacity": 0,
+            "keyframes": [
+              {
+                "t": 2.8,
+                "opacity": 0,
+                "x": 0.57
+              },
+              {
+                "t": 4.6,
+                "opacity": 1,
+                "x": 0.52
+              }
+            ]
+          },
+          {
+            "ref": "sun",
+            "x": 0.75,
+            "y": 0.485,
+            "size": 0.47
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Conceptual side-view diagram: direction arrows enter gently during the sunlight explanation. The Moon stays round and its illuminated half faces the Sun. Sizes and distances not to scale."
+      }
+    },
+    {
+      "headline": "Same Moon, different view",
+      "narration": "As the Moon moves around Earth, we see different amounts of its bright half. Same Moon, different view!",
+      "duration": 8,
+      "arc_role": "closing",
+      "layout": "world",
+      "environment": "stage",
+      "shot_type": "b-roll",
+      "visual_style": "storybook",
+      "presenter": false,
+      "citation": "https://science.nasa.gov/moon/moon-phases/",
+      "captions": [
+        {
+          "start": 0.2,
+          "end": 2.5,
+          "text": "As the Moon moves around Earth,"
+        },
+        {
+          "start": 2.7,
+          "end": 5.0,
+          "text": "we see different amounts"
+        },
+        {
+          "start": 5.1,
+          "end": 6.5,
+          "text": "of its bright half."
+        },
+        {
+          "start": 6.6,
+          "end": 7.9,
+          "text": "Same Moon, different view!"
+        }
+      ],
+      "world": {
+        "background": "#253c52",
+        "frame_format": "square",
+        "items": [
+          {
+            "ref": "phase-board",
+            "x": 0.5,
+            "y": 0.5,
+            "size": 1
+          },
+          {
+            "ref": "crescent",
+            "x": 0.21,
+            "y": 0.46,
+            "size": 0.23
+          },
+          {
+            "ref": "half",
+            "x": 0.5,
+            "y": 0.46,
+            "size": 0.23
+          },
+          {
+            "ref": "full",
+            "x": 0.79,
+            "y": 0.46,
+            "size": 0.23
+          },
+          {
+            "ref": "phase-ring",
+            "x": 0.21,
+            "y": 0.46,
+            "size": 0.28,
+            "keyframes": [
+              {
+                "t": 0,
+                "x": 0.21
+              },
+              {
+                "t": 2.7,
+                "x": 0.21
+              },
+              {
+                "t": 4.0,
+                "x": 0.5
+              },
+              {
+                "t": 5.15,
+                "x": 0.5
+              },
+              {
+                "t": 6.5,
+                "x": 0.79
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "t": 0,
+            "zoom": 1
+          }
+        ],
+        "intent": "Compare equally sized phase discs across many days. The visible sunlit region changes, not the Moon's shape."
+      }
+    }
+  ]
+}

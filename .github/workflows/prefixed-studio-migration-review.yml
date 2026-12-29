@@ -1,0 +1,188 @@
+name: Prefixed studio migration review
+on:
+  push:
+    branches: [review/prefixed-kids-manim-consolidation]
+  pull_request:
+    paths:
+      - scripts/stage_workspace_consolidation.py
+      - 'workspaces/**'
+      - launch_studio.py
+      - start-studio.bat
+      - 'tests/**'
+      - .github/workflows/prefixed-studio-migration-review.yml
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Verify committed workspace trees (no legacy repository access)
+        run: |
+          test "$(git rev-parse HEAD:workspaces/kids)" = 9c6e1866178551475d96b945d40dfaafb90f639b
+          test "$(git rev-parse HEAD:workspaces/manim)" = 0a1fc266a7e1328148fa3bb6b559d81b439ae2a4
+      - name: Install browser and local render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install -r requirements.txt -r workspaces/kids/requirements.txt playwright==1.55.0
+          python -m playwright install --with-deps chromium
+      - name: Canonical regression suite
+        run: python -m unittest discover -s tests -v
+        env:
+          VIDEO_LLM_KEY: ''
+          VIDEO_SPEECH_KEY: ''
+      - name: Preserved Kids unit and browser workflows
+        working-directory: workspaces/kids
+        run: |
+          python -m unittest discover -s tests -v
+          # Preserve the source snapshot and all its assertions. The legacy
+          # test predates the collapsed Advanced production settings panel.
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("tests/run_gateway_ui.py")
+          source = path.read_text()
+          anchor = '                    page.locator("#crew").uncheck()'
+          assert source.count(anchor) == 1, "Unexpected Kids browser test version"
+          visible_route = ('                    page.get_by_text("Advanced production settings", exact=True).click()\n'
+                           '                    expect(page.locator("#crew")).to_be_visible()\n'
+                           + anchor)
+          path.write_text(source.replace(anchor, visible_route))
+          PY
+          python -m tests.run_gateway_ui
+          python -m tests.run_oneclick_smoke
+        env:
+          VIDEO_LLM_KEY: ''
+          VIDEO_SPEECH_KEY: ''
+      - name: Build and check isolated Manim web edition
+        working-directory: workspaces/manim
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          npm run lint
+          npm run build
+      - name: Launch actual General and Kids entry points
+        run: |
+          python - <<'PY'
+          import os,signal,subprocess,sys,time
+          from urllib.request import urlopen
+          from playwright.sync_api import sync_playwright
+          for mode, port in [('general',8765),('kids',8766)]:
+              child=subprocess.Popen([sys.executable,'launch_studio.py','--mode',mode],start_new_session=True)
+              try:
+                  url=f'http://127.0.0.1:{port}/'
+                  for attempt in range(30):
+                      try:
+                          with urlopen(url,timeout=2) as response:
+                              assert response.status==200
+                          break
+                      except OSError:
+                          if child.poll() is not None:
+                              raise RuntimeError(f'{mode} launcher exited: {child.returncode}')
+                          time.sleep(1)
+                  else:
+                      raise RuntimeError(f'{mode} did not open')
+                  with sync_playwright() as p:
+                      browser=p.chromium.launch()
+                      page=browser.new_page(viewport={'width':1280,'height':800})
+                      page.goto(url)
+                      assert page.title()
+                      browser.close()
+              finally:
+                  try: os.killpg(child.pid,signal.SIGTERM)
+                  except ProcessLookupError: pass
+                  try: child.wait(timeout=10)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(child.pid,signal.SIGKILL); child.wait()
+          PY
+      - name: Manim browser entry point and export
+        working-directory: workspaces/manim
+        run: |
+          setsid python ../../launch_studio.py --mode manim > /tmp/studio-manim-preview.log 2>&1 &
+          pid=$!
+          trap 'kill -- -"$pid" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import time,re,json,subprocess
+          from pathlib import Path
+          from urllib.request import urlopen
+          from playwright.sync_api import sync_playwright
+          url="http://127.0.0.1:3000/"
+          for attempt in range(60):
+              try:
+                  with urlopen(url, timeout=2) as response:
+                      assert response.status == 200
+                  break
+              except OSError:
+                  time.sleep(1)
+          else:
+              raise RuntimeError("Manim preview did not start")
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
+              errors=[]
+              page.on("pageerror", lambda error: errors.append(str(error)))
+              page.route("**/*", lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1:3000/") else route.abort())
+              page.goto(url, wait_until="domcontentloaded")
+              page.get_by_role("navigation", name="Primary studio navigation").wait_for(timeout=30000)
+              page.get_by_label("Project title").wait_for()
+              page.locator("canvas").first.wait_for(timeout=30000)
+              page.get_by_role("button", name="Export Video", exact=True).click()
+              with page.expect_download(timeout=30000) as frame:
+                  page.get_by_role("button",name="Export PNG Frame").click()
+              assert Path(frame.value.path()).read_bytes().startswith(bytes.fromhex("89504e470d0a1a0a")), "PNG export invalid"
+              page.get_by_role("button",name=re.compile("Active Scene Only")).click()
+              page.get_by_role("button",name="720p").click()
+              audio=page.get_by_label(re.compile("Mux audio track"))
+              if audio.is_enabled() and audio.is_checked(): audio.uncheck()
+              with page.expect_download(timeout=120000) as video:
+                  page.get_by_role("button",name="Render WebM Video").click()
+              path=Path(video.value.path())
+              assert path.stat().st_size>1000, "Empty export"
+              data=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(path)]))
+              assert any(stream["codec_type"]=="video" for stream in data["streams"]), data
+              assert not any(stream["codec_type"]=="audio" for stream in data["streams"]), "Unexpected audio track"
+              assert not errors, errors
+              browser.close()
+          print("PASS: Manim launched editor, PNG and silent WebM export")
+          PY
+  windows-entrypoints:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Verify imported source snapshots
+        shell: pwsh
+        run: |
+          if ((git rev-parse 'HEAD:workspaces/kids') -ne '9c6e1866178551475d96b945d40dfaafb90f639b') { throw 'Kids tree mismatch' }
+          if ((git rev-parse 'HEAD:workspaces/manim') -ne '0a1fc266a7e1328148fa3bb6b559d81b439ae2a4') { throw 'Manim tree mismatch' }
+      - name: Windows batch startup and General/Kids local launch
+        run: python tests/windows_launcher_smoke.py
+      - name: Optional Manim fixed dependency installation on Windows
+        working-directory: workspaces/manim
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Windows Manim actual launcher check
+        shell: pwsh
+        run: |
+          .venv\Scripts\python.exe -c "import sys; sys.path.insert(0,'tests'); import windows_launcher_smoke as s; s.check_http(s.ROOT/'.venv'/'Scripts'/'python.exe','manim',3000,'Manim')"
